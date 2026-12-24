@@ -27,7 +27,7 @@ A level can have its own `kit.ts` and `simulation.ts` when it works differently.
 
 A level without a `load` line in `index.ts` is listed as "Being built", so you can announce levels before they exist.
 
-A level starts empty, unless its `level.ts` has a `start`. Then it continues from the design the player passed the level before with, and `start` is the ready-made design for players who skipped that level. Components and settings that the new level does not offer are left out, so keep the same names for the same things.
+A level starts empty, unless its `level.ts` has a `start`. Then it continues from the design the player passed the level before with, and `start` is the ready-made design for players who skipped that level. Components and settings that the new level does not offer are left out, so keep the same names for the same things. The game draws lines around a component that is left out, and tells the player when their own design cannot be used.
 
 ## Reuse components
 

@@ -5,6 +5,11 @@ import { kit as launch } from '../src/scenarios/video-streaming/kit';
 import { kit as crowd } from '../src/scenarios/video-streaming/levels/first-crowd/kit';
 import examples from '../src/scenarios/video-streaming/levels/first-crowd/examples';
 
+import { kit as global } from '../src/scenarios/video-streaming/levels/going-global/kit';
+import globalExamples from '../src/scenarios/video-streaming/levels/going-global/examples';
+import uploads from '../src/scenarios/video-streaming/levels/uploads-open/examples';
+import viral from '../src/scenarios/video-streaming/levels/viral-hit/level';
+
 const spot = { x: 10, y: 20 };
 
 function launched(): Design {
@@ -26,10 +31,10 @@ describe('a design from the level before', () => {
     expect(crowd.check(design).blocking).toBe(false);
   });
 
-  test('loses settings and signals that the new level does not have', () => {
+  test('loses settings that the new level does not have, and gets its signals for the ones that are gone', () => {
     const design = carryOver(crowd, launched());
     expect(design.parts.app.settings).toEqual({ size: 'L' });
-    expect(design.parts.monitoring.settings.signals).toEqual(['speed', 'serverLoad']);
+    expect(design.parts.monitoring.settings.signals).toEqual(['speed', 'errors', 'serverLoad']);
   });
 
   test('keeps where data is stored when the store came along', () => {
@@ -62,5 +67,14 @@ describe('the design a level opens with', () => {
   test('is ready-made for a skipped level, or when the player’s own cannot run', () => {
     expect(openingDesign({ kit: crowd, start }, undefined)).toBe(start);
     expect(openingDesign({ kit: crowd, start }, startDesign(launch))).toBe(start);
+  });
+  test('goes around a gateway or a router that the new level does not have', () => {
+    expect(connected(carryOver(global, uploads.wins[1].design), 'viewers', 'balancer')).toBe(true);
+    for (const { design } of globalExamples.wins) {
+      const opened = openingDesign(viral, design);
+      expect(opened).not.toBe(viral.start);
+      expect(connected(opened, 'viewers', 'app')).toBe(true);
+      expect(opened.parts.app.settings.count).toBe(viral.start.parts.app.settings.count);
+    }
   });
 });

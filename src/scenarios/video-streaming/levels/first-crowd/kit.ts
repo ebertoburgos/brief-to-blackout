@@ -9,6 +9,7 @@ import type { Check, Kit } from '../../../../engine/component';
 import { connected, has, isComplete, partsOf, type Design } from '../../../../engine/design';
 import { load, milliseconds, type Metrics, type Signal } from '../../../../engine/signal';
 import { way } from '../../../../engine/wiring';
+import { addLinks } from '../../site';
 
 export interface CrowdMetrics extends Metrics {
   searchMs: number;
@@ -85,8 +86,9 @@ export const kit: Kit = {
     way('app', 'storage', 'the films'),
     way('app', 'cache', 'recent answers', 'optional'),
   ],
-  /** A new server behind the balancer is a copy, so it uses the same stores as the others. */
+  /** Servers are copies of each other: they share a cache, and a new one behind the balancer uses the same stores as the others. */
   connected(design, { from, to }) {
+    if (to === 'cache') return addLinks(design, reachable(design).map((id): [string, string] => [id, to]));
     if (from !== 'balancer') return design;
     const stores = design.connections.filter((link) => link.from !== to && link.from.startsWith('app')).map((link) => link.to);
     const copied = [...new Set(stores)].filter((store) => !connected(design, to, store)).map((store) => ({ from: to, to: store }));
@@ -119,7 +121,12 @@ function check(design: Design): Check {
     if (servers.some((id) => !connected(design, id, store)))
       return { blocking: false, text: `A server is not connected to your ${store === 'storage' ? 'file storage' : 'database'}` };
   }
-  if (servers.length < partsOf(design, 'app').length) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  const spare = partsOf(design, 'app').filter((id) => !servers.includes(id));
+  if (!has(design, 'balancer') && spare.some((id) => design.connections.some((link) => link.to === id)))
+    return { blocking: false, text: 'Only one server gets requests. Sharing them between servers needs a load balancer' };
+  if (spare.length > 0) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  if (has(design, 'cache') && servers.some((id) => connected(design, id, 'cache')) && servers.some((id) => !connected(design, id, 'cache')))
+    return { blocking: false, text: 'A server is not connected to your cache' };
   if (has(design, 'cache') && !design.connections.some((link) => link.to === 'cache'))
     return { blocking: false, text: 'Your cache is not connected' };
   return { blocking: false, text: 'Everything is connected' };

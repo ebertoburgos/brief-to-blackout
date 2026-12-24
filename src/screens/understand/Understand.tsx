@@ -11,6 +11,8 @@ export interface Brief {
   asked: string[];
   estimate: number | null;
   risks: string[];
+  /** A surprise run has no client, so the player could not name any risks. */
+  skipped?: boolean;
 }
 export const emptyBrief: Brief = { asked: [], estimate: null, risks: [] };
 

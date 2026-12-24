@@ -74,7 +74,7 @@ export const kit: Kit = {
       ...mainDatabase,
       defaults: { ...mainDatabase.defaults, copy: 'none', failover: 'person' },
       price: (settings) =>
-        mainDatabase.price(settings) * (settings.copy === 'none' ? 1 : 2) + (settings.failover === 'majority' ? WITNESS_PRICE : 0),
+        mainDatabase.price(settings) * (settings.copy === 'none' ? 1 : 2) + (settings.copy !== 'none' && settings.failover === 'majority' ? WITNESS_PRICE : 0),
       describe: (settings, design, id) =>
         `${mainDatabase.describe(settings, design, id)}${settings.type && settings.copy !== 'none' ? ' + a copy' : ''}`,
       fields: [

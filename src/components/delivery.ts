@@ -11,7 +11,7 @@ export const publishingJob = (extra: Partial<ComponentType> = {}): ComponentType
   startSeconds: 5,
   price: () => 0.6,
   priceNote: '$0.60',
-  describe: ({ pace, change }) => `${pace === 'steady' ? 'Steady' : 'All at once'}, ${change === 'switch' ? 'then switches' : 'in place'}`,
+  describe: ({ pace, change }) => `${pace === 'steady' ? 'Steady' : 'All at once'}, ${change === 'switch' ? 'switches' : 'in place'}`,
   defaults: { pace: 'all', change: 'place', test: 'none' },
   fields: [
     choice('pace', 'Write the results', { all: 'As fast as possible', steady: 'In small groups, with a pause between them' }),

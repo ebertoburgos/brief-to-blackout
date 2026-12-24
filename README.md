@@ -43,7 +43,7 @@ It is made for a laptop or larger screen.
 3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem.
 4. **Debrief.** You get a score, see what earned and cost points, and learn one thing. You need half of the points to pass, and more in the hardest levels. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
 
-**Menu** in the top left corner pauses a run and lets you leave at any time.
+**Menu** in the top left corner pauses a run and lets you leave at any time. If you reload the page, the level you are building is still there.
 
 Every scenario and level has its own address, such as `#/video-streaming/launch`, and the browser's Back button works. A surprise run adds its code, as in `#/video-streaming/launch/run-K3M7P`, so two people can face the same problems in the same order.
 
@@ -51,6 +51,7 @@ Every scenario and level has its own address, such as `#/video-streaming/launch`
 | --- | --- |
 | `Space` | Pause or continue the run |
 | `Delete` | Remove the selected component or line |
+| Arrow keys | Move the selected component |
 | `Ctrl+Z` or `Cmd+Z` | Undo while building. Add `Shift` to redo |
 
 ## Commands

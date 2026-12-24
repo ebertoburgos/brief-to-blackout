@@ -137,7 +137,7 @@ export const kit: Kit = {
     }
     // Workers are of no use when they cannot save the result.
     const save: [string, string][] = to === 'worker' && has(design, 'storage') ? [['worker', 'storage']] : [];
-    if (design.parts[from].kind === 'app' && ['queue', 'worker'].includes(to))
+    if (design.parts[from].kind === 'app' && ['queue', 'worker', 'cache'].includes(to))
       return add([...reachable(design).map((id): [string, string] => [id, to]), ...save]);
     return add(save);
   },
@@ -190,7 +190,14 @@ function check(design: Design): Check {
     if (servers.some((id) => !connected(design, id, store)))
       return { blocking: false, text: `A server is not connected to your ${store === 'storage' ? 'file storage' : 'database'}` };
   }
-  if (servers.length < partsOf(design, 'app').length) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  const spare = partsOf(design, 'app').filter((id) => !servers.includes(id));
+  if (!has(design, 'balancer') && spare.some((id) => design.connections.some((link) => link.to === id)))
+    return { blocking: false, text: 'Only one server gets requests. Sharing them between servers needs a load balancer' };
+  if (spare.length > 0) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  if (has(design, 'cache') && servers.some((id) => connected(design, id, 'cache')) && servers.some((id) => !connected(design, id, 'cache')))
+    return { blocking: false, text: 'A server is not connected to your cache' };
+  if (entrance(design) === 'gateway' && design.connections.some((link) => link.from === 'viewers' && link.to !== 'gateway'))
+    return { blocking: false, text: 'Some requests go around your API gateway' };
   if (has(design, 'queue') && !connected(design, 'queue', 'worker')) return { blocking: false, text: 'No worker takes jobs from your queue' };
   if (has(design, 'worker') && !connected(design, 'worker', 'storage'))
     return { blocking: false, text: 'Your workers cannot save videos in file storage' };

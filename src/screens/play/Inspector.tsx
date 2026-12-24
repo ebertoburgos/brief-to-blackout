@@ -150,7 +150,7 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
           Remove {type.name.toLowerCase()}
         </button>
       )}
-      {locked && <p className="muted">It holds data. Move the data before removing it.</p>}
+      {locked && <p className="muted">The running system uses it. Remove its lines first if you no longer need it.</p>}
     </section>
   );
 }

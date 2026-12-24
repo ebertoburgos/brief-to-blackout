@@ -109,8 +109,8 @@ export const kit: Kit = {
       : design;
   },
   holdsData: (design, id) => id === 'warehouse' && design.connections.some((link) => link.to === id),
-  check: (design) =>
-    checkWiring(
+  check(design) {
+    const check = checkWiring(
       kit,
       design,
       [
@@ -120,7 +120,11 @@ export const kit: Kit = {
         ...(connected(design, 'job', 'warehouse') ? [] : [{ link: ['quality', 'warehouse'] as [string, string], text: 'The results of the job do not reach your report database' }]),
       ],
       ['scheduler'],
-    ),
+    );
+    return !check.blocking && has(design, 'quality') && connected(design, 'job', 'warehouse')
+      ? { blocking: false, text: 'Results can go around your data quality checks' }
+      : check;
+  },
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;

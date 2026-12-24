@@ -24,7 +24,8 @@ import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
 import { Dashboard } from './Dashboard';
 import type { Place } from '../GameMenu';
-import { useLevel } from '../open-level';
+import { useOpenLevel } from '../open-level';
+import { saveDraft } from '../../storage/draft';
 import { TopBar } from '../TopBar';
 import { knownTargets, type Brief } from '../understand/Understand';
 import { CompareDialog } from './CompareDialog';
@@ -85,6 +86,10 @@ interface Props {
   startDesign: Design;
   brief: Brief;
   code: string;
+  /** Hints that were used before the page was reloaded. */
+  usedHints: string[];
+  /** Something to know about the design that the level opens with. */
+  notice?: string;
   showGuide: boolean;
   pauseOnProblem: boolean;
   onGuideDone: () => void;
@@ -93,8 +98,8 @@ interface Props {
   onGo: (place: Place) => void;
 }
 
-export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
-  const level = useLevel();
+export function Play({ startDesign, brief, code, usedHints, notice, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
+  const { scenario, info, level } = useOpenLevel();
   const timeOf = useClock();
   const { kit } = level;
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
@@ -113,10 +118,11 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   const [comparing, setComparing] = useState<string | null>(null);
   /** The kinds of component whose settings the player has looked at. */
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
-  const [hints, setHints] = useState<string[]>([]);
+  const [hints, setHints] = useState(usedHints);
   const [hintOpen, setHintOpen] = useState(false);
   /** Why the last line could not be drawn. */
   const [refused, setRefused] = useState<string | null>(null);
+  const [noticeOpen, setNoticeOpen] = useState(notice !== undefined);
   const running = run !== null;
 
   const change = (to: Design) => {
@@ -146,16 +152,19 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   const canRemove = (id: string) => !typeOf(kit, design, id).fixed && !(running && kit.holdsData?.(design, id));
   const removePart = (id: string) => {
     if (!canRemove(id)) return;
+    setComparing(null);
     change(remove(kit, design, id));
     setSelected(null);
   };
   const setUp = (id: string, settings: Settings) => change(configure(design, id, settings));
 
+  useEffect(() => saveDraft({ scenario: scenario.id, level: info.id, code, brief, design, hints }), [scenario, info, code, brief, design, hints]);
+
   // The run advances by whole steps, so a slow computer changes how smooth it looks but never the result.
   const finish = useRef(onFinish);
   finish.current = onFinish;
   useEffect(() => {
-    if (!run || paused || menuOpen) return;
+    if (!run || paused || menuOpen || comparing) return;
     let previous = performance.now();
     let owed = 0;
     let request = 0;
@@ -181,7 +190,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
-  }, [level, run, paused, menuOpen, speed, firstDesign, hints.length, pauseOnProblem]);
+  }, [level, run, paused, menuOpen, comparing, speed, firstDesign, hints.length, pauseOnProblem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -229,6 +238,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
     setFirstDesign(design);
     setSelected(null);
     setArmed(null);
+    setNoticeOpen(false);
     setRun(level.createRun(design, level.plan(code)));
   };
   const act = (action: string) => {
@@ -242,7 +252,13 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   };
 
   return (
-    <div className="screen">
+    <div
+      className="screen"
+      onClick={({ detail }) => {
+        // After a click with a pointer, Space belongs to the run again, and not to the button that was clicked.
+        if (running && detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+      }}
+    >
       <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onMenu={setMenuOpen} leaveRequests={leaveRequests}>
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
@@ -300,6 +316,14 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           </p>
         )}
         <div className="canvas-foot">
+          {noticeOpen && (
+            <p className="toast" role="status">
+              {notice}{' '}
+              <button type="button" className="link" onClick={() => setNoticeOpen(false)}>
+                OK
+              </button>
+            </p>
+          )}
           {refused && (
             <p className="toast" role="status">
               {refused}{' '}
@@ -359,6 +383,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           <ProblemCard
             key={problem.kind}
             problem={problem}
+            design={design}
             onAct={act}
             onChange={(fix) => change(fix(design))}
             onSelect={select}

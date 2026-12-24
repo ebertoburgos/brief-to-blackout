@@ -110,11 +110,13 @@ export const kit: Kit = {
     way('processor', 'database', 'the counts', 'optional'),
   ],
   holdsData: (design, id) => ['database', 'counts'].includes(id) && design.connections.some((link) => link.to === id),
-  check: (design) =>
-    checkWiring(kit, design, [
+  check(design) {
+    const check = checkWiring(kit, design, [
       { link: ['viewers', 'app'], text: 'Events cannot reach your servers yet' },
       { link: ['app', 'database'], text: 'Your servers need a database for accounts and orders' },
-    ]),
+    ]);
+    return check.blocking || countsIn(design) ? check : { blocking: false, text: 'For now, nobody counts the plays' };
+  },
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;

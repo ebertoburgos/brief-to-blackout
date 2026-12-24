@@ -207,26 +207,38 @@ function Diagram(props: Props) {
       snapGrid={[GRID, GRID]}
       connectionRadius={60}
       deleteKeyCode={['Backspace', 'Delete']}
+      selectionKeyCode={null}
+      multiSelectionKeyCode={null}
       onNodesChange={(changes) => {
         applyChanges(changes);
         for (const id of Object.keys(design.parts)) {
-          if (changes.getForNode(id).some((change) => change.type === 'select' && change.selected)) onSelect(id);
+          for (const change of changes.getForNode(id)) {
+            if (change.type === 'select' && change.selected) onSelect(id);
+            // The end of a drag, or a step with the arrow keys.
+            if (change.type === 'position' && !change.dragging && change.position) {
+              const { x, y } = design.parts[id].position;
+              if (change.position.x !== x || change.position.y !== y) props.onMove(id, change.position);
+            }
+          }
         }
       }}
       onEdgesChange={(changes) => {
         for (const { id } of edges) {
           for (const change of changes.getForElement(id)) {
-            if (change.type === 'select') setSelectedLine((current) => (change.selected ? id : current === id ? null : current));
+            if (change.type !== 'select') continue;
+            setSelectedLine((current) => (change.selected ? id : current === id ? null : current));
+            // Only one thing is selected at a time, so Delete never removes a component along with a line.
+            if (change.selected) onSelect(null);
           }
         }
       }}
       onEdgeMouseEnter={(_, edge) => setPointedLine(edge.id)}
       onEdgeMouseLeave={() => setPointedLine(null)}
-      onNodeDragStop={(_, node) => props.onMove(node.id, node.position)}
-      onNodesDelete={(deleted) => deleted.forEach((node) => onRemove(node.id))}
-      onEdgesDelete={(deleted) =>
-        deleted.forEach((edge) => props.onDisconnect(edge.source, edge.target))
-      }
+      // Removing a component takes its lines along in one step, so one undo brings all of it back.
+      onDelete={({ nodes: cards, edges: lines }) => {
+        if (cards.length > 0) cards.forEach((card) => onRemove(card.id));
+        else lines.forEach((line) => onDisconnect(line.source, line.target));
+      }}
       onConnect={(link) => props.onConnect(link.source, link.target)}
       onConnectStart={(_, { nodeId }) => setDrawingFrom(nodeId)}
       onConnectEnd={(event, { isValid, toNode }) => {

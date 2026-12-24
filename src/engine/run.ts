@@ -160,13 +160,18 @@ export abstract class Run<M extends Metrics = Metrics> {
   /** Asks for a new design. Each difference becomes live after its own delay. */
   request(design: Design) {
     this.target = clone(design);
+    this.schedule();
+    for (const [id, part] of Object.entries(this.live.parts)) part.position = design.parts[id]?.position ?? part.position;
+  }
+
+  /** Plans every change that is still needed. Changes that are already on their way keep their time. */
+  private schedule() {
     this.pending = this.differences().map((change) => {
       const running = this.pending.find((item) => item.key === change.key);
       const value = change.value ?? '';
       if (running && running.value === value) return running;
       return { key: change.key, on: change.on, label: change.label, value, total: change.delay, readyAt: this.time + change.delay };
     });
-    for (const [id, part] of Object.entries(this.live.parts)) part.position = design.parts[id]?.position ?? part.position;
   }
 
   watching(signal: string) {
@@ -307,11 +312,14 @@ export abstract class Run<M extends Metrics = Metrics> {
   private finishChanges() {
     if (this.pending.length === 0) return;
     const changes = this.differences();
+    const before = Object.keys(this.live.parts).length;
     this.pending = this.pending.filter((item) => {
       if (this.time < item.readyAt) return true;
       const change = changes.find((candidate) => candidate.key === item.key);
       return change ? !change.apply() : false;
     });
+    // A new part starts with its data in the default place, so moving the data is planned once it is there.
+    if (Object.keys(this.live.parts).length > before) this.schedule();
   }
 
   private closeSecond() {

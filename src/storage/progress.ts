@@ -30,10 +30,10 @@ export interface Progress {
 const defaults: Settings = { guideDone: false, pauseOnProblem: true };
 const fresh: Progress = { version: VERSION, attempts: {}, designs: {}, settings: defaults };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isDesign = (value: unknown): value is Design =>
+export const isDesign = (value: unknown): value is Design =>
   isRecord(value) &&
   isRecord(value.parts) &&
   Object.values(value.parts).every(

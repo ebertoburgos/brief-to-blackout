@@ -5,7 +5,7 @@ import { monitoring } from '../../../../components/monitoring';
 import { cdn } from '../../../../components/regions';
 import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
-import { connected, settingsOf, type Design } from '../../../../engine/design';
+import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, percent, type Metrics, type Signal } from '../../../../engine/signal';
 import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, speedSignal } from '../../site';
@@ -55,25 +55,25 @@ const results = database({
   chooserTitle: 'Choose a database for the results that pages show',
   types: ['relational', 'document', 'keyValue', 'wideColumn', 'timeSeries', 'columnar'],
   rank: 45,
-  spot: { x: 430, y: 60 },
+  spot: { x: 640, y: 120 },
 });
 
 export const kit: Kit = {
   components: {
     warehouse: {
-      ...users('Report database', 'Column storage with everything that creators earned. New results are ready at 06:00.', '2 million new results', { spot: { x: 0, y: 160 }, rank: 28 }),
+      ...users('Report database', 'Column storage with everything that creators earned. New results are ready at 06:00.', '2 million new results', { spot: { x: 210, y: 240 }, rank: 28 }),
       icon: 'columns',
     },
-    viewers: users('Creator pages', 'Creators open the page with their earnings, mostly in the morning.', '600 pages per second', { spot: { x: 640, y: 160 }, rank: 27 }),
+    viewers: users('Creator pages', 'Creators open the page with their earnings, mostly in the morning.', '600 pages per second', { spot: { x: 0, y: 60 }, rank: 27 }),
     bank: {
-      ...users('Payment company', 'Pays the creators. It accepts 500 calls per second, and refuses the rest.', 'Up to 500 calls/s', { spot: { x: 430, y: 300 }, rank: 60, sends: false }),
+      ...users('Payment company', 'Pays the creators. It accepts 500 calls per second, and refuses the rest.', 'Up to 500 calls/s', { spot: { x: 640, y: 380 }, rank: 60, sends: false }),
       icon: 'partner',
     },
-    publisher: publishingJob(),
+    publisher: publishingJob({ spot: { x: 430, y: 240 } }),
     results: { ...results, fields: results.fields.filter((field) => field.key !== 'space') },
-    storage: fileStorage({ summary: 'Holds one small file for each page, with everything that it shows.', rank: 46, describe: () => 'A file for each page', spot: { x: 430, y: 180 } }),
-    cdn: cdn({ rank: 40, fields: [], defaults: {}, describe: () => 'Copies of files', spot: { x: 640, y: 40 } }),
-    partner: partnerConnector(),
+    storage: fileStorage({ summary: 'Holds one small file for each page, with everything that it shows.', rank: 46, describe: () => 'A file for each page', spot: { x: 640, y: 0 } }),
+    cdn: cdn({ rank: 40, fields: [], defaults: {}, describe: () => 'Copies of files', spot: { x: 430, y: 0 } }),
+    partner: partnerConnector({ spot: { x: 430, y: 380 } }),
     monitoring: monitoring(['speed', 'published', 'paid'], { spot: { x: 0, y: 380 } }),
   },
   signals,
@@ -96,10 +96,14 @@ export const kit: Kit = {
       : design;
   },
   holdsData: (design, id) => ['results', 'storage'].includes(id) && design.connections.some((link) => link.to === id),
-  check: (design) =>
-    design.connections.some((link) => link.from === 'viewers')
-      ? checkWiring(kit, design, [])
-      : { blocking: true, text: 'Creator pages have nothing to show yet' },
+  check(design) {
+    if (!design.connections.some((link) => link.from === 'viewers')) return { blocking: true, text: 'Creator pages have nothing to show yet' };
+    const check = checkWiring(kit, design, []);
+    if (check.blocking) return check;
+    if (has(design, 'publisher') && !publishes(design)) return { blocking: false, text: 'Creator pages do not read what your publishing job copies' };
+    if (readsFrom(design) !== 'warehouse' && !publishes(design)) return { blocking: false, text: 'New results do not reach the creator pages yet' };
+    return pays(design) ? check : { blocking: false, text: 'For now, nobody sends the payments' };
+  },
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;

@@ -43,8 +43,10 @@ export const isUsed = (kit: Kit, design: Design, line: { from: string; to: strin
 /** Whether lines can end at a part, or start there. A line that is already drawn always keeps its ends. */
 export const hasEnd = (kit: Kit, design: Design, id: string, end: End) => {
   const { rank, fixed, sends } = typeOf(kit, design, id);
-  const possible = end === 'to' ? rank !== undefined && !fixed : sends;
-  return Boolean(possible) && (!kit.ways || waysOf(kit, design.parts[id].kind, end).length > 0 || design.connections.some((line) => line[end] === id));
+  const useful = waysOf(kit, design.parts[id].kind, end).length > 0;
+  // A part that is always there, such as the users, only takes lines when the level has a use for them.
+  const possible = end === 'to' ? rank !== undefined && (!fixed || useful) : sends;
+  return Boolean(possible) && (!kit.ways || useful || design.connections.some((line) => line[end] === id));
 };
 
 /** The lines that this level does nothing with. */

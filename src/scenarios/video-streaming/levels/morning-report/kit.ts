@@ -131,7 +131,13 @@ export const kit: Kit = {
       : design;
   },
   holdsData: (design, id) => ['warehouse', 'database'].includes(id) && design.connections.some((link) => link.to === id),
-  check: (design) => checkWiring(kit, design, [{ link: ['database'], text: 'Your accounts and orders need a database' }], ['database', 'scheduler']),
+  check(design) {
+    const check = checkWiring(kit, design, [{ link: ['database'], text: 'Your accounts and orders need a database' }], ['database', 'scheduler']);
+    if (check.blocking) return check;
+    const place = reportIn(design);
+    if (!place) return { blocking: false, text: 'For now, nobody makes the report' };
+    return connected(design, 'viewers', place) ? check : { blocking: false, text: 'The finance team cannot open the report where the job writes it' };
+  },
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;

@@ -95,8 +95,11 @@ export const kit: Kit = {
   holdsData: (design, id) => id === 'results' && design.connections.some((link) => link.to === id),
   check(design) {
     const check = checkWiring(kit, design, []);
-    if (check.blocking || adviceFrom(design)) return check;
-    return { blocking: false, text: 'For now, everybody sees the same popular videos' };
+    if (check.blocking) return check;
+    if (!adviceFrom(design)) return { blocking: false, text: 'For now, everybody sees the same popular videos' };
+    if (has(design, 'models') && connected(design, 'training', 'model')) return { blocking: false, text: 'New models go around your model registry' };
+    if (has(design, 'features') && !sameFacts(design)) return { blocking: false, text: 'Training and the model server do not both use your feature store' };
+    return check;
   },
 };
 

@@ -194,7 +194,12 @@ function check(design: Design): Check {
     if (servers.some((id) => !connected(design, id, store)))
       return { blocking: false, text: `A server is not connected to your ${store === 'storage' ? 'file storage' : 'database'}` };
   }
-  if (servers.length < partsOf(design, 'app').length) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  const spare = partsOf(design, 'app').filter((id) => !servers.includes(id));
+  if (!has(design, 'balancer') && spare.some((id) => design.connections.some((link) => link.to === id)))
+    return { blocking: false, text: 'Only one server gets requests. Sharing them between servers needs a load balancer' };
+  if (spare.length > 0) return { blocking: false, text: 'Viewers cannot reach all of your servers' };
+  if (has(design, 'cache') && servers.some((id) => connected(design, id, 'cache')) && servers.some((id) => !connected(design, id, 'cache')))
+    return { blocking: false, text: 'A server is not connected to your cache' };
   if (partsOf(design, 'replica').some((id) => !connected(design, 'database', id)))
     return { blocking: false, text: 'A replica gets no data from the database' };
   if (has(design, 'changeFeed') && !indexIsFed(design)) return { blocking: false, text: 'Your change feed does not lead anywhere yet' };

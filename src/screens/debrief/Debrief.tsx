@@ -160,11 +160,13 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
 
         <section className="panel">
           <h2>What to learn from this run</h2>
-          <p>
-            {brief.risks.length > 0
-              ? `You foresaw ${foreseen} of the ${real.length} problems.`
-              : 'You did not name any risks before you built.'}
-          </p>
+          {!brief.skipped && (
+            <p>
+              {brief.risks.length > 0
+                ? `You foresaw ${foreseen} of the ${real.length} problems.`
+                : 'You did not name any risks before you built.'}
+            </p>
+          )}
           {unasked.length > 0 && <p>You never asked: “{unasked.map((question) => question.text).join('” or “')}”</p>}
           {explained || passed ? (
             <>

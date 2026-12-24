@@ -51,7 +51,7 @@ const encoder: ComponentType = {
   icon: 'processor',
   rank: 2,
   sends: true,
-  spot: { x: 200, y: 360 },
+  spot: { x: 200, y: 380 },
   startSeconds: 10,
   price: ({ lines }) => (lines === 'two' ? 2 : 1),
   priceNote: 'from $1.00',
@@ -65,7 +65,7 @@ const shedder: ComponentType = {
   icon: 'gateway',
   rank: 10,
   sends: true,
-  spot: { x: 200, y: 120 },
+  spot: { x: 200, y: 0 },
   startSeconds: 5,
   price: () => 0.8,
   priceNote: '$0.80',
@@ -83,12 +83,12 @@ const mainDatabase = database({
 export const kit: Kit = {
   components: {
     viewers: users('Viewers', 'Three million people. They all arrive in the last minute before the match.', '3 million at 20:00'),
-    stadium: { ...users('Stadium', 'Sends the pictures of the match. There is no second take.', 'Live at 20:00', { rank: 1, spot: { x: 0, y: 360 } }), icon: 'video' },
+    stadium: { ...users('Stadium', 'Sends the pictures of the match. There is no second take.', 'Live at 20:00', { rank: 1, spot: { x: 0, y: 380 } }), icon: 'video' },
     encoder,
     cdn: cdn({
       rank: 3,
       sends: false,
-      spot: { x: 420, y: 360 },
+      spot: { x: 420, y: 260 },
       price: ({ regions }) => (regions === 'two' ? 5 : 3),
       priceNote: 'from $3.00',
       describe: ({ regions }) => (regions === 'two' ? 'Two companies' : 'One company'),

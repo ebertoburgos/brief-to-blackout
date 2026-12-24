@@ -1,4 +1,4 @@
-import { partsOf, type Design } from '../../engine/design';
+import { has, partsOf, type Design } from '../../engine/design';
 import type { Complaint, Fix, Notice, Problem } from '../../engine/run';
 import type { Gap } from '../../engine/wiring';
 import { StatusMark } from '../../ui/Icon';
@@ -7,12 +7,17 @@ import type { Effect } from './readings';
 
 interface Props {
   problem: Problem;
+  design: Design;
   onAct: (action: string) => void;
   onChange: (change: (design: Design) => Design) => void;
   onSelect: (id: string) => void;
 }
 
-export function ProblemCard({ problem, onAct, onChange, onSelect }: Props) {
+/** The part that a problem is about, or another one of the same kind. The design may have neither. */
+const partFor = (design: Design, id: string): string | undefined => (has(design, id) ? id : partsOf(design, id)[0]);
+
+export function ProblemCard({ problem, design, onAct, onChange, onSelect }: Props) {
+  const place = partFor(design, problem.on);
   const apply = ({ action, change }: Fix) => {
     if (action) onAct(action);
     if (change) onChange(change);
@@ -31,9 +36,11 @@ export function ProblemCard({ problem, onAct, onChange, onSelect }: Props) {
         </button>
       ))}
       {problem.note && <p className="muted">{problem.note}</p>}
-      <button type="button" className="link" onClick={() => onSelect(problem.on)}>
-        Open its settings
-      </button>
+      {place && (
+        <button type="button" className="link" onClick={() => onSelect(place)}>
+          Open its settings
+        </button>
+      )}
     </section>
   );
 }
@@ -73,6 +80,7 @@ export function EffectCard({ design, gap, effects, canWatchMore, onWatch, onSele
   const { kit, users } = useLevel();
   const clues = new Map(effects.flatMap((effect) => effect.clues).map((clue) => [clue.signal, clue]));
   const question = effects.find((effect) => effect.question)?.question;
+  const place = question && partFor(design, question.on);
   return (
     <section className="panel problem failing" role="alert">
       <h2>
@@ -111,9 +119,11 @@ export function EffectCard({ design, gap, effects, canWatchMore, onWatch, onSele
           {question ? (
             <p>
               {question.text}{' '}
-              <button type="button" className="link" onClick={() => onSelect(question.on)}>
-                Open its settings
-              </button>
+              {place && (
+                <button type="button" className="link" onClick={() => onSelect(place)}>
+                  Open its settings
+                </button>
+              )}
             </p>
           ) : (
             <p className="muted">If these are all fine, ask yourself whether each component suits its job.</p>
