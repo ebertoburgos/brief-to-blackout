@@ -24,6 +24,7 @@ import { Simulation, TICKS_PER_SECOND, type Action } from '../../simulation/simu
 import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
 import { Dashboard } from './Dashboard';
+import type { Place } from '../GameMenu';
 import { TopBar } from '../TopBar';
 import { knownTargets, type Brief } from '../understand/Understand';
 import { DatabaseChooser } from './DatabaseChooser';
@@ -83,7 +84,7 @@ interface Props {
   pauseOnProblem: boolean;
   onGuideDone: () => void;
   onFinish: (run: FinishedRun) => void;
-  onLeave: () => void;
+  onGo: (place: Place) => void;
 }
 
 const defaultSpots: Record<Placeable, Position> = {
@@ -93,12 +94,13 @@ const defaultSpots: Record<Placeable, Position> = {
   monitoring: { x: 220, y: 280 },
 };
 
-export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, onLeave }: Props) {
+export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, onGo }: Props) {
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [firstDesign, setFirstDesign] = useState(startDesign);
   const [paused, setPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [readingBrief, setReadingBrief] = useState(false);
   const announced = useRef(new Set<string>());
   const [speed, setSpeed] = useState(1);
@@ -138,7 +140,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   const finish = useRef(onFinish);
   finish.current = onFinish;
   useEffect(() => {
-    if (!simulation || paused) return;
+    if (!simulation || paused || menuOpen) return;
     let previous = performance.now();
     let owed = 0;
     let request = 0;
@@ -164,7 +166,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
-  }, [simulation, paused, speed, firstDesign, hints.length, pauseOnProblem]);
+  }, [simulation, paused, menuOpen, speed, firstDesign, hints.length, pauseOnProblem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -219,7 +221,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
 
   return (
     <div className="screen">
-      <TopBar stage={running ? 'Run' : 'Build'} onLeave={onLeave}>
+      <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onMenu={setMenuOpen}>
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>

@@ -137,3 +137,26 @@
 .debrief td:first-child {
   text-align: left;
 }
+
+.next {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  padding: 0.8rem 1.25rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.next h2 {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 400;
+}
+
+.next div {
+  display: flex;
+  gap: 0.6rem;
+}

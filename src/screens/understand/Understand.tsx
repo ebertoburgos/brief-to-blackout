@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { levelOne, type TargetId } from '../../levels/level-1';
 import { Targets } from '../Targets';
+import type { Place } from '../GameMenu';
 import { TopBar } from '../TopBar';
 import './understand.css';
 
@@ -24,10 +25,10 @@ interface Props {
   brief: Brief;
   onChange: (brief: Brief) => void;
   onDone: () => void;
-  onLeave: () => void;
+  onGo: (place: Place) => void;
 }
 
-export function Understand({ brief, onChange, onDone, onLeave }: Props) {
+export function Understand({ brief, onChange, onDone, onGo }: Props) {
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(brief.estimate);
   const questionsLeft = levelOne.questionLimit - brief.asked.length;
@@ -42,7 +43,7 @@ export function Understand({ brief, onChange, onDone, onLeave }: Props) {
 
   return (
     <div className="screen">
-      <TopBar stage="Understand" onLeave={onLeave}>
+      <TopBar stage="Understand" onGo={onGo}>
         <span>Budget ${levelOne.budget.toFixed(2)} per hour</span>
       </TopBar>
       <Targets known={knownTargets(brief)} estimate={brief.estimate} />

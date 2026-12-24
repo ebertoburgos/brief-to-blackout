@@ -32,7 +32,9 @@ It is made for a laptop or larger screen.
 1. **Understand.** Ask the client what the system must do and how well it must do it, work out the load and pick the risks you expect. Requirements you never asked about still count.
 2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. Select a component to change its settings.
 3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem.
-4. **Debrief.** You get a score out of 800, see what earned and cost points, and learn one thing. You need 400 to pass. Your first hint in a run is free, and the next ones cost 25 points each.
+4. **Debrief.** You get a score out of 800, see what earned and cost points, and learn one thing. You need 400 to pass. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
+
+**Menu** in the top left corner pauses a run and lets you leave at any time.
 
 | Key | Action |
 | --- | --- |

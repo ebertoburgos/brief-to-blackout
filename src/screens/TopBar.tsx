@@ -1,13 +1,28 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Icon } from '../components/Icon';
+import { GameMenu, type Place } from './GameMenu';
 
 const stages = ['Understand', 'Build', 'Run', 'Debrief'] as const;
 export type Stage = (typeof stages)[number];
 
-export function TopBar({ stage, onLeave, children }: { stage: Stage; onLeave: () => void; children?: ReactNode }) {
+interface Props {
+  stage: Stage;
+  onGo: (place: Place) => void;
+  /** Called when the game menu opens or closes, so a run can wait. */
+  onMenu?: (open: boolean) => void;
+  children?: ReactNode;
+}
+
+export function TopBar({ stage, onGo, onMenu, children }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const showMenu = (open: boolean) => {
+    setMenuOpen(open);
+    onMenu?.(open);
+  };
   return (
     <header className="top-bar">
-      <button type="button" className="link" onClick={onLeave}>
-        Levels
+      <button type="button" className="menu-button" onClick={() => showMenu(true)}>
+        <Icon name="menu" size={16} /> Menu
       </button>
       <strong>Level 1: Launch</strong>
       <ol className="stages" aria-label="Stages">
@@ -18,6 +33,7 @@ export function TopBar({ stage, onLeave, children }: { stage: Stage; onLeave: ()
         ))}
       </ol>
       <div className="top-bar-end">{children}</div>
+      {menuOpen && <GameMenu stage={stage} onGo={onGo} onClose={() => showMenu(false)} />}
     </header>
   );
 }

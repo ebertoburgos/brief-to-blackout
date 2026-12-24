@@ -6,6 +6,7 @@ import type { Moment } from '../../simulation/simulation';
 import type { Attempt } from '../../storage/progress';
 import type { FinishedRun } from '../play/Play';
 import { clock } from '../play/RunPanel';
+import type { Place } from '../GameMenu';
 import { TopBar } from '../TopBar';
 import type { Brief } from '../understand/Understand';
 import { mainLesson } from './lessons';
@@ -25,7 +26,7 @@ interface Props {
   attempts: Attempt[];
   onAgain: () => void;
   onReplay: () => void;
-  onLeave: () => void;
+  onGo: (place: Place) => void;
 }
 
 export function Stars({ count }: { count: number }) {
@@ -44,7 +45,7 @@ function summary({ total, stars }: Score) {
   return `Passed. ${missing} more for ${stars === 1 ? 'two' : 'three'} stars.`;
 }
 
-export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onLeave }: Props) {
+export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }: Props) {
   const { simulation, firstDesign } = run;
   const { duration, code } = simulation.scenario;
   const [open, setOpen] = useState<Moment | null>(null);
@@ -85,7 +86,7 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onLeav
 
   return (
     <div className="debrief-screen">
-      <TopBar stage="Debrief" onLeave={onLeave} />
+      <TopBar stage="Debrief" onGo={onGo} />
       <main className="debrief">
         <header>
           <h1>
@@ -93,12 +94,6 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onLeav
           </h1>
           <Stars count={score.stars} />
           <p>{summary(score)}</p>
-          <button type="button" className={passed ? '' : 'primary'} onClick={onAgain}>
-            Improve this design
-          </button>
-          <button type="button" className={passed ? 'primary' : ''} onClick={onReplay}>
-            Replay with surprises
-          </button>
         </header>
 
         <section className="panel wide">
@@ -206,6 +201,34 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onLeav
           </p>
         </section>
       </main>
+
+      <nav className="next" aria-label="What next">
+        <section>
+          <h2>Stay on this level</h2>
+          <div>
+            <button type="button" className={passed ? '' : 'primary'} onClick={onAgain}>
+              Improve this design
+            </button>
+            <button type="button" onClick={onReplay}>
+              Replay with surprises
+            </button>
+          </div>
+        </section>
+        <section>
+          <h2>Go somewhere else</h2>
+          <div>
+            <button type="button" className={passed ? 'primary' : ''} onClick={() => onGo('map')}>
+              Another level
+            </button>
+            <button type="button" onClick={() => onGo('scenarios')}>
+              Another scenario
+            </button>
+            <button type="button" onClick={() => onGo('title')}>
+              Main menu
+            </button>
+          </div>
+        </section>
+      </nav>
     </div>
   );
 }

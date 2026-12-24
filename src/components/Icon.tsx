@@ -47,6 +47,7 @@ const shapes = {
       <circle cx="14" cy="14.5" r="1.8" />
     </>
   ),
+  menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
   undo: <path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8" />,
   redo: <path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4" />,
   pause: <path d="M7 4v12M13 4v12" strokeWidth="3" />,
