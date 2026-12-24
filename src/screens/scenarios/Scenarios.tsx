@@ -3,13 +3,51 @@ import { Icon } from '../../ui/Icon';
 import { Path } from '../../ui/Path';
 import { firstPlayable, scenarios } from '../../scenarios';
 import type { Scenario } from '../../scenarios/format';
-import { starsOn, type Progress } from '../../storage/progress';
+import type { Progress } from '../../storage/progress';
+import { standing } from './standing';
 import './scenarios.css';
 
 interface Props {
   progress: Progress;
   onChoose: (scenario: Scenario) => void;
   onLeave: () => void;
+}
+
+function Standing({ progress, scenario }: { progress: Progress; scenario: Scenario }) {
+  const { levels, difficulty, played, passed, stars, next } = standing(progress, scenario);
+  const missing = levels * 3 - stars;
+  return (
+    <>
+      <span className="offer">
+        <strong>{levels === 1 ? '1 level' : `${levels} levels`}</strong>
+        <span className="muted">{difficulty}</span>
+      </span>
+      {played ? (
+        <span className="standing">
+          <span className="bar" aria-hidden="true">
+            <span style={{ width: `${(passed / levels) * 100}%` }} />
+          </span>
+          <span className="offer">
+            <span>
+              {passed} of {levels} passed
+            </span>
+            <span>
+              {stars} of {levels * 3} stars
+            </span>
+          </span>
+          <span className="muted">
+            {next
+              ? `Next: level ${next.number}, ${next.name}`
+              : missing > 0
+                ? `Still to earn: ${missing} ${missing === 1 ? 'star' : 'stars'}`
+                : 'Every star earned'}
+          </span>
+        </span>
+      ) : (
+        <span className="muted">Not played yet</span>
+      )}
+    </>
+  );
 }
 
 export function Scenarios({ progress, onChoose, onLeave }: Props) {
@@ -21,9 +59,8 @@ export function Scenarios({ progress, onChoose, onLeave }: Props) {
       <p className="muted">Each client needs a different kind of system. Choose one to see its levels.</p>
       <ul>
         {scenarios.map((scenario) => {
-          const { id, icon, name, need, challenge, levels } = scenario;
+          const { id, icon, name, need, challenge } = scenario;
           const playable = firstPlayable(scenario) !== undefined;
-          const stars = starsOn(progress, id, levels.map((level) => level.id));
           const card = (
             <>
               <span className="picture">
@@ -34,11 +71,7 @@ export function Scenarios({ progress, onChoose, onLeave }: Props) {
               <span className="muted">{challenge}</span>
               {playable ? (
                 <span className="card-end">
-                  <span>
-                    {levels.filter((level) => level.load).length} of {levels.length} levels ready
-                    <br />
-                    {stars} of {levels.length * 3} stars
-                  </span>
+                  <Standing progress={progress} scenario={scenario} />
                   <span className="choose">See the levels</span>
                 </span>
               ) : (
