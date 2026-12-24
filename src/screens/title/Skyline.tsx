@@ -1,4 +1,4 @@
-import { Icon } from '../../components/Icon';
+import { Icon } from '../../ui/Icon';
 
 const parts = [
   { icon: 'viewers', x: 90, y: 260 },

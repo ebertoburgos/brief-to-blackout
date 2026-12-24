@@ -1,165 +1,166 @@
-import {
-  app as appSpec,
-  componentInfo,
-  databaseSpaces,
-  databaseTypes,
-  signals,
-  signalSlots,
-  spacePrice,
-  type ComponentKind,
-  type DatabaseSpace,
-  type Signal,
-  type Size,
-} from '../../components/catalog';
-import { Icon } from '../../components/Icon';
-import { connected, holdsData, type AppSettings, type Design, type Settings } from '../../design/design';
+import type { Choice, Field, Kit, Settings } from '../../engine/component';
+import { typeOf, type Design } from '../../engine/design';
+import { Icon } from '../../ui/Icon';
 
 interface Props {
+  kit: Kit;
   design: Design;
-  selected: ComponentKind;
+  /** The id of the part whose settings are shown. */
+  selected: string;
   running: boolean;
   estimate: number | null;
-  onConfigure: <K extends keyof Settings>(kind: K, change: Partial<Settings[K]>) => void;
-  onChooseDatabase: () => void;
-  onRemove: (kind: ComponentKind) => void;
+  onConfigure: (id: string, change: Settings) => void;
+  /** Opens the dialog that compares the choices of a field. */
+  onCompare: () => void;
+  onRemove: (id: string) => void;
 }
 
-function Sizes({ value, prices, onChange }: { value: Size; prices: Record<Size, number>; onChange: (size: Size) => void }) {
-  return (
-    <fieldset className="sizes">
-      <legend>Size</legend>
-      {(['S', 'M', 'L'] as const).map((size) => (
-        <button key={size} type="button" aria-pressed={size === value} onClick={() => onChange(size)}>
-          {size}
-          <small>${prices[size].toFixed(2)}</small>
-        </button>
-      ))}
-    </fieldset>
-  );
-}
+const comesFirst = ({ type }: Field) => type === 'compare' || type === 'buttons';
 
-export function Inspector({ design, selected, running, estimate, onConfigure, onChooseDatabase, onRemove }: Props) {
-  const { app, database, monitoring } = design.settings;
-  const canUse = { storage: connected(design, 'app', 'storage'), database: connected(design, 'app', 'database') };
-  const locked = running && holdsData(design, selected);
+/** The settings of one component. Everything here is drawn from the description of its type. */
+export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onRemove }: Props) {
+  const type = typeOf(kit, design, selected);
+  const { settings } = design.parts[selected];
+  const locked = running && Boolean(kit.holdsData?.(design, selected));
+  const fields = type.fields.filter((field) => field.shown?.(settings) ?? true);
+  const facts = type.facts?.(settings, estimate);
+  const change = (key: string, value: Settings[string]) => onConfigure(selected, { [key]: value });
+
+  const control = (field: Field) => {
+    const value = settings[field.key];
+    switch (field.type) {
+      case 'compare':
+        return (
+          <p key={field.key}>
+            {field.label}: <strong>{field.choices.find((choice) => choice.value === value)?.name ?? 'Not chosen'}</strong>{' '}
+            <button type="button" className="link" onClick={onCompare}>
+              {value === null ? 'Choose' : 'Change'}
+            </button>
+          </p>
+        );
+      case 'buttons':
+        return (
+          <fieldset key={field.key} className="sizes">
+            <legend>{field.label}</legend>
+            {field.choices(settings).map((choice) => (
+              <button key={choice.value} type="button" aria-pressed={choice.value === value} onClick={() => change(field.key, choice.value)}>
+                {choice.name}
+                {choice.note && <small>{choice.note}</small>}
+              </button>
+            ))}
+          </fieldset>
+        );
+      case 'select':
+        return (
+          <Select
+            key={field.key}
+            label={field.label}
+            value={value as Choice['value']}
+            choices={field.choices(settings, design, selected)}
+            onChange={(next) => change(field.key, next)}
+          />
+        );
+      case 'signals':
+        return (
+          <Signals
+            key={field.key}
+            kit={kit}
+            label={field.label}
+            slots={field.slots}
+            watched={value as string[]}
+            onChange={(signals) => change(field.key, signals)}
+          />
+        );
+    }
+  };
 
   return (
     <section className="panel" aria-label="Settings">
       <h2>
-        <Icon name={selected} /> {componentInfo[selected].name}
+        <Icon name={type.icon} /> {type.name}
       </h2>
-      <p className="muted">{componentInfo[selected].summary}</p>
-
-      {selected === 'app' && (
-        <>
-          <Sizes value={app.size} prices={appSpec.price} onChange={(size) => onConfigure('app', { size })} />
-          <p className="locked">
-            <strong>1 server</strong>
-            <small>Running several copies unlocks in level 2</small>
-          </p>
-          <dl className="facts">
-            <dt>Handles</dt>
-            <dd>{appSpec.requestsPerSecond[app.size].toLocaleString('en')} requests per second</dd>
-            {estimate !== null && (
-              <>
-                <dt>You expect</dt>
-                <dd>{estimate.toLocaleString('en')} per second</dd>
-              </>
-            )}
-            <dt>Network</dt>
-            <dd>{appSpec.networkMbps[app.size]} Mbps</dd>
-            <dt>Disk</dt>
-            <dd>{appSpec.diskGb[app.size]} GB</dd>
-          </dl>
-          <label>
-            Keep videos
-            <select
-              value={app.videos}
-              onChange={(event) => onConfigure('app', { videos: event.target.value as AppSettings['videos'] })}
-            >
-              <option value="disk">On this server’s disk</option>
-              {canUse.storage && <option value="storage">In file storage</option>}
-              {canUse.database && <option value="database">In the database</option>}
-            </select>
-          </label>
-          <label>
-            Keep accounts and history
-            <select
-              value={app.accounts}
-              onChange={(event) => onConfigure('app', { accounts: event.target.value as AppSettings['accounts'] })}
-            >
-              <option value="disk">On this server’s disk</option>
-              {canUse.database && <option value="database">In the database</option>}
-            </select>
-          </label>
-        </>
+      <p className="muted">{type.summary}</p>
+      {fields.filter(comesFirst).map(control)}
+      {type.locked && (
+        <p className="locked">
+          <strong>{type.locked.name}</strong>
+          <small>{type.locked.note}</small>
+        </p>
       )}
-
-      {selected === 'database' && (
-        <>
-          <p>
-            Type: <strong>{database.type ? databaseTypes[database.type].name : 'Not chosen'}</strong>{' '}
-            <button type="button" className="link" onClick={onChooseDatabase}>
-              {database.type ? 'Change' : 'Choose'}
-            </button>
-          </p>
-          {database.type && (
-            <Sizes
-              value={database.size}
-              prices={databaseTypes[database.type].price}
-              onChange={(size) => onConfigure('database', { size })}
-            />
-          )}
-          <label>
-            Space
-            <select
-              value={database.space}
-              onChange={(event) => onConfigure('database', { space: Number(event.target.value) as DatabaseSpace })}
-            >
-              {databaseSpaces.map((space) => (
-                <option key={space} value={space}>
-                  {space} GB{spacePrice[space] > 0 && `, $${spacePrice[space].toFixed(2)} more per hour`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="muted">Accounts and history use about 4 GB today.</p>
-        </>
+      {facts && (
+        <dl className="facts">
+          {facts.map(({ name, value }) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-
-      {selected === 'monitoring' && (
-        <fieldset className="signals">
-          <legend>
-            Watch {monitoring.signals.length} of {signalSlots}
-          </legend>
-          {(Object.keys(signals) as Signal[]).map((signal) => {
-            const on = monitoring.signals.includes(signal);
-            return (
-              <label key={signal}>
-                <input
-                  type="checkbox"
-                  checked={on}
-                  disabled={!on && monitoring.signals.length === signalSlots}
-                  onChange={() =>
-                    onConfigure('monitoring', {
-                      signals: on ? monitoring.signals.filter((other) => other !== signal) : [...monitoring.signals, signal],
-                    })
-                  }
-                />
-                {signals[signal].name}
-              </label>
-            );
-          })}
-          <p className="muted">These become your dashboard when you press Run. Anything you leave out stays dark.</p>
-        </fieldset>
-      )}
-
-      {selected !== 'viewers' && (
+      {fields.filter((field) => !comesFirst(field)).map(control)}
+      {type.note && <p className="muted">{type.note}</p>}
+      {!type.fixed && (
         <button type="button" className="link danger" disabled={locked} onClick={() => onRemove(selected)}>
           Remove
         </button>
       )}
       {locked && <p className="muted">It holds data. Move the data before removing it.</p>}
     </section>
+  );
+}
+
+interface SelectProps {
+  label: string;
+  value: Choice['value'];
+  choices: Choice[];
+  onChange: (value: Choice['value']) => void;
+}
+
+function Select({ label, value, choices, onChange }: SelectProps) {
+  return (
+    <label>
+      {label}
+      {/* A select only knows texts, so the choice is looked up to get a number back. */}
+      <select value={value} onChange={(event) => onChange(choices.find((choice) => String(choice.value) === event.target.value)!.value)}>
+        {choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+interface SignalsProps {
+  kit: Kit;
+  label: string;
+  slots: number;
+  watched: string[];
+  onChange: (signals: string[]) => void;
+}
+
+function Signals({ kit, label, slots, watched, onChange }: SignalsProps) {
+  return (
+    <fieldset className="signals">
+      <legend>
+        {label} {watched.length} of {slots}
+      </legend>
+      {Object.entries(kit.signals).map(([id, signal]) => {
+        const on = watched.includes(id);
+        return (
+          <label key={id}>
+            <input
+              type="checkbox"
+              checked={on}
+              disabled={!on && watched.length === slots}
+              onChange={() => onChange(on ? watched.filter((other) => other !== id) : [...watched, id])}
+            />
+            {signal.name}
+          </label>
+        );
+      })}
+      <p className="muted">These become your dashboard when you press Run. Anything you leave out stays dark.</p>
+    </fieldset>
   );
 }

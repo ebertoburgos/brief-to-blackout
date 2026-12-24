@@ -1,27 +1,23 @@
-import { app, componentInfo, databaseTypes, monitoringPrice, storagePrice, type Placeable } from '../../components/catalog';
-import { Icon } from '../../components/Icon';
-import { has, type Design } from '../../design/design';
-import { levelOne } from '../../scenarios/video-streaming/levels/launch';
-
-const prices: Record<Placeable, string> = {
-  app: `$${app.price.S.toFixed(2)}`,
-  storage: `$${storagePrice.toFixed(2)}`,
-  database: `from $${databaseTypes.keyValue.price.S.toFixed(2)}`,
-  monitoring: `$${monitoringPrice.toFixed(2)}`,
-};
+import type { Kit } from '../../engine/component';
+import { canPlace, type Design } from '../../engine/design';
+import { Icon } from '../../ui/Icon';
 
 interface Props {
+  kit: Kit;
   design: Design;
-  armed: Placeable | null;
-  onArm: (kind: Placeable | null) => void;
-  onPlaceNow: (kind: Placeable) => void;
+  /** The kind that the next click on the canvas places. */
+  armed: string | null;
+  onArm: (kind: string | null) => void;
+  onPlaceNow: (kind: string) => void;
 }
 
-export function Tray({ design, armed, onArm, onPlaceNow }: Props) {
+export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
+  const types = Object.entries(kit.components).filter(([, type]) => !type.fixed);
   return (
     <section className="tray" aria-label="Components">
-      {levelOne.components.map((kind) => {
-        const placed = has(design, kind);
+      {types.map(([kind, type]) => {
+        const placed = !canPlace(kit, design, kind);
+        const { limit = 1 } = type;
         return (
           <button
             key={kind}
@@ -29,7 +25,7 @@ export function Tray({ design, armed, onArm, onPlaceNow }: Props) {
             draggable={!placed}
             disabled={placed}
             aria-pressed={armed === kind}
-            title={placed ? 'This level uses one of each' : componentInfo[kind].summary}
+            title={placed ? `This level uses ${limit === 1 ? 'one of each' : `up to ${limit}`}` : type.summary}
             onDragStart={(event) => {
               event.dataTransfer.setData('text/plain', kind);
               event.dataTransfer.effectAllowed = 'copy';
@@ -38,13 +34,13 @@ export function Tray({ design, armed, onArm, onPlaceNow }: Props) {
             // A click made with the keyboard has no pointer to place with, so it adds the component directly.
             onClick={(event) => (event.detail === 0 ? onPlaceNow(kind) : onArm(armed === kind ? null : kind))}
           >
-            <Icon name={kind} />
-            <span className="muted">{placed ? 'Placed' : prices[kind]}</span>
-            <strong>{componentInfo[kind].name}</strong>
+            <Icon name={type.icon} />
+            <span className="muted">{placed ? 'Placed' : type.priceNote}</span>
+            <strong>{type.name}</strong>
           </button>
         );
       })}
-      {levelOne.components.some((kind) => !has(design, kind)) && (
+      {types.some(([kind]) => canPlace(kit, design, kind)) && (
         <p className="muted">{armed ? 'Now click a spot on the canvas.' : 'Drag onto the canvas, or click one and then click a spot.'}</p>
       )}
     </section>

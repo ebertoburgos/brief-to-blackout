@@ -1,17 +1,13 @@
-import type { Design } from '../../design/design';
-import type { Moment, Simulation } from '../../simulation/simulation';
-import type { Score } from '../../scoring/score';
-
-export interface Lesson {
-  missed: string;
-  explanation: string;
-  interview: string;
-}
+import type { Design } from '../../../../engine/design';
+import type { Lesson } from '../../../../engine/level';
+import type { Moment, Run } from '../../../../engine/run';
+import type { Score } from '../../../../engine/score';
+import { videoSettings } from '../../kit';
 
 /** Picks the one lesson that matters most, because a list of ten would teach nothing. */
-export function mainLesson(simulation: Simulation, firstDesign: Design, score: Score): Lesson {
-  const outcome = (kind: Moment['kind']) => simulation.moments.find((moment) => moment.kind === kind)?.outcome;
-  const { app, database } = firstDesign.settings;
+export function mainLesson(run: Run, firstDesign: Design, score: Score): Lesson {
+  const outcome = (kind: Moment['kind']) => run.moments.find((moment) => moment.kind === kind)?.outcome;
+  const { app, database } = videoSettings(firstDesign);
 
   if (!score.requirements.kept || outcome('restart') !== 'handled')
     return {

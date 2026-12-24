@@ -1,16 +1,18 @@
-import { Backdrop } from '../../components/Backdrop';
-import { Icon } from '../../components/Icon';
-import { Path } from '../../components/Path';
-import { isPlayable, scenarios } from '../../scenarios';
+import { Backdrop } from '../../ui/Backdrop';
+import { Icon } from '../../ui/Icon';
+import { Path } from '../../ui/Path';
+import { firstPlayable, scenarios } from '../../scenarios';
+import type { Scenario } from '../../scenarios/format';
+import { starsOn, type Progress } from '../../storage/progress';
 import './scenarios.css';
 
 interface Props {
-  stars: number;
-  onChoose: () => void;
+  progress: Progress;
+  onChoose: (scenario: Scenario) => void;
   onLeave: () => void;
 }
 
-export function Scenarios({ stars, onChoose, onLeave }: Props) {
+export function Scenarios({ progress, onChoose, onLeave }: Props) {
   return (
     <main className="scenarios">
       <Backdrop />
@@ -20,7 +22,8 @@ export function Scenarios({ stars, onChoose, onLeave }: Props) {
       <ul>
         {scenarios.map((scenario) => {
           const { id, icon, name, need, challenge, levels } = scenario;
-          const playable = isPlayable(scenario);
+          const playable = firstPlayable(scenario) !== undefined;
+          const stars = starsOn(progress, id, levels.map((level) => level.id));
           const card = (
             <>
               <span className="picture">
@@ -32,7 +35,7 @@ export function Scenarios({ stars, onChoose, onLeave }: Props) {
               {playable ? (
                 <span className="card-end">
                   <span>
-                    {levels.filter((level) => level.playable).length} of {levels.length} levels ready
+                    {levels.filter((level) => level.load).length} of {levels.length} levels ready
                     <br />
                     {stars} of {levels.length * 3} stars
                   </span>
@@ -46,7 +49,7 @@ export function Scenarios({ stars, onChoose, onLeave }: Props) {
           return (
             <li key={id}>
               {playable ? (
-                <button type="button" className="card" onClick={onChoose}>
+                <button type="button" className="card" onClick={() => onChoose(scenario)}>
                   {card}
                 </button>
               ) : (

@@ -1,13 +1,9 @@
-import { connected, has, type Design } from '../../design/design';
+import type { Design } from '../../engine/design';
+import { useLevel } from '../open-level';
 
 /** Says what to do next, never whether the design is good. */
-export function ToDo({ design, openedServer }: { design: Design; openedServer: boolean }) {
-  const steps = [
-    { text: 'Connect the viewers to an app server', done: connected(design, 'viewers', 'app') },
-    { text: 'Open the server and decide where videos and accounts are kept', done: openedServer },
-    { text: 'Add monitoring, so you can see what happens', done: has(design, 'monitoring') },
-    { text: 'Check your design against the targets, then press Run', done: false },
-  ];
+export function ToDo({ design, opened }: { design: Design; opened: ReadonlySet<string> }) {
+  const steps = useLevel().toDo.map(({ text, done }) => ({ text, done: done(design, opened) }));
   const next = steps.findIndex((step) => !step.done);
   return (
     <section className="to-do" aria-label="To do">

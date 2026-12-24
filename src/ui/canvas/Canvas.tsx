@@ -17,9 +17,10 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useEffect, useMemo, useState } from 'react';
-import { componentInfo, type ComponentKind, type Placeable } from '../components/catalog';
-import { Icon, StatusMark, type Status } from '../components/Icon';
-import type { Design, Position } from '../design/design';
+import type { ComponentType, Kit } from '../../engine/component';
+import { typeOf, type Design, type Position } from '../../engine/design';
+import type { Status } from '../../engine/signal';
+import { Icon, StatusMark } from '../Icon';
 import './canvas.css';
 
 export type NodeView = {
@@ -31,21 +32,20 @@ export type NodeView = {
   /** Progress of a change that is coming online, from 0 to 1. */
   change?: { label: string; progress: number; secondsLeft: number };
 };
-type CardNode = Node<NodeView & { kind: ComponentKind; running: boolean }, 'card'>;
+type CardNode = Node<NodeView & { type: ComponentType; running: boolean }, 'card'>;
 type FlowEdge = Edge<{ flowing: boolean; onRemove: () => void }, 'flow'>;
 
 function Card({ data, selected }: NodeProps<CardNode>) {
-  const { kind, detail, watched, status, change, running, secondsLeft } = data;
-  const connects = kind !== 'monitoring';
+  const { type, detail, watched, status, change, running, secondsLeft } = data;
   const classes = ['card', selected && 'selected', running && `run-${status ?? 'unknown'}`].filter(Boolean).join(' ');
   return (
     <div className={classes}>
-      {connects && kind !== 'viewers' && <Handle type="target" position={Side.Left} aria-label="Connect to here" />}
+      {type.rank !== undefined && !type.fixed && <Handle type="target" position={Side.Left} aria-label="Connect to here" />}
       <div className="card-head">
-        <Icon name={kind} />
+        <Icon name={type.icon} />
         {watched && status && status !== 'unknown' ? <StatusMark status={status} /> : watched && <Icon name="monitoring" size={18} />}
       </div>
-      <strong>{componentInfo[kind].name}</strong>
+      <strong>{type.name}</strong>
       <span className="card-detail">{change ? `${change.label}, ${change.secondsLeft} s` : detail}</span>
       {change && <progress value={change.progress} aria-label={change.label} />}
       {typeof secondsLeft === 'number' && (
@@ -53,7 +53,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           {secondsLeft}
         </span>
       )}
-      {(kind === 'viewers' || kind === 'app') && <Handle type="source" position={Side.Right} aria-label="Connect from here" />}
+      {type.sends && <Handle type="source" position={Side.Right} aria-label="Connect from here" />}
     </div>
   );
 }
@@ -86,45 +86,47 @@ const nodeTypes = { card: Card };
 const edgeTypes = { flow: Flow };
 
 interface Props {
+  kit: Kit;
   design: Design;
-  views: Partial<Record<ComponentKind, NodeView>>;
+  views: Partial<Record<string, NodeView>>;
   running: boolean;
   paused: boolean;
-  selected: ComponentKind | null;
-  armed: Placeable | null;
-  onSelect: (kind: ComponentKind | null) => void;
-  onPlace: (kind: Placeable, position: Position) => void;
-  onMove: (kind: ComponentKind, position: Position) => void;
-  onConnect: (from: ComponentKind, to: ComponentKind) => void;
-  onDisconnect: (from: ComponentKind, to: ComponentKind) => void;
-  onRemove: (kind: ComponentKind) => void;
+  selected: string | null;
+  armed: string | null;
+  onSelect: (kind: string | null) => void;
+  onPlace: (kind: string, position: Position) => void;
+  onMove: (id: string, position: Position) => void;
+  onConnect: (from: string, to: string) => void;
+  onDisconnect: (from: string, to: string) => void;
+  onRemove: (id: string) => void;
 }
 
 function Diagram(props: Props) {
-  const { design, views, running, selected, onSelect, onDisconnect } = props;
+  const { kit, design, views, running, selected, onSelect, onDisconnect } = props;
   const { screenToFlowPosition } = useReactFlow();
   // A new level starts at the left, with room to build. An existing design is shown whole.
-  const [showWhole] = useState(Object.keys(design.positions).length > 1);
+  const [showWhole] = useState(Object.keys(design.parts).length > 1);
   const [nodes, setNodes, applyChanges] = useNodesState<CardNode>([]);
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
 
   useEffect(() => {
     setNodes((current) =>
-      (Object.keys(design.positions) as ComponentKind[]).map((kind) => {
-        const old = current.find((node) => node.id === kind);
+      Object.keys(design.parts).map((id) => {
+        const type = typeOf(kit, design, id);
+        const old = current.find((node) => node.id === id);
         return {
           ...old,
-          id: kind,
+          id,
           type: 'card',
-          position: old?.dragging ? old.position : design.positions[kind]!,
-          selected: selected === kind,
-          deletable: kind !== 'viewers',
-          ariaLabel: componentInfo[kind].name,
-          data: { kind, running, detail: '', ...views[kind] },
+          position: old?.dragging ? old.position : design.parts[id].position,
+          selected: selected === id,
+          deletable: !type.fixed,
+          ariaLabel: type.name,
+          data: { type, running, detail: '', ...views[id] },
         };
       }),
     );
-  }, [design.positions, views, running, selected, setNodes]);
+  }, [kit, design, views, running, selected, setNodes]);
 
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -147,7 +149,7 @@ function Diagram(props: Props) {
   const place = (kind: string, x: number, y: number) => {
     const point = screenToFlowPosition({ x, y });
     // Centre the new card under the pointer.
-    props.onPlace(kind as Placeable, { x: snap(point.x - 79), y: snap(point.y - 40) });
+    props.onPlace(kind, { x: snap(point.x - 79), y: snap(point.y - 40) });
   };
 
   return (
@@ -168,8 +170,8 @@ function Diagram(props: Props) {
       deleteKeyCode={['Backspace', 'Delete']}
       onNodesChange={(changes) => {
         applyChanges(changes);
-        for (const kind of Object.keys(design.positions) as ComponentKind[]) {
-          if (changes.getForNode(kind).some((change) => change.type === 'select' && change.selected)) onSelect(kind);
+        for (const id of Object.keys(design.parts)) {
+          if (changes.getForNode(id).some((change) => change.type === 'select' && change.selected)) onSelect(id);
         }
       }}
       onEdgesChange={(changes) => {
@@ -179,12 +181,12 @@ function Diagram(props: Props) {
           }
         }
       }}
-      onNodeDragStop={(_, node) => props.onMove(node.id as ComponentKind, node.position)}
-      onNodesDelete={(deleted) => deleted.forEach((node) => props.onRemove(node.id as ComponentKind))}
+      onNodeDragStop={(_, node) => props.onMove(node.id, node.position)}
+      onNodesDelete={(deleted) => deleted.forEach((node) => props.onRemove(node.id))}
       onEdgesDelete={(deleted) =>
-        deleted.forEach((edge) => props.onDisconnect(edge.source as ComponentKind, edge.target as ComponentKind))
+        deleted.forEach((edge) => props.onDisconnect(edge.source, edge.target))
       }
-      onConnect={(link) => props.onConnect(link.source as ComponentKind, link.target as ComponentKind)}
+      onConnect={(link) => props.onConnect(link.source, link.target)}
       onPaneClick={(event) => (props.armed ? place(props.armed, event.clientX, event.clientY) : onSelect(null))}
       onDragOver={(event) => {
         event.preventDefault();
@@ -193,7 +195,7 @@ function Diagram(props: Props) {
       onDrop={(event) => {
         event.preventDefault();
         const kind = event.dataTransfer.getData('text/plain');
-        if (kind in componentInfo && kind !== 'viewers') place(kind, event.clientX, event.clientY);
+        if (kind in kit.components) place(kind, event.clientX, event.clientY);
       }}
     >
       <Background gap={GRID} color="#2f4154" />

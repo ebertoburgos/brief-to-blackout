@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Dialog } from '../../components/Dialog';
-import { Icon } from '../../components/Icon';
+import { Dialog } from '../../ui/Dialog';
+import { Icon } from '../../ui/Icon';
 import { countAttempts, type Progress, type Settings } from '../../storage/progress';
 import { Skyline } from './Skyline';
 import './title.css';
@@ -33,7 +33,7 @@ export function Title({ progress, onStart, onSurprise, onChange, onClear }: Prop
           </button>
           <button type="button" onClick={onSurprise}>
             <strong>Surprise run</strong>
-            <small>Replay level 1 without the client, with problems in a random order</small>
+            <small>Play a level without the client, with problems in a random order</small>
           </button>
           <button type="button" className="small" onClick={() => setOpen('how')}>
             How to play
@@ -88,7 +88,7 @@ function HowToPlay({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ol>
-      <p>You pass a level with 400 of 800 points. Three stars need 700.</p>
+      <p>You pass a level with half of its points. The more points you earn, the more stars you get.</p>
       <footer>
         <button type="button" className="primary" onClick={onClose}>
           Got it

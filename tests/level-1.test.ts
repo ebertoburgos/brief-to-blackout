@@ -1,35 +1,36 @@
 import { describe, expect, test } from 'vitest';
-import type { DatabaseType } from '../src/components/catalog';
-import { configure, connect, emptyDesign, hourlyCost, place, type Design } from '../src/design/design';
-import { levelOne } from '../src/scenarios/video-streaming/levels/launch';
-import { scoreRun } from '../src/scoring/score';
-import { FIRST_RUN, levelOneScenario } from '../src/simulation/scenario';
-import { Simulation } from '../src/simulation/simulation';
+import type { DatabaseType } from '../src/components/database';
+import { configure, connect, hourlyCost, place, startDesign, type Design } from '../src/engine/design';
+import { FIRST_RUN } from '../src/engine/plan';
+import { maxScore, scoreRun, starLevels } from '../src/engine/score';
+import launch from '../src/scenarios/video-streaming/levels/launch/level';
+import type { VideoRun } from '../src/scenarios/video-streaming/simulation';
 
+const { kit } = launch;
 const at = { x: 0, y: 0 };
-const server = connect(place(emptyDesign, 'app', at), 'viewers', 'app');
-const withFiles = (design: Design) => connect(place(design, 'storage', at), 'app', 'storage');
+const server = connect(kit, place(kit, startDesign(kit), 'app', at), 'viewers', 'app');
+const withFiles = (design: Design) => connect(kit, place(kit, design, 'storage', at), 'app', 'storage');
 const withDatabase = (design: Design, type: DatabaseType) =>
-  connect(configure(place(design, 'database', at), 'database', { type }), 'app', 'database');
+  connect(kit, configure(place(kit, design, 'database', at), 'database', { type }), 'app', 'database');
 const watching = (design: Design) =>
-  configure(place(design, 'monitoring', at), 'monitoring', { signals: ['memory', 'network', 'space', 'speed'] });
+  configure(place(kit, design, 'monitoring', at), 'monitoring', { signals: ['memory', 'network', 'space', 'speed'] });
 const good = (type: DatabaseType) => watching(withDatabase(withFiles(server), type));
 
-type Play = (simulation: Simulation) => void;
+type Play = (simulation: VideoRun) => void;
 function run(design: Design, play: Play = () => {}, code = FIRST_RUN) {
-  const simulation = new Simulation(design, levelOneScenario(code));
+  const simulation = launch.createRun(design, launch.plan(code));
   while (!simulation.finished) {
     simulation.step();
     play(simulation);
   }
-  return { simulation, score: scoreRun(simulation, design, levelOne.budget, 0) };
+  return { simulation, score: scoreRun(launch, simulation, design, 0) };
 }
 /** Reacts to a visible warning a few seconds after it appears, the way a player would. */
 const addSpaceWhenWarned = (): Play => {
   let seen: number | null = null;
   return (simulation) => {
     if (simulation.problems.some((problem) => problem.kind === 'fullDatabase')) seen ??= simulation.time;
-    if (seen !== null && simulation.time > seen + 5 && simulation.target.settings.database.space === 10)
+    if (seen !== null && simulation.time > seen + 5 && simulation.target.parts.database.settings.space === 10)
       simulation.request(configure(simulation.target, 'database', { space: 20 }));
   };
 };
@@ -48,12 +49,12 @@ describe('good designs', () => {
   }
 
   test('fit the budget', () => {
-    expect(hourlyCost(configure(good('relational'), 'database', { space: 20 }))).toBeLessThanOrEqual(levelOne.budget);
+    expect(hourlyCost(kit, configure(good('relational'), 'database', { space: 20 }))).toBeLessThanOrEqual(launch.budget);
   });
 
   test('archiving in time also keeps the database from filling', () => {
     const { score } = run(good('relational'), (simulation) => {
-      if (simulation.problems.some((problem) => problem.kind === 'fullDatabase') && simulation.canAct('archiveHistory'))
+      if (simulation.problems.some((problem) => problem.kind === 'fullDatabase'))
         simulation.act('archiveHistory');
     });
     expect(score.total).toBe(800);
@@ -109,7 +110,7 @@ describe('the run', () => {
   });
   test('a complaint stays open while viewers suffer, and is solved after the fix', () => {
     const { simulation } = run(good('relational'), (running) => {
-      if (running.time > 215 && running.target.settings.database.space === 10)
+      if (running.time > 215 && running.target.parts.database.settings.space === 10)
         running.request(configure(running.target, 'database', { space: 20 }));
     });
     const complaint = simulation.complaints.find(({ kind }) => kind === 'save')!;
@@ -127,20 +128,20 @@ describe('the run', () => {
 
   test('the first hint is free, and the next ones cost points', () => {
     const { simulation } = run(good('relational'), addSpaceWhenWarned());
-    const total = (hints: number) => scoreRun(simulation, good('relational'), levelOne.budget, hints).total;
+    const total = (hints: number) => scoreRun(launch, simulation, good('relational'), hints).total;
     expect([total(0), total(1), total(3)]).toEqual([800, 800, 750]);
   });
 
   test('changes take time to come online', () => {
-    const simulation = new Simulation(server, levelOneScenario(FIRST_RUN));
+    const simulation = launch.createRun(server, launch.plan(FIRST_RUN));
     const advance = (seconds: number) => {
       for (let tick = 0; tick < seconds * 10; tick++) simulation.step();
     };
     simulation.request(withFiles(server));
     advance(9);
-    expect(simulation.live.settings.app.videos).toBe('disk');
+    expect(simulation.live.parts.app.settings.videos).toBe('disk');
     advance(2);
-    expect(simulation.live.settings.app.videos).toBe('storage');
+    expect(simulation.live.parts.app.settings.videos).toBe('storage');
     expect(simulation.pending).toEqual([]);
   });
   test('moving data off the server after a restart counts as a late fix', () => {
@@ -152,4 +153,8 @@ describe('the run', () => {
     });
     expect(simulation.moments.find((moment) => moment.kind === 'restart')?.outcome).toBe('late');
   });
+});
+
+test('the points and stars are 800, 400, 550 and 700', () => {
+  expect([maxScore(launch), ...starLevels(launch)]).toEqual([800, 400, 550, 700]);
 });

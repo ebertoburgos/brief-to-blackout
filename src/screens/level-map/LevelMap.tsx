@@ -1,21 +1,29 @@
-import { Backdrop } from '../../components/Backdrop';
-import { StatusMark } from '../../components/Icon';
-import { Path } from '../../components/Path';
-import { difficultyNames } from '../../scenarios/format';
-import video from '../../scenarios/video-streaming';
-import { MAX_SCORE } from '../../scoring/score';
-import { bestAttempt, type Attempt } from '../../storage/progress';
+import { Backdrop } from '../../ui/Backdrop';
+import { StatusMark } from '../../ui/Icon';
+import { Path } from '../../ui/Path';
+import { difficultyNames, type LevelInfo, type Scenario } from '../../scenarios/format';
+import { attemptsOn, bestAttempt, starsOn, type Progress } from '../../storage/progress';
 import { Stars } from '../debrief/Debrief';
 import './level-map.css';
 
-const { levels } = video;
-
-/** Columns and rows of the path. It runs right, then left, then right again. */
-const places = levels.map((_, index) => {
+/** Column and row of a level. The path runs right, then left, then right again. */
+function placeOf(index: number) {
   const row = Math.floor(index / 4);
   const step = index % 4;
-  return { column: row === 1 ? 3 - step : step, row };
-});
+  return { column: row % 2 === 1 ? 3 - step : step, row };
+}
+
+/** A line through the first levels of the map, where each place is 100 wide and 100 high. */
+function trail(count: number) {
+  const line = Array.from({ length: count }, (_, index) => {
+    const { column, row } = placeOf(index);
+    const [x, y] = [column * 100 + 50, row * 100 + 50];
+    if (index === 0 || placeOf(index - 1).row === row) return `${index === 0 ? 'M' : 'L'}${x} ${y}`;
+    const bend = x === 350 ? 410 : -10;
+    return `C${bend} ${y - 100} ${bend} ${y} ${x} ${y}`;
+  });
+  return line.join('');
+}
 
 function Difficulty({ level }: { level: number }) {
   return (
@@ -31,19 +39,20 @@ function Difficulty({ level }: { level: number }) {
 }
 
 interface Props {
-  attempts: Attempt[];
-  /** The id of the level whose details are shown. */
-  shown: string;
-  onShow: (level: string) => void;
+  scenario: Scenario;
+  /** The level whose details are shown. */
+  selected: LevelInfo;
+  progress: Progress;
+  onShow: (level: LevelInfo) => void;
   onPlay: () => void;
   onScenarios: () => void;
   onMenu: () => void;
 }
 
-export function LevelMap({ attempts, shown, onShow, onPlay, onScenarios, onMenu }: Props) {
-  const selected = levels.find((level) => level.id === shown) ?? levels[0];
-  const best = bestAttempt(attempts);
-  const stars = best?.stars ?? 0;
+export function LevelMap({ scenario, selected, progress, onShow, onPlay, onScenarios, onMenu }: Props) {
+  const { levels } = scenario;
+  const best = bestAttempt(attemptsOn(progress, scenario.id, selected.id));
+  const allEarned = starsOn(progress, scenario.id, levels.map((level) => level.id));
   const allStars = levels.length * 3;
 
   return (
@@ -56,26 +65,27 @@ export function LevelMap({ attempts, shown, onShow, onPlay, onScenarios, onMenu 
               { name: 'Main menu', onClick: onMenu },
               { name: 'Scenarios', onClick: onScenarios },
             ]}
-            current="Video streaming"
+            current={scenario.name}
           />
           <h1>Choose a level</h1>
         </div>
         <div className="total">
           <span>
-            <strong>{stars}</strong> of {allStars} stars
+            <strong>{allEarned}</strong> of {allStars} stars
           </span>
-          <progress max={allStars} value={stars} aria-label="Stars earned" />
+          <progress max={allStars} value={allEarned} aria-label="Stars earned" />
         </div>
       </header>
 
       <nav aria-label="Levels">
         <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M50 50H350C410 50 410 150 350 150H50C-10 150 -10 250 50 250H250" />
+          <path d={trail(levels.length)} />
         </svg>
         <ol>
           {levels.map((level, index) => {
-            const { column, row } = places[index];
-            const live = Boolean(level.playable);
+            const { column, row } = placeOf(index);
+            const live = level.load !== undefined;
+            const stars = starsOn(progress, scenario.id, [level.id]);
             const passed = live && stars > 0;
             return (
               <li key={level.number} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
@@ -83,7 +93,7 @@ export function LevelMap({ attempts, shown, onShow, onPlay, onScenarios, onMenu 
                   type="button"
                   className={live ? 'live' : ''}
                   aria-current={level === selected ? 'true' : undefined}
-                  onClick={() => onShow(level.id)}
+                  onClick={() => onShow(level)}
                 >
                   <span className="node">
                     {level.number}
@@ -110,15 +120,15 @@ export function LevelMap({ attempts, shown, onShow, onPlay, onScenarios, onMenu 
         <p>{selected.teaches}</p>
         <h3>New components</h3>
         <p>{selected.unlocks.join(', ') || 'None. You get new settings for the components you have.'}</p>
-        {selected.playable ? (
+        {selected.load ? (
           <>
             {best && (
               <p className="best">
-                Your best score is {best.score} of {MAX_SCORE}.
+                Your best score is {best.score}.
               </p>
             )}
             <button type="button" className="primary" onClick={onPlay}>
-              {best ? 'Play again' : 'Play level 1'}
+              {best ? 'Play again' : `Play level ${selected.number}`}
             </button>
           </>
         ) : (

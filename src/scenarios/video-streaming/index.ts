@@ -5,12 +5,12 @@ const levels: LevelInfo[] = [
     id: 'launch',
     number: 1,
     name: 'Launch',
-    playable: true,
     chapter: 'Serve the viewers',
     difficulty: 1,
     situation: '100 viewers, 20 requests per second',
     teaches: 'One working path from user to video, and a first database choice',
     unlocks: ['App server', 'File storage', 'Monitoring', 'Relational database', 'Document database', 'Key-value database'],
+    load: () => import('./levels/launch/level'),
   },
   {
     id: 'first-crowd',

@@ -355,3 +355,9 @@ button:disabled {
   border-color: var(--accent);
   transform: scale(1.1);
 }
+
+.loading-level {
+  max-width: 36rem;
+  margin: 20vh auto 0;
+  padding: 0 1rem;
+}

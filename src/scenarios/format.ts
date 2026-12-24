@@ -1,11 +1,11 @@
-import type { IconName } from '../components/Icon';
+import type { Level } from '../engine/level';
+import type { IconName } from '../ui/Icon';
 
 /** One level as the menus show it. */
 export interface LevelInfo {
   /** Part of the level's address and of saved progress, so it never changes, even if levels are reordered. */
   id: string;
   number: number;
-  playable?: boolean;
   name: string;
   chapter: string;
   /** From 1 to 5. */
@@ -13,6 +13,8 @@ export interface LevelInfo {
   situation: string;
   teaches: string;
   unlocks: string[];
+  /** Loads the level itself. Without it, the level is listed as being built. */
+  load?: () => Promise<{ default: Level }>;
 }
 
 export interface Scenario {
