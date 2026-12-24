@@ -1,14 +1,23 @@
 # Brief to Blackout
 
-A browser game for practising system and data design. Ask a client what their system must do, build the architecture by drag and drop, then keep it alive while real-time traffic and failures test your choices.
+**You can draw the architecture. Can you keep it alive?**
 
-Each scenario is a different client and a different kind of system, such as a video streaming app or a taxi service.
+A client walks in with a big idea and half the details. You ask the right questions, choose the servers, databases and caches, connect them, and switch on the traffic. Then a server runs out of memory, the database fills up, and the complaints start coming in. You have four minutes, a budget, and only the monitoring you remembered to add.
 
-![The title screen](docs/screenshots/title.png)
+Brief to Blackout is a browser game that puts your system design and data design skills to the test. It is good practice for a design interview, and for the day something breaks at work.
 
 ![A live run: traffic flows from viewers to an app server and a database, and a card warns that the database is filling up](docs/screenshots/run.png)
 
-**Three levels are playable:** the first two of video streaming, and the first of taxi dispatch. More levels are listed in the game and still to be built. You can also [add your own scenario](CONTRIBUTING.md).
+**How good are your design skills?** Each run asks you to:
+
+- **Find the real requirements.** The client won't mention everything, and what you never asked about still counts.
+- **Make trade-offs.** Choose the right kind of database, the right sizes and what to watch, without going over budget.
+- **Think under pressure.** Fix problems while the system is running. Every fix takes time, and some cost money.
+- **Learn from the result.** A debrief shows what earned points, what cost points, and what an interviewer would ask next.
+
+Every scenario is a different client with a different problem. Keep a video streaming app running when a crowd arrives, or match taxis and riders while both keep moving. You can start as a beginner: the first level shows you the controls step by step, and the levels get harder from there.
+
+![The start menu](docs/screenshots/title.png)
 
 ## Install and run
 
