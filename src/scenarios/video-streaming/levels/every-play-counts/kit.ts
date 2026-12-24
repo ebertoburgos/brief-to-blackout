@@ -71,7 +71,7 @@ const withoutSpace = (type: typeof mainDatabase) => ({ ...type, fields: type.fie
 
 export const kit: Kit = {
   components: {
-    viewers: users('Viewers', 'The people watching. Their phones tell you what they play, five events at a time.', '50,000 events per second'),
+    viewers: users('Viewers', 'The people watching. Their phones tell you what they play, five events at a time.', '50,000 events/s'),
     app: serverGroup([4, 5, 6, 8], { summary: 'Large servers that receive the events from all phones.', defaults: { count: 5 }, spot: { x: 200, y: 120 } }),
     database: withoutSpace(mainDatabase),
     stream: eventStream({ keys: { video: 'The same video', viewer: 'The same viewer' } }),

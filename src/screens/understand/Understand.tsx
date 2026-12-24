@@ -116,7 +116,7 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
             </p>
             <div className="sum" aria-hidden="true">
               {given.map(({ lead, value, name }) => (
-                <Fragment key={name}>
+                <Fragment key={`${value} ${name}`}>
                   {lead && <span>{lead}</span>}
                   <div>
                     <strong>{value}</strong> {name}

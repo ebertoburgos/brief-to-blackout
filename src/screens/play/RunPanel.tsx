@@ -53,6 +53,9 @@ export function clock(seconds: number) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+/** Says when something happens: the time of day if this level has one, or the time since the start. */
+export const useClock = () => useLevel().clock ?? clock;
+
 interface EffectProps {
   design: Design;
   effects: Effect[];
@@ -111,6 +114,7 @@ const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 export function Complaints({ complaints, time }: { complaints: Complaint[]; time: number }) {
   const { users } = useLevel();
+  const timeOf = useClock();
   const open = complaints.filter((complaint) => complaint.solvedAt === null);
   const solved = complaints.filter((complaint) => complaint.solvedAt !== null).slice(-3);
   return (
@@ -134,7 +138,7 @@ export function Complaints({ complaints, time }: { complaints: Complaint[]; time
           <li key={`${complaint.kind}${complaint.at}`} className="solved">
             {complaint.text}
             <small>
-              <StatusMark status="good" /> Solved at {clock(complaint.solvedAt!)}
+              <StatusMark status="good" /> Solved at {timeOf(complaint.solvedAt!)}
             </small>
           </li>
         ))}

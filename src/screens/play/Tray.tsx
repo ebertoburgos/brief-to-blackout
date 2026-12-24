@@ -12,7 +12,7 @@ interface Props {
 }
 
 /** With more components than this, the cards get narrower and the explanation gets its own line. */
-const MANY = 7;
+const MANY = 6;
 
 export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
   const types = Object.entries(kit.components).filter(([, type]) => !type.fixed);

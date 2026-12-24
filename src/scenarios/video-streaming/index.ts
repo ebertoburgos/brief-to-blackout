@@ -87,6 +87,7 @@ const levels: LevelInfo[] = [
     situation: 'Creators are paid from yesterday’s 2 billion events, due by 06:00',
     teaches: 'Batch pipelines and scheduling',
     unlocks: ['Scheduler', 'Distributed batch job', 'Data lake', 'Column-storage database'],
+    load: () => import('./levels/morning-report/level'),
   },
   {
     id: 'numbers-disagree',

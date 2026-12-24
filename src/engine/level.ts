@@ -112,6 +112,8 @@ export interface Level extends LevelRules {
   needs(kind: string, asked: string[]): { name: string; text: string }[];
   /** The most useful hint for the design as it stands. It points at a question, not at the answer. */
   hint(design: Design, run: Run | null): string;
+  /** The time of day at a second of the run, for a level where the run stands for a longer time. */
+  clock?(second: number): string;
   /** The one lesson that matters most, because a list of ten would teach nothing. */
   lesson(run: Run, firstDesign: Design, score: Score): Lesson;
   /** One or two sentences about a moment of the run, for the debrief. */

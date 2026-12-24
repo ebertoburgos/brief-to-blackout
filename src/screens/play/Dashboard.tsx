@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Run, Second } from '../../engine/run';
 import { readSignal, type Signal } from '../../engine/signal';
 import { StatusMark } from '../../ui/Icon';
-import { clock } from './RunPanel';
+import { useClock } from './RunPanel';
 
 const SHOWN_SECONDS = 60;
 const WIDTH = 160;
@@ -11,6 +11,7 @@ const HEIGHT = 34;
 /** The last minute of one signal. The dashed line is the most it should reach. */
 function Trend({ signal, seconds }: { signal: Signal; seconds: Second[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const timeOf = useClock();
   const first = Math.max(0, seconds.length - SHOWN_SECONDS);
   const shown = seconds.slice(first);
   const limit = shown.length > 0 ? signal.limit?.(shown.at(-1)!.metrics) : undefined;
@@ -36,7 +37,7 @@ function Trend({ signal, seconds }: { signal: Signal; seconds: Second[] }) {
       </svg>
       {point && (
         <span className="trend-tip">
-          {clock(first + hovered! + 1)} {readSignal(signal, point.metrics).text}
+          {timeOf(first + hovered! + 1)} {readSignal(signal, point.metrics).text}
         </span>
       )}
     </div>

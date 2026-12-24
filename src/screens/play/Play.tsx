@@ -31,7 +31,7 @@ import { Guide } from './Guide';
 import { Inspector } from './Inspector';
 import { readTarget, viewDesign, visibleEffects } from './readings';
 import { ToDo } from './ToDo';
-import { clock, Complaints, EffectCard, NoticeCard, ProblemCard } from './RunPanel';
+import { useClock, Complaints, EffectCard, NoticeCard, ProblemCard } from './RunPanel';
 import { Tray } from './Tray';
 import './play.css';
 
@@ -94,6 +94,7 @@ interface Props {
 
 export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
   const level = useLevel();
+  const timeOf = useClock();
   const { kit } = level;
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
   const [run, setRun] = useState<Run | null>(null);
@@ -316,7 +317,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
                 ))}
                 <progress value={run.time} max={run.plan.duration} aria-label="Progress of the run" />
                 <span className="time">
-                  {clock(run.time)} of {clock(run.plan.duration)}
+                  {timeOf(run.time)} {level.clock ? 'until' : 'of'} {timeOf(run.plan.duration)}
                 </span>
               </div>
             </>

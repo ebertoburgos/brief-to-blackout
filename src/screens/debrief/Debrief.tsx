@@ -6,7 +6,7 @@ import { StatusMark } from '../../ui/Icon';
 import { Moves, type Move } from '../../ui/Moves';
 import type { Attempt } from '../../storage/progress';
 import type { FinishedRun } from '../play/Play';
-import { clock } from '../play/RunPanel';
+import { useClock } from '../play/RunPanel';
 import type { Place } from '../GameMenu';
 import { useLevel } from '../open-level';
 import { TopBar } from '../TopBar';
@@ -50,6 +50,7 @@ function summary({ total, stars }: Score, starLevels: number[]) {
 
 export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, onNext, onGo }: Props) {
   const level = useLevel();
+  const timeOf = useClock();
   const { run, firstDesign } = finished;
   const { duration, code } = run.plan;
   const [open, setOpen] = useState<Moment | null>(null);
@@ -131,7 +132,7 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
                 key={moment.kind}
                 type="button"
                 style={{ left: `${(moment.at / duration) * 100}%` }}
-                aria-label={`${clock(moment.at)} ${level.problems[moment.kind]}`}
+                aria-label={`${timeOf(moment.at)} ${level.problems[moment.kind]}`}
                 aria-pressed={open?.kind === moment.kind}
                 onClick={() => setOpen(moment)}
               >
@@ -140,14 +141,14 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
             ))}
           </div>
           <p className="run-scale muted">
-            <span>0:00</span>
+            <span>{timeOf(0)}</span>
             <span>{broken.length > 0 ? 'Red stretches had a broken target. ' : ''}Click a mark to see what happened.</span>
-            <span>{clock(duration)}</span>
+            <span>{timeOf(duration)}</span>
           </p>
           {open && at && (
             <p role="status">
               <strong>
-                {clock(open.at)} {level.problems[open.kind]}.
+                {timeOf(open.at)} {level.problems[open.kind]}.
               </strong>{' '}
               {outcomeText[open.outcome]} {level.describe(at.metrics)}
             </p>
