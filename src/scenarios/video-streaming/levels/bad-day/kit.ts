@@ -9,6 +9,7 @@ import { workers } from '../../../../components/workers';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, serverGroup, speedSignal } from '../../site';
 
 export interface BadDayMetrics extends Metrics {
@@ -113,6 +114,14 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors', 'payments'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('viewers', 'app', 'all requests'),
+    way('app', 'cache', 'recent answers', 'optional'),
+    way('app', 'database', 'accounts and orders'),
+    way('app', 'queue', 'a payment for each order'),
+    way('queue', 'worker', 'the next payment'),
+    way('database', 'backups', 'a copy of all data', 'taken'),
+  ],
   holdsData: (design, id) => id === 'database' && connected(design, 'app', 'database'),
   check: (design) =>
     checkWiring(kit, design, [

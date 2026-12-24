@@ -5,6 +5,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, speedSignal } from '../../site';
 
 export interface AdviceMetrics extends Metrics {
@@ -69,6 +70,19 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'clicks', 'modelLoad'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('lake', 'training', 'a year of plays'),
+    way('lake', 'features', 'what each viewer watched'),
+    way('features', 'training', 'facts about viewers', 'optional'),
+    way('features', 'model', 'facts about viewers', 'optional'),
+    way('training', 'models', 'each new model'),
+    way('training', 'model', 'each new model'),
+    way('models', 'model', 'the model to use'),
+    way('model', 'vectors', 'the question which videos are similar', 'optional'),
+    way('model', 'results', 'a list for every viewer', 'optional'),
+    way('viewers', 'model', 'the question what to watch'),
+    way('viewers', 'results', 'the question what to watch'),
+  ],
   connected(design, { from, to }) {
     const { connections } = design;
     // The registry decides which model is used, so the training job no longer replaces it directly.

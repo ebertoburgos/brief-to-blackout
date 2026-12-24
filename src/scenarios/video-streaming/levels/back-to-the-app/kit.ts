@@ -7,6 +7,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, settingsOf, type Design } from '../../../../engine/design';
 import { load, percent, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, speedSignal } from '../../site';
 
 export interface DeliveryMetrics extends Metrics {
@@ -76,6 +77,18 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'published', 'paid'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('warehouse', 'publisher', 'the new results'),
+    way('warehouse', 'partner', 'the payments'),
+    way('partner', 'bank', 'the payments, one call at a time'),
+    way('publisher', 'results', 'the results of each creator'),
+    way('publisher', 'storage', 'a file for each page'),
+    way('viewers', 'results', 'the questions of each page'),
+    way('viewers', 'storage', 'the requests for files'),
+    way('viewers', 'cdn', 'the requests for files'),
+    way('viewers', 'warehouse', 'the questions of each page'),
+    way('cdn', 'storage', 'files that it does not have yet'),
+  ],
   connected(design, { from, to }) {
     // Pages read from one place, so a new one takes over from the report database.
     return from === 'viewers' && to !== 'warehouse'

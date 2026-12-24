@@ -6,6 +6,7 @@ import { users } from '../../components/users';
 import type { Check, Choice, Kit, Settings } from '../../engine/component';
 import { configure, connected, has, isComplete, settingsOf, type Design } from '../../engine/design';
 import { load, percent, type Metrics, type Signal } from '../../engine/signal';
+import { way } from '../../engine/wiring';
 
 export interface DispatchSettings extends Settings {
   size: Size;
@@ -114,6 +115,12 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors']),
   },
   signals,
+  ways: [
+    way('riders', 'app', 'the requests for a taxi'),
+    way('drivers', 'app', 'the positions of the taxis'),
+    way('app', 'index', 'the positions of the taxis', 'optional'),
+    way('app', 'database', 'rides and payments'),
+  ],
   // Connecting a store starts using it. Rides always go to the database, so only an index changes where positions are.
   connected(design, { from, to }) {
     if (from !== 'app' || to !== 'index') return design;

@@ -6,6 +6,7 @@ import { users } from '../../components/users';
 import type { Check, Choice, Field, Kit, Settings } from '../../engine/component';
 import { configure, connected, has, isComplete, settingsOf, type Design } from '../../engine/design';
 import { load, milliseconds, type Metrics, type Signal } from '../../engine/signal';
+import { way } from '../../engine/wiring';
 
 export interface ServerSettings extends Settings {
   size: Size;
@@ -100,6 +101,11 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors']),
   },
   signals,
+  ways: [
+    way('viewers', 'app', 'the requests for pages and videos'),
+    way('app', 'storage', 'the videos', 'optional'),
+    way('app', 'database', 'accounts and watch history', 'optional'),
+  ],
   // Connecting a store starts using it, so a line on the canvas always means something.
   connected(design, { from, to }) {
     if (from !== 'app') return design;

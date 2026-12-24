@@ -2,6 +2,7 @@ import { has, typeOf, type Design } from '../../engine/design';
 import type { LevelRules, Target } from '../../engine/level';
 import type { Run } from '../../engine/run';
 import { notWatched, readSignal, type Reading, type Status } from '../../engine/signal';
+import { gaps } from '../../engine/wiring';
 import type { NodeView } from '../../ui/canvas/Canvas';
 
 export interface Clue {
@@ -47,13 +48,15 @@ export function viewDesign({ kit }: LevelRules, design: Design, run: Run | null)
   const signals = Object.entries(kit.signals);
   const chosen = Object.values(design.parts).flatMap(({ settings }) => (Array.isArray(settings.signals) ? settings.signals : []));
   const problems = run?.problems ?? [];
+  const missing = new Map(gaps(kit, design).map((gap) => [gap.on, gap.short]));
 
   const view = (id: string): NodeView => {
     const { kind, settings } = design.parts[id];
     const type = typeOf(kit, design, id);
     const detail = type.describe(settings, design, id);
     const own = signals.filter(([, signal]) => signal.on === kind);
-    if (!run) return { detail, watched: own.some(([name]) => chosen.includes(name)) };
+    const needs = missing.get(id);
+    if (!run) return { detail, needs, watched: own.some(([name]) => chosen.includes(name)) };
 
     const watched = own.filter(([name]) => run.watching(name));
     const worst = watched
@@ -63,6 +66,7 @@ export function viewDesign({ kit }: LevelRules, design: Design, run: Run | null)
     const watches = Array.isArray(settings.signals) && has(run.live, id);
     return {
       detail: worst ? `${worst.signal.short} ${worst.text}` : detail,
+      needs,
       watched: watched.length > 0,
       status: worst?.status ?? (watches ? 'good' : 'unknown'),
       secondsLeft: problems.find((problem) => problem.on === id)?.secondsLeft,

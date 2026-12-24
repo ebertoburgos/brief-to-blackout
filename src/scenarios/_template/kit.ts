@@ -4,6 +4,7 @@ import { users } from '../../components/users';
 import type { Kit, Settings } from '../../engine/component';
 import { connected, settingsOf, type Design } from '../../engine/design';
 import { load, milliseconds, percent, type Metrics, type Signal } from '../../engine/signal';
+import { way } from '../../engine/wiring';
 
 /** What this system measures. Every scenario has requests, speedMs and errorRate. Add your own. */
 export interface TicketMetrics extends Metrics {
@@ -28,6 +29,9 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors']),
   },
   signals,
+  ways: [
+    way('visitors', 'app', 'the requests for tickets'),
+  ],
   check: (design) =>
     connected(design, 'visitors', 'app')
       ? { blocking: false, text: 'Everything is connected' }

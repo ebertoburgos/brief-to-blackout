@@ -7,6 +7,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import type { Metrics, Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring } from '../../site';
 
 export interface TruthMetrics extends Metrics {
@@ -92,6 +93,14 @@ export const kit: Kit = {
     monitoring: monitoring(['off', 'gap', 'hours'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('stream', 'lake', 'the events of a whole day'),
+    way('lake', 'job', 'the events to add up', 'needed'),
+    way('scheduler', 'job', 'the signal to start', 'needed'),
+    way('job', 'quality', 'results to check'),
+    way('job', 'warehouse', 'the finished report'),
+    way('quality', 'warehouse', 'results that passed the checks'),
+  ],
   connected(design, { from, to }) {
     const passes = connected(design, 'job', 'quality') && connected(design, 'quality', 'warehouse');
     return passes && (from === 'quality' || to === 'quality')

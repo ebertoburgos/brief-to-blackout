@@ -19,6 +19,7 @@ import { users } from '../../../../components/users';
 import type { Check, Kit, Settings } from '../../../../engine/component';
 import { connected, has, isComplete, partsOf, settingsOf, type Design } from '../../../../engine/design';
 import { load, milliseconds, percent, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { addLinks, copyLinks, putInFront, reachable } from '../../site';
 
 export interface GlobalMetrics extends Metrics {
@@ -140,6 +141,24 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'start', 'search']),
   },
   signals,
+  ways: [
+    way('viewers', 'router', 'all requests'),
+    way('viewers', 'cdn', 'the requests for files'),
+    way('viewers', 'balancer', 'all requests'),
+    way('viewers', 'app', 'all requests'),
+    way('router', 'balancer', 'the requests of one region'),
+    way('router', 'app', 'the requests of one region'),
+    way('balancer', 'app', 'a share of the requests'),
+    way('cdn', 'storage', 'files that it does not have yet'),
+    way('app', 'database', 'accounts and the list of videos'),
+    way('app', 'replica', 'questions that only read', 'taken'),
+    way('app', 'cache', 'recent answers', 'optional'),
+    way('app', 'searchIndex', 'searches by title'),
+    way('app', 'storage', 'the videos'),
+    way('database', 'replica', 'a copy of every change', 'taken'),
+    way('database', 'changeFeed', 'every change', 'taken'),
+    way('changeFeed', 'searchIndex', 'every change'),
+  ],
   connected(design, { from, to }) {
     const kind = design.parts[to].kind;
     if (from === 'viewers' && kind === 'router') return putInFront(design, to, ['cdn']);

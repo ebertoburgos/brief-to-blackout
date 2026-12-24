@@ -1,5 +1,6 @@
 import { partsOf, type Design } from '../../engine/design';
 import type { Complaint, Fix, Notice, Problem } from '../../engine/run';
+import type { Gap } from '../../engine/wiring';
 import { StatusMark } from '../../ui/Icon';
 import { useLevel } from '../open-level';
 import type { Effect } from './readings';
@@ -58,6 +59,8 @@ export const useClock = () => useLevel().clock ?? clock;
 
 interface EffectProps {
   design: Design;
+  /** Something that cannot work yet. It has to be connected before any load is worth a look. */
+  gap?: Gap;
   effects: Effect[];
   canWatchMore: boolean;
   onWatch: (signal: string) => void;
@@ -66,7 +69,7 @@ interface EffectProps {
 }
 
 /** Users often feel several things at once, with one cause. One card covers them all. */
-export function EffectCard({ design, effects, canWatchMore, onWatch, onSelect }: EffectProps) {
+export function EffectCard({ design, gap, effects, canWatchMore, onWatch, onSelect }: EffectProps) {
   const { kit, users } = useLevel();
   const clues = new Map(effects.flatMap((effect) => effect.clues).map((clue) => [clue.signal, clue]));
   const question = effects.find((effect) => effect.question)?.question;
@@ -78,33 +81,44 @@ export function EffectCard({ design, effects, canWatchMore, onWatch, onSelect }:
       {effects.map((effect) => (
         <p key={effect.target}>{effect.detail}</p>
       ))}
-      <p>The cause is in the components behind them. Check these:</p>
-      <ul className="clues">
-        {[...clues.values()].map(({ signal, reading }) => (
-          <li key={signal}>
-            <button type="button" className="link" onClick={() => onSelect(partsOf(design, kit.signals[signal].on)[0])}>
-              {kit.signals[signal].name}
-            </button>
-            {reading.status === 'unknown' && canWatchMore ? (
-              <button type="button" className="watch" onClick={() => onWatch(signal)}>
-                Watch it
-              </button>
-            ) : (
-              <span>{reading.text}</span>
-            )}
-            <StatusMark status={reading.status} />
-          </li>
-        ))}
-      </ul>
-      {question ? (
+      {gap ? (
         <p>
-          {question.text}{' '}
-          <button type="button" className="link" onClick={() => onSelect(question.on)}>
-            Open its settings
+          <strong>{gap.text}</strong>{' '}
+          <button type="button" className="link" onClick={() => onSelect(gap.on)}>
+            Show it
           </button>
         </p>
       ) : (
-        <p className="muted">If these are all fine, ask yourself whether each component suits its job.</p>
+        <>
+          <p>The cause is in the components behind them. Check these:</p>
+          <ul className="clues">
+            {[...clues.values()].map(({ signal, reading }) => (
+              <li key={signal}>
+                <button type="button" className="link" onClick={() => onSelect(partsOf(design, kit.signals[signal].on)[0])}>
+                  {kit.signals[signal].name}
+                </button>
+                {reading.status === 'unknown' && canWatchMore ? (
+                  <button type="button" className="watch" onClick={() => onWatch(signal)}>
+                    Watch it
+                  </button>
+                ) : (
+                  <span>{reading.text}</span>
+                )}
+                <StatusMark status={reading.status} />
+              </li>
+            ))}
+          </ul>
+          {question ? (
+            <p>
+              {question.text}{' '}
+              <button type="button" className="link" onClick={() => onSelect(question.on)}>
+                Open its settings
+              </button>
+            </p>
+          ) : (
+            <p className="muted">If these are all fine, ask yourself whether each component suits its job.</p>
+          )}
+        </>
       )}
     </section>
   );

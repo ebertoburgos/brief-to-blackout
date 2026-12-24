@@ -41,6 +41,19 @@ app: server({ name: 'Kitchen server', limit: 3 }),
 
 To add a component, describe it with a `ComponentType` from `src/engine/component.ts`: its price, how long it takes to start, and its settings. The settings panel is drawn from that description. Put it in `src/components/` if another scenario could use it, and otherwise in your own `kit.ts`. New icons go in `src/ui/Icon.tsx`.
 
+## Say what every line is for
+
+List every line that means something in `ways` in your `kit.ts`:
+
+```ts
+ways: [
+  way('lake', 'job', 'the events to add up', 'needed'),
+  way('job', 'warehouse', 'the finished report'),
+],
+```
+
+The game uses them to tell players what a component still needs, and which lines do nothing in this level. A component needs at least one line in and one line out, unless a way is `optional`. Use `needed` for a line that nothing can replace. A test checks that your good designs have every line they need.
+
 ## Write the simulation
 
 Your simulation extends `Run`, which already has the clock, changes that take time, costs, complaints and outcomes. You write these parts:

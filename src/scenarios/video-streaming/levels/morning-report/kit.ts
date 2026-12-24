@@ -5,6 +5,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, speedSignal } from '../../site';
 
 export interface ReportMetrics extends Metrics {
@@ -113,6 +114,15 @@ export const kit: Kit = {
     monitoring: monitoring(['finish', 'speed', 'progress'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('stream', 'lake', 'the events of a whole day'),
+    way('lake', 'job', 'the events to add up', 'needed'),
+    way('scheduler', 'job', 'the signal to start', 'needed'),
+    way('job', 'warehouse', 'the finished report'),
+    way('job', 'database', 'the finished report', 'optional'),
+    way('viewers', 'warehouse', 'the questions of the finance team', 'optional'),
+    way('viewers', 'database', 'the questions of the finance team', 'optional'),
+  ],
   connected(design, { from, to }) {
     // Whoever reads the reports needs them where the job writes them.
     const place = from === 'job' ? to : undefined;

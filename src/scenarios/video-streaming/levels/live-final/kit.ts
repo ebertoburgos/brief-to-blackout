@@ -9,6 +9,7 @@ import { users } from '../../../../components/users';
 import type { ComponentType, Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, putInFront, serverGroup, speedSignal } from '../../site';
 
 export interface FinalMetrics extends Metrics {
@@ -144,6 +145,16 @@ export const kit: Kit = {
     monitoring: monitoring(['playing', 'speed', 'errors'], { spot: { x: 640, y: 380 } }),
   },
   signals,
+  ways: [
+    way('stadium', 'encoder', 'the pictures of the match'),
+    way('encoder', 'cdn', 'the video, ready for every screen', 'needed'),
+    way('viewers', 'cdn', 'the requests for the match', 'needed'),
+    way('viewers', 'shedder', 'all requests for pages'),
+    way('viewers', 'app', 'all requests for pages'),
+    way('shedder', 'app', 'the requests it lets through'),
+    way('app', 'cache', 'recent answers', 'optional'),
+    way('app', 'database', 'accounts'),
+  ],
   connected: (design, { from, to }) => (from === 'viewers' && to === 'shedder' ? putInFront(design, 'shedder', ['cdn']) : design),
   holdsData: (design, id) => id === 'database' && connected(design, 'app', 'database'),
   check: (design) =>

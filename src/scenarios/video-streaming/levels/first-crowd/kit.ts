@@ -8,6 +8,7 @@ import { users } from '../../../../components/users';
 import type { Check, Kit } from '../../../../engine/component';
 import { connected, has, isComplete, partsOf, type Design } from '../../../../engine/design';
 import { load, milliseconds, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 
 export interface CrowdMetrics extends Metrics {
   searchMs: number;
@@ -76,6 +77,14 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors']),
   },
   signals,
+  ways: [
+    way('viewers', 'balancer', 'all requests'),
+    way('viewers', 'app', 'all requests'),
+    way('balancer', 'app', 'a share of the requests'),
+    way('app', 'database', 'accounts and the list of films'),
+    way('app', 'storage', 'the films'),
+    way('app', 'cache', 'recent answers', 'optional'),
+  ],
   /** A new server behind the balancer is a copy, so it uses the same stores as the others. */
   connected(design, { from, to }) {
     if (from !== 'balancer') return design;

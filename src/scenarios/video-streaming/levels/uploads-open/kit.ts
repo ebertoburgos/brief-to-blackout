@@ -11,6 +11,7 @@ import { workers } from '../../../../components/workers';
 import type { Check, Kit } from '../../../../engine/component';
 import { connected, has, isComplete, partsOf, settingsOf, type Design } from '../../../../engine/design';
 import { load, milliseconds, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 
 export interface UploadMetrics extends Metrics {
   /** How long most creators wait until their video can be watched. */
@@ -100,6 +101,22 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors', 'ready']),
   },
   signals,
+  ways: [
+    way('viewers', 'gateway', 'all requests and uploads'),
+    way('viewers', 'balancer', 'all requests'),
+    way('viewers', 'app', 'all requests'),
+    way('gateway', 'balancer', 'the requests it lets through'),
+    way('gateway', 'app', 'the requests it lets through'),
+    way('balancer', 'app', 'a share of the requests'),
+    way('app', 'database', 'accounts and the list of videos'),
+    way('app', 'storage', 'the videos'),
+    way('app', 'cache', 'recent answers', 'optional'),
+    way('app', 'queue', 'a job for each upload'),
+    way('app', 'worker', 'each upload, directly'),
+    way('queue', 'worker', 'the next job', 'needed'),
+    way('queue', 'failedJobs', 'jobs that failed too often'),
+    way('worker', 'storage', 'the finished videos'),
+  ],
   connected(design, { from, to }) {
     const links = design.connections;
     const add = (pairs: [string, string][]) => ({

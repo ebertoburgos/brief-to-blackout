@@ -1,6 +1,7 @@
-import type { Choice, Field, Kit, Settings } from '../../engine/component';
+import type { Choice, Connection, Field, Kit, Settings, Way } from '../../engine/component';
 import { nameOf, typeOf, type Design } from '../../engine/design';
-import { Icon } from '../../ui/Icon';
+import { gaps, isUsed } from '../../engine/wiring';
+import { Icon, StatusMark } from '../../ui/Icon';
 
 interface Props {
   kit: Kit;
@@ -18,14 +19,22 @@ interface Props {
 
 const comesFirst = ({ type }: Field) => type === 'compare' || type === 'buttons';
 
+const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
 /** The settings of one component. Everything here is drawn from the description of its type. */
 export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onDisconnect, onRemove }: Props) {
   const type = typeOf(kit, design, selected);
-  const { settings } = design.parts[selected];
+  const { kind, settings } = design.parts[selected];
   const locked = running && Boolean(kit.holdsData?.(design, selected));
   const fields = type.fields.filter((field) => field.shown?.(settings) ?? true);
   const facts = type.facts?.(settings, estimate);
   const lines = design.connections.filter(({ from, to }) => from === selected || to === selected);
+  const missing = gaps(kit, design).filter(({ on }) => on === selected);
+  const kindOf = (id: string) => design.parts[id].kind;
+  const leadsTo = (way: Way) => (line: Connection) => way.from === kindOf(line.from) && way.to === kindOf(line.to);
+  const purpose = (line: Connection) => kit.ways?.find((way) => leadsTo(way)(line))?.carries ?? '';
+  /** The lines that would do something here, and are not drawn yet. */
+  const open = (kit.ways ?? []).filter((way) => (way.from === kind || way.to === kind) && !lines.some(leadsTo(way)));
   const change = (key: string, value: Settings[string]) => onConfigure(selected, { [key]: value });
 
   const control = (field: Field) => {
@@ -82,6 +91,11 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
         <Icon name={type.icon} /> {nameOf(kit, design, selected)}
       </h2>
       <p className="muted">{type.summary}</p>
+      {missing.map(({ text }) => (
+        <p key={text} className="missing">
+          <StatusMark status="warning" /> <span>{text}</span>
+        </p>
+      ))}
       {fields.filter(comesFirst).map(control)}
       {type.locked && (
         <p className="locked">
@@ -101,21 +115,32 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
       )}
       {fields.filter((field) => !comesFirst(field)).map(control)}
       {type.note && <p className="muted">{type.note}</p>}
-      {lines.length > 0 && (
+      {(lines.length > 0 || open.length > 0) && (
         <div className="lines">
           <h3>Lines</h3>
           <ul>
-            {lines.map(({ from, to }) => {
-              const end = from === selected ? `To ${nameOf(kit, design, to)}` : `From ${nameOf(kit, design, from)}`;
+            {lines.map((line) => {
+              const end = line.from === selected ? `To ${nameOf(kit, design, line.to)}` : `From ${nameOf(kit, design, line.from)}`;
               return (
-                <li key={`${from}-${to}`}>
-                  {end}
-                  <button type="button" className="link" aria-label={`Remove the line: ${end}`} onClick={() => onDisconnect(from, to)}>
+                <li key={`${line.from}-${line.to}`}>
+                  <span>
+                    {end}
+                    <small>{isUsed(kit, design, line) ? capital(purpose(line)) : 'Does nothing in this level'}</small>
+                  </span>
+                  <button type="button" className="link" aria-label={`Remove the line: ${end}`} onClick={() => onDisconnect(line.from, line.to)}>
                     Remove line
                   </button>
                 </li>
               );
             })}
+            {open.map((way) => (
+              <li key={`${way.from}-${way.to}`} className="open">
+                <span>
+                  {way.from === kind ? `Can go to ${kit.components[way.to].name}` : `Can come from ${kit.components[way.from].name}`}
+                  <small>{capital(way.carries)}</small>
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
       )}

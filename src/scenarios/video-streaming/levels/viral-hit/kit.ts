@@ -10,6 +10,7 @@ import { workers } from '../../../../components/workers';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { addLinks, checkWiring, errorSignal, serverGroup, speedSignal } from '../../site';
 
 export interface ViralMetrics extends Metrics {
@@ -122,6 +123,18 @@ export const kit: Kit = {
     monitoring: monitoring(['speed', 'errors', 'notify'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('viewers', 'cdn', 'the requests for videos'),
+    way('viewers', 'app', 'the requests for pages'),
+    way('cdn', 'storage', 'videos that it does not have yet'),
+    way('app', 'cache', 'recent answers', 'optional'),
+    way('app', 'database', 'accounts and the list of videos'),
+    way('app', 'history', 'the watch history'),
+    way('app', 'storage', 'new videos'),
+    way('app', 'topic', 'the news of a new video'),
+    way('app', 'notifier', 'a message for each follower'),
+    way('topic', 'notifier', 'the news of a new video'),
+  ],
   connected(design, { from, to }) {
     if (from === 'viewers' && to === 'cdn' && has(design, 'storage')) return addLinks(design, [['cdn', 'storage']]);
     return design;

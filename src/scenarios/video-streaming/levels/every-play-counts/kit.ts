@@ -7,6 +7,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { way } from '../../../../engine/wiring';
 import { checkWiring, serverGroup, speedSignal } from '../../site';
 
 export interface CountingMetrics extends Metrics {
@@ -99,6 +100,15 @@ export const kit: Kit = {
     monitoring: monitoring(['delay', 'speed', 'processorLoad'], { spot: { x: 0, y: 380 } }),
   },
   signals,
+  ways: [
+    way('viewers', 'app', 'all requests and events'),
+    way('app', 'database', 'accounts and the list of videos'),
+    way('app', 'stream', 'every event'),
+    way('stream', 'processor', 'every event'),
+    way('stream', 'storage', 'every event, to keep'),
+    way('processor', 'counts', 'the counts'),
+    way('processor', 'database', 'the counts', 'optional'),
+  ],
   holdsData: (design, id) => ['database', 'counts'].includes(id) && design.connections.some((link) => link.to === id),
   check: (design) =>
     checkWiring(kit, design, [

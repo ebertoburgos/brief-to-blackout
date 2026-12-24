@@ -75,6 +75,17 @@ export interface Connection {
   from: string;
   to: string;
 }
+/** A line that a level does something with, between two kinds of component. */
+export interface Way extends Connection {
+  /** What travels along it, as in "the events to add up". */
+  carries: string;
+  /**
+   * A component needs at least one line in and one line out, if it has ways for them.
+   * "needed" asks for this line in any case, and "optional" lets both components work without it.
+   * "taken" is needed at its end only, as a database works well without a copy of it.
+   */
+  rule?: 'needed' | 'optional' | 'taken';
+}
 export interface Check {
   /** The run cannot start until this is fixed. */
   blocking: boolean;
@@ -86,6 +97,8 @@ export interface Kit {
   /** In the order of the tray. */
   components: Record<string, ComponentType>;
   signals: Record<string, Signal>;
+  /** Every line that means something here. The player is told when a line is missing, or does nothing. */
+  ways?: Way[];
   /** What else changes when a line is drawn or removed. */
   connected?(design: Design, link: Connection): Design;
   disconnected?(design: Design, link: Connection): Design;

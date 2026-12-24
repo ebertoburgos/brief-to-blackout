@@ -20,11 +20,14 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, Kit } from '../../engine/component';
 import { nameOf, typeOf, type Design, type Position } from '../../engine/design';
 import type { Status } from '../../engine/signal';
+import { hasEnd, isUsed } from '../../engine/wiring';
 import { Icon, StatusMark } from '../Icon';
 import './canvas.css';
 
 export type NodeView = {
   detail: string;
+  /** What it cannot work without. It takes the place of the detail. */
+  needs?: string;
   watched?: boolean;
   /** Set only during a run. */
   status?: Status;
@@ -32,22 +35,22 @@ export type NodeView = {
   /** Progress of a change that is coming online, from 0 to 1. */
   change?: { label: string; progress: number; secondsLeft: number };
 };
-type CardNode = Node<NodeView & { name: string; type: ComponentType; running: boolean; onRemove?: () => void }, 'card'>;
+type CardNode = Node<NodeView & { name: string; type: ComponentType; takes: boolean; gives: boolean; running: boolean; onRemove?: () => void }, 'card'>;
 /** A line offers its remove button while the player points at it, or has selected it or a card at either end. */
 type FlowEdge = Edge<{ flowing: boolean; label: string; offered: boolean; onRemove: () => void }, 'flow'>;
 
 function Card({ data, selected }: NodeProps<CardNode>) {
-  const { name, type, detail, watched, status, change, running, secondsLeft, onRemove } = data;
+  const { name, type, takes, gives, detail, needs, watched, status, change, running, secondsLeft, onRemove } = data;
   const classes = ['card', selected && 'selected', running && `run-${status ?? 'unknown'}`].filter(Boolean).join(' ');
   return (
     <div className={classes}>
-      {type.rank !== undefined && !type.fixed && <Handle type="target" position={Side.Left} aria-label="Connect to here" />}
+      {takes && <Handle type="target" position={Side.Left} aria-label="Connect to here" />}
       <div className="card-head">
         <Icon name={type.icon} />
         {watched && status && status !== 'unknown' ? <StatusMark status={status} /> : watched && <Icon name="monitoring" size={18} />}
       </div>
       <strong>{name}</strong>
-      <span className="card-detail">{change ? `${change.label}, ${change.secondsLeft} s` : detail}</span>
+      <span className={`card-detail ${needs && !change ? 'needs' : ''}`}>{change ? `${change.label}, ${change.secondsLeft} s` : (needs ?? detail)}</span>
       {change && <progress value={change.progress} aria-label={change.label} />}
       {typeof secondsLeft === 'number' && (
         <span className="countdown" aria-label={`Trouble in ${secondsLeft} seconds`}>
@@ -69,7 +72,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           ×
         </button>
       )}
-      {type.sends && <Handle type="source" position={Side.Right} aria-label="Connect from here" />}
+      {gives && <Handle type="source" position={Side.Right} aria-label="Connect from here" />}
     </div>
   );
 }
@@ -148,7 +151,7 @@ function Diagram(props: Props) {
           selected: selected === id,
           deletable: canRemove(id),
           ariaLabel: nameOf(kit, design, id),
-          data: { name: nameOf(kit, design, id), type, running, detail: '', onRemove: canRemove(id) ? () => onRemove(id) : undefined, ...views[id] },
+          data: { name: nameOf(kit, design, id), type, takes: hasEnd(kit, design, id, 'to'), gives: hasEnd(kit, design, id, 'from'), running, detail: '', onRemove: canRemove(id) ? () => onRemove(id) : undefined, ...views[id] },
         };
       }),
     );
@@ -157,13 +160,15 @@ function Diagram(props: Props) {
   const edges = useMemo<FlowEdge[]>(
     () =>
       design.connections.map((link) => {
-        const flowing = running && views[link.to]?.watched === true && !views[link.to]?.change;
+        const used = isUsed(kit, design, link);
+        const flowing = used && running && views[link.to]?.watched === true && !views[link.to]?.change;
         const id = `${link.from}-${link.to}`;
         return {
           id,
           source: link.from,
           target: link.to,
           type: 'flow',
+          className: used ? undefined : 'unused',
           selected: selectedLine === id,
           data: {
             flowing,

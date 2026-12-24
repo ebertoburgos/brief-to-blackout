@@ -16,6 +16,7 @@ import {
   type Position,
 } from '../../engine/design';
 import type { Level } from '../../engine/level';
+import { checkDesign, gaps } from '../../engine/wiring';
 import { TICKS_PER_SECOND, type Run } from '../../engine/run';
 import { Canvas } from '../../ui/canvas/Canvas';
 import { Icon, StatusMark } from '../../ui/Icon';
@@ -205,7 +206,8 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
 
   // `frame` changes whenever the run has moved on.
   const views = useMemo(() => viewDesign(level, design, run), [level, design, run, frame]);
-  const check = kit.check(design);
+  const check = checkDesign(kit, design);
+  const missing = gaps(kit, design);
   const cost = hourlyCost(kit, design);
   const problems = run?.problems ?? [];
   const notices = run?.notices ?? [];
@@ -331,7 +333,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
               <button type="button" aria-label="Redo" disabled={future.length === 0} onClick={() => dispatch({ type: 'redo' })}>
                 <Icon name="redo" />
               </button>
-              <StatusMark status={check.blocking || check.text !== 'Everything is connected' ? 'warning' : 'good'} />
+              <StatusMark status={check.fine ? 'good' : 'warning'} />
               <span>{check.text}</span>
             </div>
           )}
@@ -356,6 +358,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
         {problems.length === 0 && notices.length === 0 && effects.length > 0 && (
             <EffectCard
               design={design}
+              gap={missing[0]}
               effects={effects}
               canWatchMore={watcher !== undefined && chosen.length < slots}
               onWatch={(signal) => watcher && setUp(watcher, { signals: [...chosen, signal] })}

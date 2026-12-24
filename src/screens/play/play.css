@@ -586,3 +586,21 @@ button[aria-pressed='true'] {
 .lines button {
   flex-shrink: 0;
 }
+
+.lines small {
+  display: block;
+  color: var(--muted);
+}
+
+.lines .open {
+  color: var(--muted);
+}
+
+.missing {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.missing svg {
+  flex-shrink: 0;
+}

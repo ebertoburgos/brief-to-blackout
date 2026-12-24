@@ -38,6 +38,12 @@
   white-space: nowrap;
 }
 
+.card-detail.needs {
+  color: var(--warning);
+  line-height: 1.25;
+  white-space: normal;
+}
+
 .card progress {
   width: 100%;
   height: 4px;
@@ -93,6 +99,12 @@
 
 .react-flow .react-flow__handle:hover {
   background: var(--accent);
+}
+
+/* A line that does nothing in this level. */
+.react-flow .unused .react-flow__edge-path {
+  stroke-dasharray: 5 6;
+  opacity: 0.6;
 }
 
 .flow {
