@@ -72,3 +72,7 @@ The tests also check that the level is fair: two different good designs must win
 
 - **`npm ci` reports an unsupported engine, or the game does not start:** update Node.js to 22.12 or later.
 - **The address is already in use:** the terminal shows the address the game chose instead. Open that one.
+
+## Licence
+
+See [LICENSE](LICENSE).
