@@ -66,7 +66,12 @@ describe.each(ready)('$scenario.id/$info.id', async ({ scenario, info }) => {
     for (const { problem } of risks) if (problem) expect(Object.keys(problems)).toContain(problem);
     for (const { watch } of targets) for (const signal of watch ? [watch.signal, ...watch.causes] : []) expect(kit.signals).toHaveProperty(signal);
     for (const { on } of Object.values(kit.signals)) expect(kit.components).toHaveProperty(on);
-    for (const code of [FIRST_RUN, 'K3M7P']) expect(level.plan(code).events.map(({ kind }) => kind).sort()).toEqual(Object.keys(problems).sort());
+    const drawn = [FIRST_RUN, ...codes, ...Array.from({ length: 40 }, (_, index) => `CODE${index}`)].map((code) => level.plan(code).events);
+    for (const events of drawn) {
+      expect(events.length).toBe(drawn[0].length);
+      expect(new Set(events.map(({ kind }) => kind)).size).toBe(events.length);
+    }
+    expect([...new Set(drawn.flat().map(({ kind }) => kind))].sort()).toEqual(Object.keys(problems).sort());
     for (const target of targets.filter((item) => !item.known)) expect(questions.map(({ reveals }) => reveals)).toContain(target.id);
     expect(level.estimate.options.map(({ value }) => value)).toContain(level.estimate.answer);
   });

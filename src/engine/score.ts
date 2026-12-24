@@ -1,6 +1,7 @@
 import type { Design } from './design';
 import { judgeTargets } from './judge';
 import type { LevelRules } from './level';
+import { FIRST_RUN } from './plan';
 import type { Run } from './run';
 
 const POINTS = 100;
@@ -20,7 +21,7 @@ export interface Score {
 }
 
 /** Every target, every problem and the budget earn the same. */
-export const maxScore = ({ targets, problems }: LevelRules) => POINTS * (targets.length + Object.keys(problems).length + 1);
+export const maxScore = ({ targets, plan }: LevelRules) => POINTS * (targets.length + plan(FIRST_RUN).events.length + 1);
 
 /** The points for one, two and three stars. */
 export const starLevels = (level: LevelRules) =>

@@ -26,16 +26,16 @@ export function newRunCode(): string {
 
 /**
  * The plan of a level with three problems in four minutes. The first run uses the given times.
- * Any other code always gives the same order and timing for that code.
+ * Any other code draws its problems from these and the `others`, and always gives the same ones, order and timing.
  */
-export function planRun(code: string, first: RunPlan['events']): RunPlan {
+export function planRun(code: string, first: RunPlan['events'], others: string[] = []): RunPlan {
   const duration = 240;
   if (code === FIRST_RUN) return { code, duration, events: first };
-  const kinds = first.map((event) => event.kind);
+  const kinds = [...first.map((event) => event.kind), ...others];
   const random = randomFrom(code);
   for (let index = kinds.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
     [kinds[index], kinds[other]] = [kinds[other], kinds[index]];
   }
-  return { code, duration, events: kinds.map((kind, index) => ({ kind, at: 30 + index * 62 + Math.floor(random() * 14) })) };
+  return { code, duration, events: kinds.slice(0, first.length).map((kind, index) => ({ kind, at: 30 + index * 62 + Math.floor(random() * 14) })) };
 }

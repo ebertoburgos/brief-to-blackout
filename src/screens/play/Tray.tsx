@@ -11,10 +11,13 @@ interface Props {
   onPlaceNow: (kind: string) => void;
 }
 
+/** With more components than this, the cards get narrower and the explanation gets its own line. */
+const MANY = 7;
+
 export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
   const types = Object.entries(kit.components).filter(([, type]) => !type.fixed);
   return (
-    <section className="tray" aria-label="Components">
+    <section className={types.length > MANY ? 'tray many' : 'tray'} aria-label="Components">
       {types.map(([kind, type]) => {
         const placed = !canPlace(kit, design, kind);
         const { limit = 1 } = type;

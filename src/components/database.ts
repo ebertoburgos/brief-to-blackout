@@ -1,7 +1,7 @@
 import type { ComponentType, Settings } from '../engine/component';
 import { sizeField, type Size } from './server';
 
-export type DatabaseType = 'relational' | 'document' | 'keyValue';
+export type DatabaseType = 'relational' | 'document' | 'keyValue' | 'columnar';
 
 export const databaseSizes = {
   operationsPerSecond: { S: 200, M: 600, L: 1800 },
@@ -22,6 +22,9 @@ interface DatabaseTypeInfo {
   /** Work for one search that does not start from the key. */
   searchCost: number;
   searchMs: number;
+  /** Work for reading or changing a single record. */
+  readCost: number;
+  writeCost: number;
 }
 
 export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
@@ -32,6 +35,8 @@ export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
     price: { S: 1.25, M: 2.5, L: 5 },
     searchCost: 5,
     searchMs: 60,
+    readCost: 1,
+    writeCost: 1,
   },
   document: {
     name: 'Document',
@@ -40,6 +45,8 @@ export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
     price: { S: 1.1, M: 2.2, L: 4.4 },
     searchCost: 12,
     searchMs: 180,
+    readCost: 1,
+    writeCost: 1,
   },
   keyValue: {
     name: 'Key-value',
@@ -48,8 +55,23 @@ export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
     price: { S: 0.9, M: 1.8, L: 3.6 },
     searchCost: 60,
     searchMs: 1600,
+    readCost: 1,
+    writeCost: 1,
+  },
+  columnar: {
+    name: 'Column storage',
+    goodAt: 'Adding up a few columns over billions of rows',
+    strugglesWith: 'Changing or fetching one record at a time',
+    price: { S: 1.3, M: 2.6, L: 5.2 },
+    searchCost: 10,
+    searchMs: 250,
+    readCost: 4,
+    writeCost: 12,
   },
 };
+
+/** Column storage is offered from the third video level, once there is enough data to be tempted by it. */
+const FIRST_TYPES: DatabaseType[] = ['relational', 'document', 'keyValue'];
 
 const infoOf = ({ type }: Settings) => databaseTypes[(type ?? 'relational') as DatabaseType];
 
@@ -59,8 +81,8 @@ export interface DatabaseSettings extends Settings {
   space: DatabaseSpace;
 }
 
-export const database = (extra: Partial<ComponentType> & { chooserTitle: string }): ComponentType => {
-  const { chooserTitle, ...rest } = extra;
+export const database = (extra: Partial<ComponentType> & { chooserTitle: string; types?: DatabaseType[] }): ComponentType => {
+  const { chooserTitle, types = FIRST_TYPES, ...rest } = extra;
   return {
     name: 'Database',
     summary: 'Holds records, and finds them again.',
@@ -80,13 +102,10 @@ export const database = (extra: Partial<ComponentType> & { chooserTitle: string 
         title: chooserTitle,
         changing: 'Moving data',
         seconds: 60,
-        choices: Object.entries(databaseTypes).map(([value, { name, goodAt, strugglesWith, price }]) => ({
-          value,
-          name,
-          goodAt,
-          strugglesWith,
-          note: `$${price.S.toFixed(2)} per hour, size S`,
-        })),
+        choices: types.map((value) => {
+          const { name, goodAt, strugglesWith, price } = databaseTypes[value];
+          return { value, name, goodAt, strugglesWith, note: `$${price.S.toFixed(2)} per hour, size S` };
+        }),
       },
       { ...sizeField((settings, size) => infoOf(settings).price[size], 15), shown: (settings) => settings.type !== null },
       {

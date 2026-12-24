@@ -61,6 +61,10 @@ Two rules keep runs fair:
 
 Only list a problem when `this.watching(signal)` is true. A player without monitoring should be in the dark.
 
+## Problems on replays
+
+`planRun` takes the problems of the first run and, if you like, a list of `others`. A replay draws as many problems as the first run had from both lists. Name all of them in `problems`.
+
 ## Scoring
 
 Every target, every problem and the budget are worth 100 points. A level with four targets and three problems is therefore worth 800. Half of the points pass, and the stars follow from the total.

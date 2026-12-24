@@ -36,6 +36,25 @@ const shapes = {
       <circle cx="10" cy="8" r="2" />
     </>
   ),
+  gateway: (
+    <>
+      <path d="M10 1.5l7 2.5v5c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5V4z" />
+      <path d="M7 10l2 2 4-4" />
+    </>
+  ),
+  queue: <path d="M1.5 6h4v8h-4zM8 6h4v8H8zM14.5 6h4v8h-4z" />,
+  workers: (
+    <>
+      <circle cx="10" cy="10" r="3" />
+      <path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M16 4l-2 2M6 14l-2 2" />
+    </>
+  ),
+  failed: (
+    <>
+      <path d="M2 11v7h16v-7M2 13h4l1.5 2h5l1.5-2h4" />
+      <path d="M7.5 2l5 5M12.5 2l-5 5" />
+    </>
+  ),
   monitoring: (
     <>
       <path d="M1 10c4-7 14-7 18 0-4 7-14 7-18 0z" />

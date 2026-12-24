@@ -33,7 +33,7 @@ export interface LevelRules {
   /** The most the design may cost per hour. */
   budget: number;
   targets: Target[];
-  /** The name of each problem that happens in a run. */
+  /** The name of each problem that can happen. A replay can have other ones than the first run, but as many. */
   problems: Record<string, string>;
   plan(code: string): RunPlan;
   /** The run that decides which targets the first design met: busy, but with little trouble. */

@@ -103,11 +103,16 @@ interface Props {
 
 function Diagram(props: Props) {
   const { kit, design, views, running, selected, onSelect, onDisconnect } = props;
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
   // A new level starts at the left, with room to build. An existing design is shown whole.
   const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
   const [nodes, setNodes, applyChanges] = useNodesState<CardNode>([]);
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
+
+  // The dashboard and the timeline cover the bottom of the canvas during a run, so the whole design moves above them.
+  useEffect(() => {
+    if (running) void fitView({ maxZoom: 1, duration: 300, padding: { top: '20px', left: '20px', right: '20px', bottom: '250px' } });
+  }, [running, fitView]);
 
   useEffect(() => {
     setNodes((current) =>
