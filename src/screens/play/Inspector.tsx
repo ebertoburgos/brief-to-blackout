@@ -12,18 +12,20 @@ interface Props {
   onConfigure: (id: string, change: Settings) => void;
   /** Opens the dialog that compares the choices of a field. */
   onCompare: () => void;
+  onDisconnect: (from: string, to: string) => void;
   onRemove: (id: string) => void;
 }
 
 const comesFirst = ({ type }: Field) => type === 'compare' || type === 'buttons';
 
 /** The settings of one component. Everything here is drawn from the description of its type. */
-export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onRemove }: Props) {
+export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onDisconnect, onRemove }: Props) {
   const type = typeOf(kit, design, selected);
   const { settings } = design.parts[selected];
   const locked = running && Boolean(kit.holdsData?.(design, selected));
   const fields = type.fields.filter((field) => field.shown?.(settings) ?? true);
   const facts = type.facts?.(settings, estimate);
+  const lines = design.connections.filter(({ from, to }) => from === selected || to === selected);
   const change = (key: string, value: Settings[string]) => onConfigure(selected, { [key]: value });
 
   const control = (field: Field) => {
@@ -99,9 +101,27 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
       )}
       {fields.filter((field) => !comesFirst(field)).map(control)}
       {type.note && <p className="muted">{type.note}</p>}
+      {lines.length > 0 && (
+        <div className="lines">
+          <h3>Lines</h3>
+          <ul>
+            {lines.map(({ from, to }) => {
+              const end = from === selected ? `To ${nameOf(kit, design, to)}` : `From ${nameOf(kit, design, from)}`;
+              return (
+                <li key={`${from}-${to}`}>
+                  {end}
+                  <button type="button" className="link" aria-label={`Remove the line: ${end}`} onClick={() => onDisconnect(from, to)}>
+                    Remove line
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
       {!type.fixed && (
         <button type="button" className="link danger" disabled={locked} onClick={() => onRemove(selected)}>
-          Remove
+          Remove {type.name.toLowerCase()}
         </button>
       )}
       {locked && <p className="muted">It holds data. Move the data before removing it.</p>}

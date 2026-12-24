@@ -33,7 +33,8 @@ export type NodeView = {
   change?: { label: string; progress: number; secondsLeft: number };
 };
 type CardNode = Node<NodeView & { name: string; type: ComponentType; running: boolean }, 'card'>;
-type FlowEdge = Edge<{ flowing: boolean; onRemove: () => void }, 'flow'>;
+/** A line offers its remove button while the player points at it, or has selected it or a card at either end. */
+type FlowEdge = Edge<{ flowing: boolean; label: string; offered: boolean; onRemove: () => void }, 'flow'>;
 
 function Card({ data, selected }: NodeProps<CardNode>) {
   const { name, type, detail, watched, status, change, running, secondsLeft } = data;
@@ -60,22 +61,24 @@ function Card({ data, selected }: NodeProps<CardNode>) {
 
 function Flow(props: EdgeProps<FlowEdge>) {
   const [path, middleX, middleY] = getSmoothStepPath({ ...props, borderRadius: 10 });
+  // Between two cards that nearly touch, the button moves up so that it does not cover the dots.
+  const lift = Math.hypot(props.targetX - props.sourceX, props.targetY - props.sourceY) < 70 ? 28 : 0;
   return (
     <>
       <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={24} />
       {props.data?.flowing && <path d={path} className="flow" />}
-      {props.selected && (
-        <EdgeLabelRenderer>
-          <button
-            type="button"
-            className="remove-line nodrag nopan"
-            style={{ transform: `translate(-50%, -160%) translate(${middleX}px, ${middleY}px)` }}
-            onClick={props.data?.onRemove}
-          >
-            Remove line
-          </button>
-        </EdgeLabelRenderer>
-      )}
+      <EdgeLabelRenderer>
+        <button
+          type="button"
+          className={['remove-line nodrag nopan', props.data?.offered && 'offered'].filter(Boolean).join(' ')}
+          style={{ transform: `translate(-50%, -50%) translate(${middleX}px, ${middleY - lift}px)` }}
+          aria-label={`Remove the line ${props.data?.label}`}
+          title="Remove this line"
+          onClick={props.data?.onRemove}
+        >
+          ×
+        </button>
+      </EdgeLabelRenderer>
     </>
   );
 }
@@ -108,6 +111,7 @@ function Diagram(props: Props) {
   const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
   const [nodes, setNodes, applyChanges] = useNodesState<CardNode>([]);
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
+  const [pointedLine, setPointedLine] = useState<string | null>(null);
 
   // The dashboard and the timeline cover the bottom of the canvas during a run, so the whole design moves above them.
   useEffect(() => {
@@ -144,11 +148,16 @@ function Diagram(props: Props) {
           target: link.to,
           type: 'flow',
           selected: selectedLine === id,
-          data: { flowing, onRemove: () => onDisconnect(link.from, link.to) },
+          data: {
+            flowing,
+            label: `from ${nameOf(kit, design, link.from)} to ${nameOf(kit, design, link.to)}`,
+            offered: id === selectedLine || id === pointedLine || link.from === selected || link.to === selected,
+            onRemove: () => onDisconnect(link.from, link.to),
+          },
           markerEnd: { type: MarkerType.ArrowClosed, color: flowing ? '#35d0ba' : '#6d859c' },
         };
       }),
-    [design.connections, running, views, selectedLine, onDisconnect],
+    [kit, design, running, views, selected, selectedLine, pointedLine, onDisconnect],
   );
 
   const place = (kind: string, x: number, y: number) => {
@@ -186,6 +195,8 @@ function Diagram(props: Props) {
           }
         }
       }}
+      onEdgeMouseEnter={(_, edge) => setPointedLine(edge.id)}
+      onEdgeMouseLeave={() => setPointedLine(null)}
       onNodeDragStop={(_, node) => props.onMove(node.id, node.position)}
       onNodesDelete={(deleted) => deleted.forEach((node) => props.onRemove(node.id))}
       onEdgesDelete={(deleted) =>

@@ -369,11 +369,12 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
             estimate={brief.estimate}
             onConfigure={setUp}
             onCompare={() => setComparing(selected)}
+            onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
             onRemove={removePart}
           />
         )}
         {run && <Complaints complaints={run.complaints} time={run.time} />}
-        {!running && !selected && <p className="muted">Select a component to see its settings.</p>}
+        {!running && !selected && <p className="muted">Select a component to see its settings. Point at a line to remove it.</p>}
       </aside>
 
       <Tray kit={kit} design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />

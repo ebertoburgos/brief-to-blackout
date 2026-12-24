@@ -561,3 +561,28 @@ button[aria-pressed='true'] {
 .to-do .next {
   font-weight: 600;
 }
+
+.lines h3 {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 400;
+}
+
+.lines ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lines button {
+  flex-shrink: 0;
+}
