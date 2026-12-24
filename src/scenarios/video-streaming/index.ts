@@ -1,20 +1,6 @@
-export interface Level {
-  /** Part of the level's address, so it never changes, even if levels are reordered. */
-  id: string;
-  number: number;
-  playable?: boolean;
-  name: string;
-  chapter: string;
-  /** From 1 to 5. */
-  difficulty: number;
-  situation: string;
-  teaches: string;
-  unlocks: string[];
-}
+import type { LevelInfo, Scenario } from '../format';
 
-export const difficultyNames = ['Easy', 'Medium', 'Challenging', 'Hard', 'Expert'];
-
-export const levels: Level[] = [
+const levels: LevelInfo[] = [
   {
     id: 'launch',
     number: 1,
@@ -127,3 +113,13 @@ export const levels: Level[] = [
     unlocks: [],
   },
 ];
+
+export default {
+  id: 'video-streaming',
+  order: 1,
+  icon: 'video',
+  name: 'Video streaming',
+  need: 'Launch a video app, and keep it running as it grows from 100 viewers to millions.',
+  challenge: 'Heavy files, sudden crowds, and a growing pile of data',
+  levels,
+} satisfies Scenario;

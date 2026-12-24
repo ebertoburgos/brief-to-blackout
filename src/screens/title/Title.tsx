@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
-import type { Progress } from '../../storage/progress';
+import { countAttempts, type Progress, type Settings } from '../../storage/progress';
 import { Skyline } from './Skyline';
 import './title.css';
 
@@ -9,12 +9,13 @@ interface Props {
   progress: Progress;
   onStart: () => void;
   onSurprise: () => void;
-  onChange: (change: Partial<Progress>) => void;
+  onChange: (change: Partial<Settings>) => void;
+  onClear: () => void;
 }
 
-export function Title({ progress, onStart, onSurprise, onChange }: Props) {
+export function Title({ progress, onStart, onSurprise, onChange, onClear }: Props) {
   const [open, setOpen] = useState<'how' | 'options' | null>(null);
-  const started = progress.levelOne.length > 0;
+  const started = countAttempts(progress) > 0;
 
   return (
     <main className="title-screen">
@@ -44,7 +45,7 @@ export function Title({ progress, onStart, onSurprise, onChange }: Props) {
       </div>
       <Skyline />
       {open === 'how' && <HowToPlay onClose={() => setOpen(null)} />}
-      {open === 'options' && <Options progress={progress} onChange={onChange} onClose={() => setOpen(null)} />}
+      {open === 'options' && <Options progress={progress} onChange={onChange} onClear={onClear} onClose={() => setOpen(null)} />}
     </main>
   );
 }
@@ -97,8 +98,10 @@ function HowToPlay({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onChange'> & { onClose: () => void }) {
+function Options({ progress, onChange, onClear, onClose }: Pick<Props, 'progress' | 'onChange' | 'onClear'> & { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const runs = countAttempts(progress);
+  const { settings } = progress;
   return (
     <Dialog title="Options" onClose={onClose}>
       <label className="option-row">
@@ -108,7 +111,7 @@ function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onCh
         </span>
         <input
           type="checkbox"
-          checked={progress.pauseOnProblem}
+          checked={settings.pauseOnProblem}
           onChange={(event) => onChange({ pauseOnProblem: event.target.checked })}
         />
       </label>
@@ -117,7 +120,7 @@ function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onCh
           <strong>Show the guide</strong>
           <small>Short tips that point at the next step while you build</small>
         </span>
-        <input type="checkbox" checked={!progress.guideDone} onChange={(event) => onChange({ guideDone: !event.target.checked })} />
+        <input type="checkbox" checked={!settings.guideDone} onChange={(event) => onChange({ guideDone: !event.target.checked })} />
       </label>
       <div className="option-row">
         <span>
@@ -125,7 +128,7 @@ function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onCh
           <small>
             {confirming
               ? 'This deletes every score and star. You cannot undo it.'
-              : `${progress.levelOne.length} ${progress.levelOne.length === 1 ? 'run' : 'runs'} saved in this browser`}
+              : `${runs} ${runs === 1 ? 'run' : 'runs'} saved in this browser`}
           </small>
         </span>
         {confirming ? (
@@ -137,7 +140,7 @@ function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onCh
               type="button"
               className="danger"
               onClick={() => {
-                onChange({ levelOne: [] });
+                onClear();
                 setConfirming(false);
               }}
             >
@@ -145,7 +148,7 @@ function Options({ progress, onChange, onClose }: Pick<Props, 'progress' | 'onCh
             </button>
           </span>
         ) : (
-          <button type="button" disabled={progress.levelOne.length === 0} onClick={() => setConfirming(true)}>
+          <button type="button" disabled={runs === 0} onClick={() => setConfirming(true)}>
             Delete progress
           </button>
         )}

@@ -65,7 +65,9 @@ const shapes = {
   play: <path d="M6 4l10 6-10 6z" fill="currentColor" />,
 } satisfies Record<string, ReactNode>;
 
-export function Icon({ name, size = 20 }: { name: keyof typeof shapes; size?: number }) {
+export type IconName = keyof typeof shapes;
+
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg
       width={size}

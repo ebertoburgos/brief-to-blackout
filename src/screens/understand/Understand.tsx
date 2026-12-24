@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { levelOne, type TargetId } from '../../levels/level-1';
+import { levelOne, type TargetId } from '../../scenarios/video-streaming/levels/launch';
 import { Targets } from '../Targets';
 import type { Place } from '../GameMenu';
 import { TopBar } from '../TopBar';

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { emptyDesign, type Design } from './design/design';
-import { levelOne } from './levels/level-1';
-import { levels } from './levels/levels';
+import { levelOne } from './scenarios/video-streaming/levels/launch';
 import { addressOf, pageTitle, routeFrom, type Route } from './routes';
 import { scoreRun, type Score } from './scoring/score';
 import { Debrief } from './screens/debrief/Debrief';
@@ -13,7 +12,8 @@ import { Scenarios } from './screens/scenarios/Scenarios';
 import { Title } from './screens/title/Title';
 import { emptyBrief, Understand, type Brief } from './screens/understand/Understand';
 import { FIRST_RUN, newRunCode } from './simulation/scenario';
-import { bestAttempt, loadProgress, saveProgress, type Attempt, type Progress } from './storage/progress';
+import video from './scenarios/video-streaming';
+import { addAttempt, attemptsOn, bestAttempt, changeSettings, clearAttempts, loadProgress, type Attempt, type Settings } from './storage/progress';
 
 type Screen =
   | { name: 'title' }
@@ -103,8 +103,9 @@ export function App() {
     setScreen(next);
   }, []);
   const leaveRequests = useAddress(screen, open);
-  const go = (place: Place) => open(place === 'map' ? { name: 'map', level: levels[0].id } : screenFor({ page: place }));
-  const change = useCallback((part: Partial<Progress>) => setProgress(saveProgress(part)), []);
+  const go = (place: Place) => open(place === 'map' ? { name: 'map', level: video.levels[0].id } : screenFor({ page: place }));
+  const attempts = attemptsOn(progress, video.id, 'launch');
+  const change = useCallback((part: Partial<Settings>) => setProgress(changeSettings(part)), []);
   const finishGuide = useCallback(() => change({ guideDone: true }), [change]);
   const finishRun = (run: FinishedRun) => {
     const { simulation, firstDesign, hints } = run;
@@ -116,9 +117,8 @@ export function App() {
       cost: simulation.averageCost,
       slowestMs: Math.round(Math.max(...simulation.seconds.map((second) => second.metrics.speedMs))),
     };
-    const earlier = loadProgress().levelOne;
-    change({ levelOne: [...earlier, attempt] });
-    setScreen({ name: 'finale', run, score, earlier });
+    setProgress(addAttempt(video.id, 'launch', attempt));
+    setScreen({ name: 'finale', run, score, earlier: attempts });
   };
   const playAgain = (run: FinishedRun, code: string) => setScreen({ name: 'play', design: run.simulation.target, code });
 
@@ -130,14 +130,15 @@ export function App() {
           onStart={() => go('scenarios')}
           onSurprise={() => open({ name: 'play', design: emptyDesign, code: newRunCode() })}
           onChange={change}
+          onClear={() => setProgress(clearAttempts())}
         />
       );
     case 'scenarios':
-      return <Scenarios stars={bestAttempt(progress.levelOne)?.stars ?? 0} onChoose={() => go('map')} onLeave={() => go('title')} />;
+      return <Scenarios stars={bestAttempt(attempts)?.stars ?? 0} onChoose={() => go('map')} onLeave={() => go('title')} />;
     case 'map':
       return (
         <LevelMap
-          attempts={progress.levelOne}
+          attempts={attempts}
           shown={screen.level}
           onShow={(level) => setScreen({ name: 'map', level })}
           onScenarios={() => go('scenarios')}
@@ -160,8 +161,8 @@ export function App() {
           startDesign={screen.design}
           brief={brief}
           code={screen.code}
-          showGuide={!progress.guideDone}
-          pauseOnProblem={progress.pauseOnProblem}
+          showGuide={!progress.settings.guideDone}
+          pauseOnProblem={progress.settings.pauseOnProblem}
           onGuideDone={finishGuide}
           onFinish={finishRun}
           leaveRequests={leaveRequests}
@@ -188,7 +189,7 @@ export function App() {
           run={run}
           score={score}
           brief={brief}
-          attempts={progress.levelOne}
+          attempts={attempts}
           onAgain={() => playAgain(run, run.simulation.scenario.code)}
           onReplay={() => playAgain(run, newRunCode())}
           onGo={go}

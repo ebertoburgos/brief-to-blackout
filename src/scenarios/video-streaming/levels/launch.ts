@@ -1,5 +1,5 @@
-import type { Placeable } from '../components/catalog';
-import type { EdgeCase } from '../simulation/scenario';
+import type { Placeable } from '../../../components/catalog';
+import type { EdgeCase } from '../../../simulation/scenario';
 
 export type TargetId = 'errors' | 'speed' | 'kept' | 'search';
 

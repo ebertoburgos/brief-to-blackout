@@ -18,7 +18,7 @@ import {
   type Position,
   type Settings,
 } from '../../design/design';
-import { levelOne } from '../../levels/level-1';
+import { levelOne } from '../../scenarios/video-streaming/levels/launch';
 import { levelOneScenario } from '../../simulation/scenario';
 import { Simulation, TICKS_PER_SECOND, type Action } from '../../simulation/simulation';
 import { BriefDialog } from '../BriefDialog';

@@ -1,11 +1,14 @@
 import { Backdrop } from '../../components/Backdrop';
 import { StatusMark } from '../../components/Icon';
 import { Path } from '../../components/Path';
-import { difficultyNames, levels } from '../../levels/levels';
+import { difficultyNames } from '../../scenarios/format';
+import video from '../../scenarios/video-streaming';
 import { MAX_SCORE } from '../../scoring/score';
 import { bestAttempt, type Attempt } from '../../storage/progress';
 import { Stars } from '../debrief/Debrief';
 import './level-map.css';
+
+const { levels } = video;
 
 /** Columns and rows of the path. It runs right, then left, then right again. */
 const places = levels.map((_, index) => {
