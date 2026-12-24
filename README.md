@@ -2,13 +2,13 @@
 
 A browser game for practising system and data design. Ask a client what their system must do, build the architecture by drag and drop, then keep it alive while real-time traffic and failures test your choices.
 
-Each scenario is a different client and a different kind of system. The first one is a video streaming app.
+Each scenario is a different client and a different kind of system, such as a video streaming app or a taxi service.
 
 ![The title screen](docs/screenshots/title.png)
 
 ![A live run: traffic flows from viewers to an app server and a database, and a card warns that the database is filling up](docs/screenshots/run.png)
 
-**Level 1 of 11 in the first scenario is playable.** The other levels are listed in the game and still to be built.
+**Three levels are playable:** the first two of video streaming, and the first of taxi dispatch. More levels are listed in the game and still to be built. You can also [add your own scenario](CONTRIBUTING.md).
 
 ## Install and run
 
@@ -61,7 +61,7 @@ brief-to-blackout/
 ├── docs/                 Screenshots and planned screens
 ├── src/
 │   ├── engine/           Clock, delayed changes, complaints, scoring, and what a level consists of
-│   ├── components/       Building blocks for any scenario: server, database, file storage, monitoring
+│   ├── components/       Building blocks for any scenario, such as a server, a database and a cache
 │   ├── scenarios/        One folder per scenario: its components, its traffic and its levels
 │   ├── screens/          One folder per screen. They show any level
 │   ├── ui/               Diagram, dialogs, icons and other shared parts
@@ -75,7 +75,11 @@ brief-to-blackout/
 
 The shared folders never import a scenario, and the engine never imports a screen, so it can be tested without a browser. The same design, actions and run code always give the same result.
 
-The tests also check that the level is fair: two different good designs must win, typical weak designs must fail for the right reason, and a design that is never touched during the run must not pass.
+The tests also check that every level is fair: different good designs must win, typical weak designs must fail, and a good design must not win when nobody looks after it during the run.
+
+## Add your own scenario
+
+A scenario is one folder. Copy the template, describe your client and your traffic, and the game finds it by itself. [CONTRIBUTING.md](CONTRIBUTING.md) explains each step.
 
 ## Problems installing
 

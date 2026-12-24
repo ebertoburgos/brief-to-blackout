@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { scenarios } from '../src/scenarios';
 
-const folders = Object.keys(import.meta.glob('../src/scenarios/*/index.ts')).map((path) => path.split('/').at(-2));
+const folders = Object.keys(import.meta.glob(['../src/scenarios/*/index.ts', '!../src/scenarios/_template/index.ts'])).map((path) => path.split('/').at(-2));
 
 test('every scenario folder is found, and its id is the folder name', () => {
   expect(scenarios.map(({ id }) => id).sort()).toEqual(folders.sort());

@@ -45,3 +45,8 @@ export const notWatched: Reading = { text: 'Not watched', status: 'unknown' };
 export const TIMEOUT_MS = 3000;
 export const percent = (value: number) => `${Math.round(value * 100)}%`;
 export const milliseconds = (value: number) => (value >= TIMEOUT_MS ? 'timing out' : `${Math.round(value)} ms`);
+
+/** A signal that shows how full something is. */
+export function load<M extends Metrics>(name: string, short: string, on: string, value: (metrics: M) => number): Signal<M> {
+  return { name, short, on, value, text: (metrics) => percent(value(metrics)), limit: () => 1, brokenAt: 0.95 };
+}

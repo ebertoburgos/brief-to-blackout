@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'vitest';
+import type { Example, Examples } from '../src/engine/examples';
+import type { Level } from '../src/engine/level';
+import { FIRST_RUN } from '../src/engine/plan';
+import { scoreRun, starLevels } from '../src/engine/score';
+import { scenarios } from '../src/scenarios';
+import template from '../src/scenarios/_template';
+
+const examples = import.meta.glob<Examples>('../src/scenarios/*/levels/*/examples.ts', { eager: true, import: 'default' });
+/** The template is tested too, so that a copy of it always starts from something that works. */
+const ready = [...scenarios, template].flatMap((scenario) => scenario.levels.filter((info) => info.load).map((info) => ({ scenario, info })));
+
+const codes = ['ABCDE', 'QWERT', 'ZZZ99', 'K3M7P', 'H2H2H', 'TR4FF'];
+
+function play(level: Level, { design, play }: Example, code: string) {
+  const act = play?.();
+  const run = level.createRun(design, level.plan(code));
+  while (!run.finished) {
+    run.step();
+    act?.(run);
+  }
+  return scoreRun(level, run, design, 0);
+}
+const report = (name: string, lines: { text: string; points: number }[]) =>
+  `${name}\n${lines.map((line) => `${line.points} ${line.text}`).join('\n')}`;
+
+describe.each(ready)('$scenario.id/$info.id', async ({ scenario, info }) => {
+  const level = (await info.load!()).default;
+  const { wins, fails } = examples[`../src/scenarios/${scenario.id}/levels/${info.id}/examples.ts`];
+  const [pass] = starLevels(level);
+
+  test('has at least two good answers and one typical mistake', () => {
+    expect(wins.length).toBeGreaterThanOrEqual(2);
+    expect(fails.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test.each(wins)('good: $name earns three stars, and passes in any order', (example) => {
+    const { stars, lines } = play(level, example, FIRST_RUN);
+    expect(stars, report(example.name, lines)).toBe(3);
+    for (const code of codes) {
+      const other = play(level, example, code);
+      expect(other.total, report(`${example.name}, ${code}`, other.lines)).toBeGreaterThanOrEqual(pass);
+    }
+  });
+
+  test.each(fails)('mistake: $name does not pass', (example) => {
+    const { total, lines } = play(level, example, FIRST_RUN);
+    expect(total, report(example.name, lines)).toBeLessThan(pass);
+  });
+
+  test.each(wins.filter((example) => example.play))('$name does not pass when nobody looks after it', ({ name, design }) => {
+    const { total, lines } = play(level, { name, design }, FIRST_RUN);
+    expect(total, report(name, lines)).toBeLessThan(pass);
+  });
+
+  test('refers only to things that exist', () => {
+    const { kit, targets, questions, risks, problems } = level;
+    const targetIds = targets.map(({ id }) => id);
+    for (const { reveals } of questions) if (reveals) expect(targetIds).toContain(reveals);
+    for (const { problem } of risks) if (problem) expect(Object.keys(problems)).toContain(problem);
+    for (const { watch } of targets) for (const signal of watch ? [watch.signal, ...watch.causes] : []) expect(kit.signals).toHaveProperty(signal);
+    for (const { on } of Object.values(kit.signals)) expect(kit.components).toHaveProperty(on);
+    for (const code of [FIRST_RUN, 'K3M7P']) expect(level.plan(code).events.map(({ kind }) => kind).sort()).toEqual(Object.keys(problems).sort());
+    for (const target of targets.filter((item) => !item.known)) expect(questions.map(({ reveals }) => reveals)).toContain(target.id);
+    expect(level.estimate.options.map(({ value }) => value)).toContain(level.estimate.answer);
+  });
+});

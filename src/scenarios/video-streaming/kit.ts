@@ -5,7 +5,7 @@ import { server, type Size } from '../../components/server';
 import { users } from '../../components/users';
 import type { Check, Choice, Field, Kit, Settings } from '../../engine/component';
 import { configure, connected, has, isComplete, settingsOf, type Design } from '../../engine/design';
-import { milliseconds, percent, type Metrics, type Signal } from '../../engine/signal';
+import { load, milliseconds, type Metrics, type Signal } from '../../engine/signal';
 
 export interface ServerSettings extends Settings {
   size: Size;
@@ -44,7 +44,7 @@ const signals = {
     text: (m) => milliseconds(m.searchMs),
     limit: () => limits.searchMs,
   },
-  serverLoad: load('Server load', 'Load', 'app', (m) => m.serverLoad),
+  serverLoad: load('Server load', 'Load', 'app', (m: VideoMetrics) => m.serverLoad),
   memory: load('Server memory', 'Memory', 'app', (m) => m.memory),
   network: load('Server network', 'Network', 'app', (m) => m.networkLoad),
   databaseLoad: load('Database load', 'Load', 'database', (m) => m.databaseLoad),
@@ -58,10 +58,6 @@ const signals = {
     brokenAt: 0.95,
   },
 } satisfies Record<string, Signal<VideoMetrics>>;
-
-function load(name: string, short: string, on: string, value: (metrics: VideoMetrics) => number): Signal<VideoMetrics> {
-  return { name, short, on, value, text: (metrics) => percent(value(metrics)), limit: () => 1, brokenAt: 0.95 };
-}
 
 const places: Record<string, string> = { storage: 'In file storage', database: 'In the database' };
 

@@ -1,6 +1,7 @@
 import { ADD_SPACE_SECONDS, databaseSizes, databaseTypes, moreSpace, spacePrice } from '../../components/database';
 import { largerSize, RESIZE_SERVER_SECONDS, serverSizes } from '../../components/server';
 import { configure, connected, has, type Design } from '../../engine/design';
+import { Recent, served, slowdown } from '../../engine/flow';
 import type { RunPlan } from '../../engine/plan';
 import { Run, TICKS_PER_SECOND, type Fix, type Notice, type Problem } from '../../engine/run';
 import { TIMEOUT_MS } from '../../engine/signal';
@@ -38,7 +39,7 @@ export class VideoRun extends Run<VideoMetrics> {
   private accountsMissingUntil = -1;
   private qualityLimited = false;
   private archiveReadyAt: number | null = null;
-  private recentErrors: number[] = [];
+  private recentErrors = new Recent(3 * TICKS_PER_SECOND);
 
   constructor(design: Design, plan: RunPlan) {
     super(kit, design, plan);
@@ -242,8 +243,6 @@ export class VideoRun extends Run<VideoMetrics> {
     if (app.videos === 'database') work += requests * SHARE.video * DATABASE_WORK.video;
     const databaseLoad = work / databaseSizes.operationsPerSecond[database.size];
 
-    const slowdown = (load: number) => (load >= 1 ? Infinity : 1 / (1 - load));
-    const served = (load: number) => (load > 1 ? 1 / load : 1);
     const server = Math.max(networkLoad, serverLoad);
     const average = 40 * slowdown(server) + (usesDatabase ? 12 * slowdown(databaseLoad) : 15);
     const searchMs = Math.min(
@@ -264,8 +263,6 @@ export class VideoRun extends Run<VideoMetrics> {
     let errorRate = 1 - (1 - Math.min(1, failed)) * served(server) * (usesDatabase ? served(databaseLoad) : 1);
     if (!reachesApp || time < this.downUntil) errorRate = 1;
 
-    this.recentErrors.push(errorRate);
-    if (this.recentErrors.length > 3 * TICKS_PER_SECOND) this.recentErrors.shift();
     const restart = this.event('restart');
     const leak =
       this.restartAt !== null && restart ? Math.min(0.59, (0.59 * (time - restart.at)) / RESTART_WARNING) : 0;
@@ -274,7 +271,7 @@ export class VideoRun extends Run<VideoMetrics> {
       requests,
       // Viewers notice the slowest pages, so speed is the time 95% of requests stay under.
       speedMs: reachesApp ? Math.min(TIMEOUT_MS, average * 1.6) : TIMEOUT_MS,
-      errorRate: this.recentErrors.reduce((sum, rate) => sum + rate, 0) / this.recentErrors.length,
+      errorRate: this.recentErrors.add(errorRate),
       searchMs,
       serverLoad,
       networkLoad,

@@ -1,0 +1,86 @@
+# Add your own scenario
+
+A scenario is a client with a system to build, such as a video streaming app or a taxi service. It lives in one folder, `src/scenarios/<name>/`, and the game finds that folder by itself. You never edit the menus, the screens or the scoring.
+
+## Start from the template
+
+`src/scenarios/_template` is a small ticket shop with one level and one problem. The game does not show it, but the tests play it, so a copy always starts from something that works.
+
+```bash
+cp -r src/scenarios/_template src/scenarios/food-delivery
+npm run dev
+```
+
+Then change `id` in `src/scenarios/food-delivery/index.ts` to `food-delivery`, the same as the folder. Your scenario is now in the menu.
+
+## What is in the folder
+
+| File | What it decides |
+| --- | --- |
+| `index.ts` | The name, the client and the list of levels, as the menus show them |
+| `kit.ts` | Which components the player can use, what monitoring can watch, and which lines make sense |
+| `simulation.ts` | How traffic behaves, what goes wrong, and what the player can do about it |
+| `levels/<name>/level.ts` | What the client says, the targets, the budget, hints and lessons |
+| `levels/<name>/examples.ts` | Designs that should win and designs that should fail. The tests play them |
+
+A level can have its own `kit.ts` and `simulation.ts` when it works differently. The second video level, `first-crowd`, does that.
+
+A level without a `load` line in `index.ts` is listed as "Being built", so you can announce levels before they exist.
+
+## Reuse components
+
+`src/components/` has a server, a database, file storage, a cache, a load balancer, a location index, monitoring and users. Each one takes the parts you want to change:
+
+```ts
+app: server({ name: 'Kitchen server', limit: 3 }),
+```
+
+`limit` is how many the player can place. The first one has the id `app`, and the next one `app-2`.
+
+To add a component, describe it with a `ComponentType` from `src/engine/component.ts`: its price, how long it takes to start, and its settings. The settings panel is drawn from that description. Put it in `src/components/` if another scenario could use it, and otherwise in your own `kit.ts`. New icons go in `src/ui/Icon.tsx`.
+
+## Write the simulation
+
+Your simulation extends `Run`, which already has the clock, changes that take time, costs, complaints and outcomes. You write these parts:
+
+| Method | Question it answers |
+| --- | --- |
+| `measure` | What does the traffic look like at this moment? |
+| `advance` | What builds up over time, such as stored data? |
+| `problems` | What does the player see, and what can they do about it? |
+| `judge` | Was each problem handled, fixed late or missed? |
+| `breaches` | Which targets are broken now? |
+| `feelings` | What do users complain about? |
+
+Two rules keep runs fair:
+
+- **Use `this.live` for what is running and `this.target` for what the player asked for.** A change only counts once it is live.
+- **Never use `Math.random()` or the clock.** The same design, actions and run code must always give the same result, because players share run codes.
+
+Only list a problem when `this.watching(signal)` is true. A player without monitoring should be in the dark.
+
+## Scoring
+
+Every target, every problem and the budget are worth 100 points. A level with four targets and three problems is therefore worth 800. Half of the points pass, and the stars follow from the total.
+
+## Check that it is fair
+
+```bash
+npm test
+npm run typecheck
+```
+
+For every level, the tests check that:
+
+- at least two different designs earn three stars, and pass in any order of problems
+- each typical mistake fails
+- a winning design fails when nobody looks after it during the run
+- questions, risks, targets and signals only refer to things that exist
+
+If a design scores something you did not expect, the test shows each line of its score.
+
+## Send it
+
+Open a pull request with your folder. Say which system it is about, and what a player learns from it that the other scenarios do not teach. Add a screenshot of a run.
+
+Please play your level yourself first. The tests know whether it is fair, but not whether it is fun.

@@ -1,5 +1,5 @@
 import type { Choice, Field, Kit, Settings } from '../../engine/component';
-import { typeOf, type Design } from '../../engine/design';
+import { nameOf, typeOf, type Design } from '../../engine/design';
 import { Icon } from '../../ui/Icon';
 
 interface Props {
@@ -77,7 +77,7 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
   return (
     <section className="panel" aria-label="Settings">
       <h2>
-        <Icon name={type.icon} /> {type.name}
+        <Icon name={type.icon} /> {nameOf(kit, design, selected)}
       </h2>
       <p className="muted">{type.summary}</p>
       {fields.filter(comesFirst).map(control)}
