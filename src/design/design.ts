@@ -49,7 +49,7 @@ export interface Design {
 const defaultSettings: Settings = {
   app: { size: 'S', videos: 'disk', accounts: 'disk' },
   database: { type: null, size: 'S', space: 10 },
-  monitoring: { signals: [] },
+  monitoring: { signals: ['speed', 'errors'] },
 };
 
 export const emptyDesign: Design = {

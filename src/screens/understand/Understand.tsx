@@ -29,10 +29,10 @@ interface Props {
 
 export function Understand({ brief, onChange, onDone, onLeave }: Props) {
   const [step, setStep] = useState(0);
-  const [typed, setTyped] = useState(brief.estimate?.toString() ?? '');
+  const [picked, setPicked] = useState<number | null>(brief.estimate);
   const questionsLeft = levelOne.questionLimit - brief.asked.length;
-  const estimate = Number(typed);
-  const validEstimate = typed.trim() !== '' && Number.isFinite(estimate) && estimate > 0;
+  const { viewers, secondsBetweenRequests, answer, options } = levelOne.estimate;
+  const feedback = options.find((option) => option.value === picked)?.feedback;
 
   const toggleRisk = (id: string) =>
     onChange({
@@ -105,25 +105,48 @@ export function Understand({ brief, onChange, onDone, onLeave }: Props) {
         )}
 
         {step === 1 && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!validEstimate) return;
-              onChange({ ...brief, estimate });
-              setStep(2);
-            }}
-          >
-            <h2>How many requests per second at the peak?</h2>
-            <p>{levelOne.estimate.fact}</p>
-            <label>
-              Requests per second
-              <input type="number" min="1" autoFocus value={typed} onChange={(event) => setTyped(event.target.value)} />
-            </label>
-            <p className="muted">You find out how close you were after the run.</p>
-            <button type="submit" className="primary" disabled={!validEstimate}>
+          <div>
+            <h2>How busy will your server be?</h2>
+            <p>
+              Every time someone opens a page or the app saves where they stopped, your server gets a <strong>request</strong>. You need to
+              know how many arrive each second, so you can pick components that are big enough.
+            </p>
+            <div className="sum" aria-hidden="true">
+              <div>
+                <strong>{viewers}</strong> people watching
+              </div>
+              <span>each sends one request every</span>
+              <div>
+                <strong>{secondsBetweenRequests}</strong> seconds
+              </div>
+              <span>so the server gets</span>
+              <div className="answer">
+                <strong>{picked === answer ? answer : '?'}</strong> requests per second
+              </div>
+            </div>
+            <p className="muted">A smaller example: 10 people, each sending one request every 5 seconds, make 2 requests per second.</p>
+            <div className="choices" role="group" aria-label="Requests per second">
+              {options.map(({ value }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={picked === value}
+                  onClick={() => {
+                    setPicked(value);
+                    if (value === answer) onChange({ ...brief, estimate: value });
+                  }}
+                >
+                  {value} per second
+                </button>
+              ))}
+            </div>
+            <p className="feedback" role="status">
+              {feedback}
+            </p>
+            <button type="button" className="primary" disabled={picked !== answer} onClick={() => setStep(2)}>
               Next: risks
             </button>
-          </form>
+          </div>
         )}
 
         {step === 2 && (
@@ -135,7 +158,7 @@ export function Understand({ brief, onChange, onDone, onLeave }: Props) {
               </span>
             </h2>
             <p>This earns no points. The debrief shows which ones you saw coming.</p>
-            <div className="choices">
+            <div className="choices ticked">
               {levelOne.risks.map((risk) => {
                 const picked = brief.risks.includes(risk.id);
                 return (

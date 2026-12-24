@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { StatusMark, type Status } from '../components/Icon';
-import type { TargetId } from '../levels/level-1';
-import { levelOne } from '../levels/level-1';
+import { levelOne, type TargetId } from '../levels/level-1';
 
 export interface Reading {
   text: string;
@@ -12,19 +11,26 @@ interface Props {
   known: TargetId[];
   estimate: number | null;
   readings?: Record<TargetId, Reading>;
+  onOpenBrief?: () => void;
   children?: ReactNode;
 }
 
-export function Targets({ known, estimate, readings, children }: Props) {
+export function Targets({ known, estimate, readings, onOpenBrief, children }: Props) {
   const hidden = levelOne.targets.filter((target) => !known.includes(target.id)).length;
   return (
-    <aside className="targets" aria-label="Your targets">
-      <h2>Your targets</h2>
+    <aside className="targets" aria-label="Your mission">
+      <section className="mission">
+        <h2>Your mission</h2>
+        <p>{levelOne.mission}</p>
+        {onOpenBrief && (
+          <button type="button" className="link" onClick={onOpenBrief}>
+            Read the brief again
+          </button>
+        )}
+      </section>
+      {children}
+      <h2>Targets to keep</h2>
       <dl>
-        <div>
-          <dt>Traffic you estimated</dt>
-          <dd>{estimate === null ? 'Not estimated yet' : `${estimate.toLocaleString('en')} per second`}</dd>
-        </div>
         {levelOne.targets
           .filter((target) => known.includes(target.id))
           .map((target) => (
@@ -37,9 +43,12 @@ export function Targets({ known, estimate, readings, children }: Props) {
               {readings && <StatusMark status={readings[target.id].status} />}
             </div>
           ))}
+        <div>
+          <dt>Traffic at the peak</dt>
+          <dd>{estimate === null ? 'Not worked out yet' : `${estimate} requests per second`}</dd>
+        </div>
       </dl>
       {hidden > 0 && <p className="muted">There may be more that nobody has told you.</p>}
-      {children}
     </aside>
   );
 }

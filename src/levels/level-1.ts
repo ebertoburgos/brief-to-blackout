@@ -23,6 +23,7 @@ export const levelOne = {
   budget: 4,
   questionLimit: 3,
   riskLimit: 3,
+  mission: 'Launch the video site for 100 viewers, and keep it alive for four minutes.',
   request:
     'We launch on Friday and expect about 100 people watching at once. Pages must load within 300 ms and almost never fail. Make it work!',
   components: ['app', 'storage', 'database', 'monitoring'] satisfies Placeable[],
@@ -50,8 +51,15 @@ export const levelOne = {
     { id: 'colours', text: 'Is the design of the site ready?', answer: 'Yes, our designer finished it last week.' },
   ] satisfies Question[],
   estimate: {
-    fact: '100 people watch at once. Each one sends a request about every 5 seconds.',
+    viewers: 100,
+    secondsBetweenRequests: 5,
     answer: 20,
+    options: [
+      { value: 5, feedback: 'That is how many seconds pass between one person’s requests, not how many requests arrive.' },
+      { value: 20, feedback: 'Right. 100 people ÷ 5 seconds = 20 requests every second.' },
+      { value: 100, feedback: 'That would be true if everyone sent a request every second. They send one every 5 seconds.' },
+      { value: 500, feedback: 'You multiplied. People spread their requests out, so divide the people by the 5 seconds.' },
+    ],
   },
   risks: [
     { id: 'zone', text: 'A whole data centre goes dark' },

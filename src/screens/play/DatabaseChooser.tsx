@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { databaseTypes, type DatabaseType } from '../../components/catalog';
+import { Dialog } from '../../components/Dialog';
 
 interface Props {
   current: DatabaseType | null;
@@ -11,13 +12,10 @@ interface Props {
 }
 
 export function DatabaseChooser({ current, running, knowsSearch, onChoose, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [picked, setPicked] = useState(current);
-  useEffect(() => dialog.current?.showModal(), []);
 
   return (
-    <dialog ref={dialog} className="chooser" onClose={onClose} aria-labelledby="chooser-title">
-      <h2 id="chooser-title">Choose a database for accounts and watch history</h2>
+    <Dialog title="Choose a database for accounts and watch history" className="chooser" onClose={onClose}>
       <div className="chooser-body">
         <section>
           <h3>What this data has to do</h3>
@@ -57,6 +55,6 @@ export function DatabaseChooser({ current, running, knowsSearch, onChoose, onClo
           Use this database
         </button>
       </footer>
-    </dialog>
+    </Dialog>
   );
 }

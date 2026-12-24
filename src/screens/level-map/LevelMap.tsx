@@ -1,57 +1,109 @@
 import { useState } from 'react';
-import { levels } from '../../levels/levels';
-import type { Attempt } from '../../storage/progress';
+import { StatusMark } from '../../components/Icon';
+import { difficultyNames, levels } from '../../levels/levels';
+import { MAX_SCORE } from '../../scoring/score';
+import { bestAttempt, type Attempt } from '../../storage/progress';
 import { Stars } from '../debrief/Debrief';
 import './level-map.css';
 
-export function LevelMap({ attempts, onPlay }: { attempts: Attempt[]; onPlay: () => void }) {
+/** Columns and rows of the path. It runs right, then left, then right again. */
+const places = levels.map((_, index) => {
+  const row = Math.floor(index / 4);
+  const step = index % 4;
+  return { column: row === 1 ? 3 - step : step, row };
+});
+
+const LIVE_LEVEL = 1;
+
+function Difficulty({ level }: { level: number }) {
+  return (
+    <span className="difficulty">
+      <span className="bars" aria-hidden="true">
+        {difficultyNames.map((name, index) => (
+          <i key={name} className={index < level ? 'on' : ''} />
+        ))}
+      </span>
+      {difficultyNames[level - 1]}
+    </span>
+  );
+}
+
+export function LevelMap({ attempts, onPlay, onLeave }: { attempts: Attempt[]; onPlay: () => void; onLeave: () => void }) {
   const [selected, setSelected] = useState(levels[0]);
-  const best = attempts.reduce<Attempt | null>((top, attempt) => (top && top.score >= attempt.score ? top : attempt), null);
-  const playable = selected.number === 1;
+  const best = bestAttempt(attempts);
+  const stars = best?.stars ?? 0;
+  const allStars = levels.length * 3;
 
   return (
     <main className="level-map">
+      <header>
+        <button type="button" className="link" onClick={onLeave}>
+          Main menu
+        </button>
+        <h1>Choose a level</h1>
+        <div className="total">
+          <span>
+            <strong>{stars}</strong> of {allStars} stars
+          </span>
+          <progress max={allStars} value={stars} aria-label="Stars earned" />
+        </div>
+      </header>
+
       <nav aria-label="Levels">
-        <h1>Brief to Blackout</h1>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M50 50H350C410 50 410 150 350 150H50C-10 150 -10 250 50 250H250" />
+        </svg>
         <ol>
-          {levels.map((level) => (
-            <li key={level.number}>
-              <button type="button" aria-current={level === selected ? 'true' : undefined} onClick={() => setSelected(level)}>
-                <span className="number">{level.number}</span>
-                {level.name}
-                {level.number === 1 ? best && <Stars count={best.stars} /> : <small>Later</small>}
-              </button>
-            </li>
-          ))}
+          {levels.map((level, index) => {
+            const { column, row } = places[index];
+            const live = level.number === LIVE_LEVEL;
+            const passed = live && stars > 0;
+            return (
+              <li key={level.number} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
+                <button
+                  type="button"
+                  className={live ? 'live' : ''}
+                  aria-current={level === selected ? 'true' : undefined}
+                  onClick={() => setSelected(level)}
+                >
+                  <span className="node">
+                    {level.number}
+                    {passed && <StatusMark status="good" />}
+                  </span>
+                  <strong>{level.name}</strong>
+                  <Difficulty level={level.difficulty} />
+                  {live ? <Stars count={stars} /> : <small>Being built</small>}
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </nav>
 
       <section aria-live="polite">
+        <p className="chapter">{selected.chapter}</p>
         <h2>
           Level {selected.number}: {selected.name}
         </h2>
-        <p className="situation">{selected.situation}</p>
-        <h3>What it teaches</h3>
+        <Difficulty level={selected.difficulty} />
+        <p>{selected.situation}</p>
+        <h3>What you will practise</h3>
         <p>{selected.teaches}</p>
         <h3>New components</h3>
-        {selected.unlocks.length > 0 ? (
-          <ul>
-            {selected.unlocks.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>None. You get new settings for the components you have.</p>
-        )}
-        {playable ? (
+        <p>{selected.unlocks.join(', ') || 'None. You get new settings for the components you have.'}</p>
+        {selected.number === LIVE_LEVEL ? (
           <>
-            {best && <p className="best">Your best score is {best.score} of 800.</p>}
+            {best && (
+              <p className="best">
+                Your best score is {best.score} of {MAX_SCORE}.
+              </p>
+            )}
             <button type="button" className="primary" onClick={onPlay}>
-              Meet the client
+              {best ? 'Play again' : 'Play level 1'}
             </button>
           </>
         ) : (
-          <p className="notice">This level is not playable yet.</p>
+          <p className="notice">This level is still being built. When it is ready, you can play it without finishing the ones before it.</p>
         )}
       </section>
     </main>

@@ -148,11 +148,9 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onLeav
         <section className="panel">
           <h2>What to learn from this run</h2>
           <p>
-            You foresaw {foreseen} of the {edgeCases.length} problems.
-            {brief.estimate !== null &&
-              (brief.estimate === levelOne.estimate.answer
-                ? ' Your traffic estimate was right.'
-                : ` You estimated ${brief.estimate.toLocaleString('en')} requests per second. It was ${levelOne.estimate.answer}.`)}
+            {brief.risks.length > 0
+              ? `You foresaw ${foreseen} of the ${edgeCases.length} problems.`
+              : 'You did not name any risks before you built.'}
           </p>
           {unasked.length > 0 && <p>You never asked: “{unasked.map((question) => question.text).join('” or “')}”</p>}
           {explained || passed ? (

@@ -107,6 +107,30 @@ describe('the run', () => {
     expect(shown).toBe(0);
     expect(simulation.complaints[0].at).toBeGreaterThanOrEqual(firstBroken + 14);
   });
+  test('a complaint stays open while viewers suffer, and is solved after the fix', () => {
+    const { simulation } = run(good('relational'), (running) => {
+      if (running.time > 215 && running.target.settings.database.space === 10)
+        running.request(configure(running.target, 'database', { space: 20 }));
+    });
+    const complaint = simulation.complaints.find(({ kind }) => kind === 'save')!;
+    const recovered = simulation.seconds.findLastIndex((second) => second.breaches.includes('errors')) + 1;
+    expect(complaint.at).toBeLessThan(recovered);
+    expect(complaint.solvedAt).toBeGreaterThanOrEqual(recovered + 14);
+  });
+
+  test('a restart does not mark an unsolved complaint as solved', () => {
+    const { simulation } = run(watching(server));
+    const search = simulation.complaints.filter(({ kind }) => kind === 'search');
+    expect(search).toHaveLength(1);
+    expect(search[0].solvedAt).toBeNull();
+  });
+
+  test('the first hint is free, and the next ones cost points', () => {
+    const { simulation } = run(good('relational'), addSpaceWhenWarned());
+    const total = (hints: number) => scoreRun(simulation, good('relational'), levelOne.budget, hints).total;
+    expect([total(0), total(1), total(3)]).toEqual([800, 800, 750]);
+  });
+
   test('changes take time to come online', () => {
     const simulation = new Simulation(server, levelOneScenario(FIRST_RUN));
     const advance = (seconds: number) => {

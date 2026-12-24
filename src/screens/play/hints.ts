@@ -1,9 +1,17 @@
+import type { Simulation } from '../../simulation/simulation';
 import { connected, has, type Design } from '../../design/design';
 
 /** Returns the most useful hint for the design as it stands. A hint points at a question, not at the answer. */
-export function nextHint(design: Design): string {
+export function nextHint(design: Design, simulation: Simulation | null): string {
   const { app, database, monitoring } = design.settings;
   if (!has(design, 'app') || !connected(design, 'viewers', 'app')) return 'Every request needs a path from the viewers to something that can answer it.';
+  if (simulation) {
+    const { networkLoad, spaceUsedGb, spaceGb } = simulation.metrics;
+    if (networkLoad >= 1) return 'Your server’s network is full. What is passing through it that does not have to?';
+    if (spaceUsedGb >= spaceGb && app.accounts === 'disk')
+      return 'The server’s small disk is full, so saving fails. Which component is made for holding records?';
+    if (spaceUsedGb >= spaceGb) return 'Something has no room left, so nothing new can be saved. Which component stores the watch history?';
+  }
   if (app.accounts === 'disk') return 'Think about what is left on the server’s disk after it restarts.';
   if (app.videos === 'disk') return 'Every film a viewer watches passes through your server. What if they all pick the same one?';
   if (app.videos === 'database') return 'A database answers small questions quickly. A film is not a small question.';

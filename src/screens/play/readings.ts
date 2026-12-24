@@ -41,6 +41,77 @@ export function readSignal(signal: Signal, metrics: Metrics): Reading {
   }
 }
 
+/** The plain number behind a signal, for charts. */
+export function valueOf(signal: Signal, metrics: Metrics): number {
+  const values: Record<Signal, number> = {
+    speed: metrics.speedMs,
+    errors: metrics.errorRate,
+    traffic: metrics.requests,
+    search: metrics.searchMs,
+    serverLoad: metrics.serverLoad,
+    memory: metrics.memory,
+    network: metrics.networkLoad,
+    databaseLoad: metrics.databaseLoad,
+    space: metrics.spaceUsedGb,
+  };
+  return values[signal];
+}
+
+/** The most a signal should reach. Traffic has no limit, because more viewers is good news. */
+export function limitOf(signal: Signal, metrics?: Metrics): number | undefined {
+  if (signal === 'traffic') return undefined;
+  if (signal === 'speed') return targets.speedMs;
+  if (signal === 'errors') return targets.errorRate;
+  if (signal === 'search') return targets.searchMs;
+  return signal === 'space' ? metrics?.spaceGb : 1;
+}
+
+export interface Clue {
+  signal: Signal;
+  reading: Reading;
+}
+export interface Effect {
+  kind: 'errors' | 'speed' | 'search';
+  title: string;
+  detail: string;
+  clues: Clue[];
+  /** Something about the design that is worth questioning. */
+  question?: string;
+}
+
+const causes: Record<Effect['kind'], Signal[]> = {
+  errors: ['space', 'network', 'databaseLoad'],
+  speed: ['network', 'serverLoad', 'databaseLoad'],
+  search: ['databaseLoad', 'network'],
+};
+
+/** Broken targets the player can see. These are effects, so each one lists the places where the cause could be. */
+export function visibleEffects(simulation: Simulation): Effect[] {
+  const { metrics } = simulation;
+  const texts: Record<Effect['kind'], [string, string]> = {
+    errors: ['Viewers are getting errors', `${percent(metrics.errorRate)} of requests fail. The target is under 1%.`],
+    speed: ['Pages are slow for viewers', `${metrics.speedMs >= 3000 ? 'Pages time out' : `Pages take ${milliseconds(metrics.speedMs)}`}. The target is ${targets.speedMs} ms.`],
+    search: ['Support searches are slow', `${metrics.searchMs >= 3000 ? 'Searches time out' : `A search takes ${milliseconds(metrics.searchMs)}`}. The target is 1 second.`],
+  };
+  if (simulation.restartSecondsLeft !== null) return [];
+  const { accounts } = simulation.live.settings.app;
+  return (Object.keys(texts) as Effect['kind'][])
+    .filter((kind) => simulation.watching(kind) && readSignal(kind, metrics).status === 'bad')
+    .map((kind) => ({
+      kind,
+      title: texts[kind][0],
+      detail: texts[kind][1],
+      question:
+        kind !== 'speed' && accounts === 'disk' ? 'Accounts and watch history sit on the server’s own small disk. Is that the right place?' : undefined,
+      clues: causes[kind]
+        .filter((signal) => has(simulation.live, signals[signal].on))
+        .map((signal) => ({
+          signal,
+          reading: simulation.watching(signal) ? readSignal(signal, metrics) : { text: 'Not watched', status: 'unknown' },
+        })),
+    }));
+}
+
 const targetSignals: Record<Exclude<TargetId, 'kept'>, Signal> = { errors: 'errors', speed: 'speed', search: 'search' };
 
 export function readTargets(simulation: Simulation): Record<TargetId, Reading> {

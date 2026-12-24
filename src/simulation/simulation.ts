@@ -28,8 +28,18 @@ const SPIKE = { rampSeconds: 20, seconds: 60, extraMbps: 300 };
 const LOG_FLOOD = { seconds: 60, gbPerSecond: 0.15 };
 const ARCHIVE = { seconds: 25, freesGb: 5 };
 const LATE_FIX_SECONDS = 40;
+/** Viewers take this long to report a problem, and as long to notice that it is solved. */
 const COMPLAINT_DELAY = 15;
 const TIMEOUT_MS = 3000;
+
+const complaintTexts: Record<ComplaintKind, string> = {
+  lost: '“Everything I saved is gone. Is this a joke?”',
+  save: '“It forgot where I stopped watching.”',
+  video: '“The film keeps freezing.”',
+  errors: '“I keep getting an error page.”',
+  slow: '“Why is everything so slow tonight?”',
+  search: '“I have been on hold with support for ages.”',
+};
 
 export type Outcome = 'waiting' | 'handled' | 'late' | 'missed';
 export type Action = 'restartNow' | 'limitQuality' | 'archiveHistory';
@@ -64,9 +74,14 @@ export interface Problem {
   failing: boolean;
   secondsLeft: number | null;
 }
+export type ComplaintKind = 'lost' | 'save' | 'video' | 'errors' | 'slow' | 'search';
 export interface Complaint {
-  at: number;
+  kind: ComplaintKind;
   text: string;
+  /** When viewers started to complain. */
+  at: number;
+  /** When they stopped, or null while it is still happening. */
+  solvedAt: number | null;
 }
 export interface Moment {
   at: number;
@@ -112,8 +127,8 @@ export class Simulation {
   private qualityLimited = false;
   private archiveReadyAt: number | null = null;
   private recentErrors: number[] = [];
-  private queuedComplaints: Complaint[] = [];
-  private lastComplaint: Record<string, number> = {};
+  private felt = new Set<ComplaintKind>();
+  private reports: { at: number; kind: ComplaintKind; solved: boolean }[] = [];
   private costSum = 0;
 
   constructor(design: Design, scenario: Scenario) {
@@ -160,6 +175,21 @@ export class Simulation {
     if (action === 'archiveHistory' && this.archiveReadyAt === null) this.archiveReadyAt = this.time + ARCHIVE.seconds;
   }
 
+  /** Seconds until the server is back, or null when it is running. */
+  get restartSecondsLeft() {
+    return this.time < this.downUntil ? Math.ceil(this.downUntil - this.time) : null;
+  }
+
+  /** Seconds until lost data is restored, or null when nothing is missing. */
+  get restoreSecondsLeft() {
+    const { videos, accounts } = this.live.settings.app;
+    const until = Math.max(
+      videos === 'disk' ? this.filesMissingUntil : -1,
+      accounts === 'disk' ? this.accountsMissingUntil : -1,
+    );
+    return this.time < until ? Math.ceil(until - this.time) : null;
+  }
+
   canAct(action: Action) {
     if (action === 'restartNow') return this.restartAt !== null;
     if (action === 'limitQuality') return !this.qualityLimited;
@@ -180,7 +210,7 @@ export class Simulation {
         kind: 'restart',
         on: 'app',
         title: 'Server memory is leaking',
-        detail: 'The server restarts when memory runs out. A restart also wipes its disk.',
+        detail: this.restartWarning(),
         failing: false,
         secondsLeft: left,
       });
@@ -213,6 +243,14 @@ export class Simulation {
       }
     }
     return found;
+  }
+
+  private restartWarning() {
+    const { videos, accounts } = this.live.settings.app;
+    const onDisk = [videos === 'disk' && 'videos', accounts === 'disk' && 'accounts'].filter(Boolean).join(' and ');
+    return onDisk
+      ? `The server restarts when memory runs out, and that wipes its disk. Your ${onDisk} are on that disk.`
+      : 'The server restarts when memory runs out. Your videos and accounts are kept elsewhere, so nothing will be lost.';
   }
 
   step() {
@@ -364,7 +402,6 @@ export class Simulation {
       if (videos === 'disk' || accounts === 'disk') {
         this.dataLost = true;
         restart.hurtAt = this.time;
-        this.complain('lost', accounts === 'disk' ? '“My account is gone. Is this a joke?”' : '“Every video says ‘not found’.”');
       } else restart.outcome = 'handled';
     }
 
@@ -491,20 +528,30 @@ export class Simulation {
     }
     this.seconds.push({ metrics: this.metrics, breaches });
 
+    // A short restart does not solve anything, so whatever viewers felt before it stays open.
+    const feeling = new Set<ComplaintKind>(this.time <= this.excusedUntil ? this.felt : []);
+    if (this.restoreSecondsLeft !== null) feeling.add('lost');
     if (breaches.includes('errors')) {
-      if (spaceUsedGb >= spaceGb) this.complain('save', '“It forgot where I stopped watching.”');
-      else if (networkLoad >= 1) this.complain('video', '“The film keeps freezing.”');
-      else this.complain('errors', '“I keep getting an error page.”');
+      if (spaceUsedGb >= spaceGb) feeling.add('save');
+      if (networkLoad >= 1) feeling.add('video');
+      if (feeling.size === 0) feeling.add('errors');
     }
-    if (breaches.includes('speed')) this.complain('slow', '“Why is everything so slow tonight?”');
-    if (breaches.includes('search')) this.complain('search', '“I have been on hold with support for ages.”');
-    this.complaints.push(...this.queuedComplaints.filter((item) => item.at <= this.time));
-    this.queuedComplaints = this.queuedComplaints.filter((item) => item.at > this.time);
+    if (breaches.includes('speed')) feeling.add('slow');
+    if (breaches.includes('search')) feeling.add('search');
+    this.updateComplaints(feeling);
   }
 
-  private complain(kind: string, text: string) {
-    if (this.time - (this.lastComplaint[kind] ?? -Infinity) < 25) return;
-    this.lastComplaint[kind] = this.time;
-    this.queuedComplaints.push({ at: Math.round(this.time + COMPLAINT_DELAY), text });
+  private updateComplaints(feeling: Set<ComplaintKind>) {
+    const at = Math.round(this.time) + COMPLAINT_DELAY;
+    for (const kind of feeling) if (!this.felt.has(kind)) this.reports.push({ at, kind, solved: false });
+    for (const kind of this.felt) if (!feeling.has(kind)) this.reports.push({ at, kind, solved: true });
+    this.felt = feeling;
+
+    while (this.reports.length > 0 && this.reports[0].at <= this.time) {
+      const { at: reportedAt, kind, solved } = this.reports.shift()!;
+      const open = this.complaints.find((complaint) => complaint.kind === kind && complaint.solvedAt === null);
+      if (solved && open) open.solvedAt = reportedAt;
+      if (!solved && !open) this.complaints.push({ kind, text: complaintTexts[kind], at: reportedAt, solvedAt: null });
+    }
   }
 }

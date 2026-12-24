@@ -53,12 +53,16 @@ export function Inspector({ design, selected, running, estimate, onConfigure, on
       {selected === 'app' && (
         <>
           <Sizes value={app.size} prices={appSpec.price} onChange={(size) => onConfigure('app', { size })} />
+          <p className="locked">
+            <strong>1 server</strong>
+            <small>Running several copies unlocks in level 2</small>
+          </p>
           <dl className="facts">
             <dt>Handles</dt>
             <dd>{appSpec.requestsPerSecond[app.size].toLocaleString('en')} requests per second</dd>
             {estimate !== null && (
               <>
-                <dt>You estimated</dt>
+                <dt>You expect</dt>
                 <dd>{estimate.toLocaleString('en')} per second</dd>
               </>
             )}
@@ -146,7 +150,7 @@ export function Inspector({ design, selected, running, estimate, onConfigure, on
               </label>
             );
           })}
-          <p className="muted">Anything you leave out stays dark during the run.</p>
+          <p className="muted">These become your dashboard when you press Run. Anything you leave out stays dark.</p>
         </fieldset>
       )}
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Canvas } from '../../canvas/Canvas';
 import type { ComponentKind, Placeable, Signal } from '../../components/catalog';
-import { signals } from '../../components/catalog';
+import { signals, signalSlots } from '../../components/catalog';
 import { Icon, StatusMark } from '../../components/Icon';
 import {
   checkWiring,
@@ -21,15 +21,18 @@ import {
 import { levelOne } from '../../levels/level-1';
 import { levelOneScenario } from '../../simulation/scenario';
 import { Simulation, TICKS_PER_SECOND, type Action } from '../../simulation/simulation';
+import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
+import { Dashboard } from './Dashboard';
 import { TopBar } from '../TopBar';
 import { knownTargets, type Brief } from '../understand/Understand';
 import { DatabaseChooser } from './DatabaseChooser';
 import { Guide, guideMessage } from './Guide';
 import { nextHint } from './hints';
 import { Inspector } from './Inspector';
-import { readSignal, readTargets, viewDesign } from './readings';
-import { clock, Complaints, ProblemCard } from './RunPanel';
+import { readTargets, viewDesign, visibleEffects } from './readings';
+import { ToDo } from './ToDo';
+import { clock, Complaints, EffectCard, ProblemCard } from './RunPanel';
 import { Tray } from './Tray';
 import './play.css';
 
@@ -53,6 +56,19 @@ function history(state: History, action: HistoryAction): History {
   return next ? { past: [...state.past, state.now], now: next, future } : state;
 }
 
+/** Returns what is new for the player since the last call, so a run can pause once for each thing. */
+function firstNews(simulation: Simulation, announced: Set<string>): string | null {
+  const seen: [string, string][] = [
+    ...simulation.problems.map((problem): [string, string] => [problem.kind, `${problem.title}.`]),
+    ...visibleEffects(simulation).map((effect): [string, string] => [effect.kind, `${effect.title}.`]),
+  ];
+  // Complaints are only news when monitoring did not show the trouble first.
+  const heard = simulation.complaints.map((complaint): [string, string] => [complaint.kind, 'A viewer complained.']);
+  const news = (seen.length > 0 ? seen : heard).filter(([key]) => !announced.has(key));
+  for (const [key] of news) announced.add(key);
+  return news[0]?.[1] ?? null;
+}
+
 export interface FinishedRun {
   simulation: Simulation;
   firstDesign: Design;
@@ -64,6 +80,7 @@ interface Props {
   brief: Brief;
   code: string;
   showGuide: boolean;
+  pauseOnProblem: boolean;
   onGuideDone: () => void;
   onFinish: (run: FinishedRun) => void;
   onLeave: () => void;
@@ -76,11 +93,14 @@ const defaultSpots: Record<Placeable, Position> = {
   monitoring: { x: 220, y: 280 },
 };
 
-export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinish, onLeave }: Props) {
+export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, onLeave }: Props) {
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [firstDesign, setFirstDesign] = useState(startDesign);
   const [paused, setPaused] = useState(false);
+  const [pauseReason, setPauseReason] = useState<string | null>(null);
+  const [readingBrief, setReadingBrief] = useState(false);
+  const announced = useRef(new Set<string>());
   const [speed, setSpeed] = useState(1);
   const [frame, redraw] = useReducer((count: number) => count + 1, 0);
   const [selected, setSelected] = useState<ComponentKind | null>(null);
@@ -128,14 +148,23 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
       previous = time;
       const steps = Math.floor(owed);
       owed -= steps;
-      for (let step = 0; step < steps; step++) simulation.step();
+      for (let step = 0; step < steps; step++) {
+        simulation.step();
+        const news = pauseOnProblem && firstNews(simulation, announced.current);
+        if (news) {
+          setPauseReason(news);
+          setPaused(true);
+          redraw();
+          return;
+        }
+      }
       if (steps > 0) redraw();
       if (simulation.finished) finish.current({ simulation, firstDesign, hints: hints.length });
       else request = requestAnimationFrame(loop);
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
-  }, [simulation, paused, speed, firstDesign, hints.length]);
+  }, [simulation, paused, speed, firstDesign, hints.length, pauseOnProblem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -143,6 +172,7 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
       if (event.key === 'Escape') setArmed(null);
       if (event.key === ' ' && running) {
         event.preventDefault();
+        setPauseReason(null);
         setPaused((value) => !value);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z' && !running) {
@@ -168,7 +198,7 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
   const watched = simulation
     ? (Object.keys(signals) as Signal[]).filter((signal) => simulation.watching(signal))
     : design.settings.monitoring.signals;
-  const lastComplaint = simulation?.complaints.at(-1);
+  const effects = simulation ? visibleEffects(simulation) : [];
   const blind = running && watched.length === 0;
 
   const start = () => {
@@ -182,7 +212,7 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
     redraw();
   };
   const takeHint = () => {
-    const hint = nextHint(design);
+    const hint = nextHint(design, simulation);
     setHintOpen(true);
     if (hints.at(-1) !== hint) setHints([...hints, hint]);
   };
@@ -191,7 +221,7 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
     <div className="screen">
       <TopBar stage={running ? 'Run' : 'Build'} onLeave={onLeave}>
         <button type="button" onClick={takeHint}>
-          Hint −25
+          {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>
         <span className={cost > levelOne.budget ? 'over-budget' : ''}>
           ${cost.toFixed(2)} of ${levelOne.budget.toFixed(2)} per hour
@@ -204,36 +234,16 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
         )}
       </TopBar>
 
-      <Targets known={knownTargets(brief)} estimate={brief.estimate} readings={simulation ? readTargets(simulation) : undefined}>
-        {running ? (
-          <section className="watching" aria-label="Watching">
-            <h2>Watching</h2>
-            {blind && <p className="nothing">Nothing</p>}
-            {watched.map((signal) => {
-              const reading = readSignal(signal, simulation.metrics);
-              return (
-                <p key={signal}>
-                  <span>
-                    {signals[signal].name}
-                    <small>{reading.text}</small>
-                  </span>
-                  <StatusMark status={reading.status} />
-                </p>
-              );
-            })}
-          </section>
-        ) : (
-          brief.risks.length > 0 && (
-            <section className="watching" aria-label="Risks you expect">
-              <h2>Risks you expect</h2>
-              {levelOne.risks
-                .filter((risk) => brief.risks.includes(risk.id))
-                .map((risk) => (
-                  <p key={risk.id}>{risk.text}</p>
-                ))}
-            </section>
-          )
-        )}
+      <Targets
+        known={knownTargets(brief)}
+        estimate={brief.estimate}
+        readings={simulation ? readTargets(simulation) : undefined}
+        onOpenBrief={() => {
+          if (running) setPaused(true);
+          setReadingBrief(true);
+        }}
+      >
+        {!running && <ToDo design={design} openedServer={openedServer} />}
       </Targets>
 
       <main className="canvas-area">
@@ -263,9 +273,22 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
         <div className="canvas-foot">
           {running ? (
             <>
-              {lastComplaint && !blind && simulation.time - lastComplaint.at < 10 && <p className="toast">{lastComplaint.text}</p>}
+              {paused && pauseReason && (
+                <p className="toast">
+                  <strong>Paused.</strong> {pauseReason} Take your time, then press play.
+                </p>
+              )}
+              <Dashboard simulation={simulation} watched={watched} onChooseSignals={() => setSelected('monitoring')} />
               <div className="timeline">
-                <button type="button" aria-label={paused ? 'Continue' : 'Pause'} onClick={() => setPaused(!paused)}>
+                <button
+                  type="button"
+                  className={paused ? 'primary' : ''}
+                  aria-label={paused ? 'Continue' : 'Pause'}
+                  onClick={() => {
+                    setPauseReason(null);
+                    setPaused(!paused);
+                  }}
+                >
                   <Icon name={paused ? 'play' : 'pause'} />
                 </button>
                 {[1, 2, 3].map((value) => (
@@ -307,6 +330,35 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
             onSelect={select}
           />
         ))}
+        {simulation?.restartSecondsLeft != null && (
+          <section className="panel problem" role="status">
+            <h2>
+              <StatusMark status="warning" /> The server is restarting
+            </h2>
+            <p>Everyone waits until it is back in {simulation.restartSecondsLeft} s. This is not held against you.</p>
+          </section>
+        )}
+        {simulation?.restoreSecondsLeft != null && !blind && (
+          <section className="panel problem failing" role="status">
+            <h2>
+              <StatusMark status="bad" /> The restart wiped the disk
+            </h2>
+            <p>
+              The team is restoring what was lost, for {simulation.restoreSecondsLeft} more seconds. Until then, some requests fail. Keep
+              data somewhere safer to stop this from happening again.
+            </p>
+          </section>
+        )}
+        {problems.length === 0 &&
+          simulation?.restoreSecondsLeft == null &&
+          effects.length > 0 && (
+            <EffectCard
+              effects={effects}
+              canWatchMore={design.settings.monitoring.signals.length < signalSlots}
+              onWatch={(signal) => setUp('monitoring', { signals: [...design.settings.monitoring.signals, signal] })}
+              onSelect={select}
+            />
+          )}
         {selected && has(design, selected) && (
           <Inspector
             design={design}
@@ -318,12 +370,13 @@ export function Play({ startDesign, brief, code, showGuide, onGuideDone, onFinis
             onRemove={removeComponent}
           />
         )}
-        {running && (blind || (!selected && problems.length === 0)) && <Complaints complaints={simulation.complaints} />}
+        {simulation && <Complaints complaints={simulation.complaints} time={simulation.time} />}
         {!running && !selected && <p className="muted">Select a component to see its settings.</p>}
       </aside>
 
       <Tray design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, defaultSpots[kind])} />
 
+      {readingBrief && <BriefDialog brief={brief} onClose={() => setReadingBrief(false)} />}
       {choosing && has(design, 'database') && (
         <DatabaseChooser
           current={design.settings.database.type}

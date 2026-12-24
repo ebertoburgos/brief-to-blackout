@@ -1,111 +1,214 @@
 .level-map {
   display: grid;
-  grid-template-columns: 20rem 1fr;
-  gap: 2rem;
-  max-width: 68rem;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.5rem 2rem;
+  max-width: 90rem;
+  min-width: 58rem;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 1.5rem 2rem 2rem;
+}
+
+.level-map header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .level-map h1 {
-  margin: 0 0 1.5rem;
+  margin: 0;
   font-size: 1.6rem;
 }
 
-.level-map ol,
-.level-map ul {
+.level-map .total {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-left: auto;
+}
+
+.level-map progress {
+  width: 12rem;
+  height: 0.6rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.level-map progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+.level-map progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.level-map progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.level-map nav {
+  position: relative;
+  min-height: 36rem;
+}
+
+/* Rows are thirds of the height, and each number sits in the middle of its row. */
+.level-map nav > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.level-map nav path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.level-map ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.level-map nav button {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 2.9rem;
+.level-map li {
+  position: relative;
+}
+
+.level-map li button {
+  position: absolute;
+  top: calc(50% - 2.35rem);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 10rem;
+  padding: 0.35rem;
   border-color: transparent;
   background: none;
-  color: var(--muted);
-  text-align: left;
+  transform: translateX(-50%);
 }
 
-.level-map nav button:hover,
-.level-map nav button[aria-current] {
-  background: var(--panel);
-  color: var(--text);
-}
-
-.level-map nav button > :last-child:not(.number) {
-  margin-left: auto;
-}
-
-.level-map .number {
+.level-map .node {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 2px solid var(--line);
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid var(--line);
   border-radius: 50%;
-  font-weight: 600;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-.level-map button[aria-current] .number {
+.level-map .live .node {
   border-color: var(--accent);
+  background: var(--accent);
+  color: var(--background);
+}
+
+.level-map li button:hover .node,
+.level-map button[aria-current] .node {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.level-map .node .status {
+  position: absolute;
+  right: -0.4rem;
+  bottom: -0.3rem;
+  border-radius: 50%;
+  background: var(--background);
+}
+
+.level-map li small {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bars i {
+  width: 4px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.bars .on {
+  background: var(--warning);
 }
 
 .level-map section {
   align-self: start;
-  padding: 2rem;
+  padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--panel);
   line-height: 1.5;
 }
 
-.level-map h2 {
+.level-map section p {
+  margin: 0.75rem 0 0;
+}
+
+.level-map section .chapter {
   margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.level-map h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.4rem;
 }
 
 .level-map h3 {
-  margin: 1.5rem 0 0.25rem;
+  margin: 1.1rem 0 0;
   font-size: 1rem;
 }
 
-.level-map section p {
-  margin: 0;
+.level-map h3 + p {
+  margin-top: 0.2rem;
 }
 
-.level-map .situation {
-  margin-top: 0.5rem;
-  color: var(--muted);
-}
-
-.level-map section ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.level-map section li {
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--accent);
-  border-radius: 0.5rem;
-}
-
-.level-map section .primary,
-.level-map section .notice,
-.level-map section .best {
-  margin-top: 1.75rem;
-}
-
-.level-map section .best + .primary {
-  display: block;
-  margin-top: 1rem;
+.level-map section .primary {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.25rem;
 }
 
 .level-map .notice {
   color: var(--warning);
+}
+
+.level-map li button:hover:not(:disabled) {
+  border-color: transparent;
 }

@@ -79,7 +79,7 @@ button:disabled {
 
 .screen {
   display: grid;
-  grid-template-columns: 14.5rem minmax(0, 1fr) 18rem;
+  grid-template-columns: 15.5rem minmax(0, 1fr) 18rem;
   grid-template-rows: 3.6rem minmax(0, 1fr) auto;
   height: 100vh;
   min-width: 62rem;
@@ -196,4 +196,80 @@ button:disabled {
 .status-unknown :first-child {
   stroke: var(--muted);
   stroke-width: 1.5;
+}
+
+.chat {
+  flex: 1;
+}
+
+.chat p {
+  width: fit-content;
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--background);
+  line-height: 1.45;
+}
+
+.chat .you {
+  margin-left: auto;
+  background: #1d3b3c;
+}
+
+.mission {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--background);
+}
+
+.mission h2 {
+  margin-bottom: 0.3rem;
+}
+
+.mission p {
+  margin: 0 0 0.5rem;
+  line-height: 1.4;
+}
+
+.dialog {
+  width: min(42rem, 94vw);
+  max-height: 88vh;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.dialog > h2 {
+  margin: 0 0 1rem;
+}
+
+.dialog h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

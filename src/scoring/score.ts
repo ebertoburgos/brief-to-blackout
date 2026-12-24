@@ -73,7 +73,8 @@ export function scoreRun(simulation: Simulation, firstDesign: Design, budget: nu
     });
   }
   for (const text of wrongComponents(simulation.target)) lines.push({ text, points: -50 });
-  if (hints > 0) lines.push({ text: hints === 1 ? 'One hint used' : `${hints} hints used`, points: -25 * hints });
+  const paidHints = hints - 1;
+  if (paidHints > 0) lines.push({ text: `${hints} hints used, the first one free`, points: -25 * paidHints });
 
   const total = lines.reduce((sum, line) => sum + line.points, 0);
   return { total, stars: starLevels.filter((level) => total >= level).length, lines, requirements, brokenSeconds };

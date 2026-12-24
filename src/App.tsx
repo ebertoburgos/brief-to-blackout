@@ -5,23 +5,33 @@ import { scoreRun, type Score } from './scoring/score';
 import { Debrief } from './screens/debrief/Debrief';
 import { LevelMap } from './screens/level-map/LevelMap';
 import { Play, type FinishedRun } from './screens/play/Play';
-import { emptyBrief, Understand } from './screens/understand/Understand';
+import { Title } from './screens/title/Title';
+import { emptyBrief, Understand, type Brief } from './screens/understand/Understand';
 import { FIRST_RUN, newRunCode } from './simulation/scenario';
-import { loadProgress, saveProgress } from './storage/progress';
+import { loadProgress, saveProgress, type Progress } from './storage/progress';
 
 type Screen =
+  | { name: 'title' }
   | { name: 'map' }
   | { name: 'understand' }
   | { name: 'play'; design: Design; code: string }
   | { name: 'debrief'; run: FinishedRun; score: Score };
 
+/** A surprise run skips the client, so the player starts with every answer. */
+const fullBrief: Brief = {
+  asked: levelOne.questions.map((question) => question.id),
+  estimate: levelOne.estimate.answer,
+  risks: [],
+};
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'map' });
+  const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const [brief, setBrief] = useState(emptyBrief);
   const [progress, setProgress] = useState(loadProgress);
 
   const toMap = () => setScreen({ name: 'map' });
-  const finishGuide = useCallback(() => setProgress(saveProgress({ guideDone: true })), []);
+  const change = useCallback((part: Partial<Progress>) => setProgress(saveProgress(part)), []);
+  const finishGuide = useCallback(() => change({ guideDone: true }), [change]);
   const finishRun = (run: FinishedRun) => {
     const { simulation, firstDesign, hints } = run;
     const score = scoreRun(simulation, firstDesign, levelOne.budget, hints);
@@ -32,15 +42,28 @@ export function App() {
       cost: simulation.averageCost,
       slowestMs: Math.round(Math.max(...simulation.seconds.map((second) => second.metrics.speedMs))),
     };
-    setProgress(saveProgress({ levelOne: [...loadProgress().levelOne, attempt] }));
+    change({ levelOne: [...loadProgress().levelOne, attempt] });
     setScreen({ name: 'debrief', run, score });
   };
 
   switch (screen.name) {
+    case 'title':
+      return (
+        <Title
+          progress={progress}
+          onCampaign={toMap}
+          onSurprise={() => {
+            setBrief(fullBrief);
+            setScreen({ name: 'play', design: emptyDesign, code: newRunCode() });
+          }}
+          onChange={change}
+        />
+      );
     case 'map':
       return (
         <LevelMap
           attempts={progress.levelOne}
+          onLeave={() => setScreen({ name: 'title' })}
           onPlay={() => {
             setBrief(emptyBrief);
             setScreen({ name: 'understand' });
@@ -63,6 +86,7 @@ export function App() {
           brief={brief}
           code={screen.code}
           showGuide={!progress.guideDone}
+          pauseOnProblem={progress.pauseOnProblem}
           onGuideDone={finishGuide}
           onFinish={finishRun}
           onLeave={toMap}

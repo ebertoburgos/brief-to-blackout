@@ -104,28 +104,6 @@ button[aria-pressed='true'] {
   min-width: 6rem;
 }
 
-.watching {
-  margin-top: 1.2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.watching p {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 0.6rem;
-}
-
-.watching small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.87rem;
-}
-
-.watching .nothing {
-  color: var(--warning);
-}
-
 .side {
   display: flex;
   flex-direction: column;
@@ -311,19 +289,6 @@ button[aria-pressed='true'] {
 
 .chooser {
   width: min(64rem, 94vw);
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--background);
-  color: var(--text);
-}
-
-.chooser::backdrop {
-  background: rgb(0 0 0 / 60%);
-}
-
-.chooser h2 {
-  margin: 0 0 1rem;
 }
 
 .chooser-body {
@@ -337,7 +302,7 @@ button[aria-pressed='true'] {
   padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: var(--panel);
+  background: var(--background);
   color: var(--text);
   font-weight: 400;
   line-height: 1.45;
@@ -390,13 +355,177 @@ button[aria-pressed='true'] {
   font-size: 0.87rem;
 }
 
-.chooser footer {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
 .chooser footer p {
   margin: 0 auto 0 0;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard.empty {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px dashed var(--muted);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.dashboard > button {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.dashboard > button small {
+  display: block;
+  font-size: 0.87rem;
+}
+
+.tile {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.tile-warning {
+  border-color: var(--warning);
+}
+
+.tile-bad {
+  border-color: var(--danger);
+}
+
+.tile p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.trend {
+  position: relative;
+  margin-top: 0.3rem;
+}
+
+.trend svg {
+  display: block;
+  width: 100%;
+  height: 34px;
+}
+
+.trend polyline,
+.trend line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend .limit {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.trend .cursor {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.trend-tip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--background);
+  font-size: 0.87rem;
+  white-space: nowrap;
+}
+
+.clues {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.clues li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+}
+
+.clues .link {
+  text-align: left;
+}
+
+.clues .watch {
+  min-height: 0;
+  padding: 0.15rem 0.6rem;
+}
+
+.complaints .open {
+  border-left: 3px solid var(--danger);
+}
+
+.complaints .solved {
+  color: var(--muted);
+}
+
+.complaints small {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.complaints .status {
+  width: 15px;
+  height: 15px;
+}
+
+.locked {
+  padding: 0.5rem 0.7rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.5rem;
+}
+
+.locked small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.to-do {
+  margin-bottom: 1.2rem;
+}
+
+.to-do ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.to-do li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  padding: 0.3rem 0;
+  line-height: 1.35;
+}
+
+.to-do .done {
+  color: var(--muted);
+}
+
+.to-do .next {
+  font-weight: 600;
 }
