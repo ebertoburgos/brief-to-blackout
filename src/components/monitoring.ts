@@ -7,7 +7,7 @@ export interface MonitoringSettings extends Settings {
 const SLOTS = 4;
 
 /** Shows the signals of the kit. A run without it keeps the player in the dark. */
-export const monitoring = (watchedAtFirst: string[]): ComponentType => ({
+export const monitoring = (watchedAtFirst: string[], extra: Partial<ComponentType> = {}): ComponentType => ({
   name: 'Monitoring',
   summary: 'Shows you what happens inside the system during a run.',
   icon: 'monitoring',
@@ -18,4 +18,5 @@ export const monitoring = (watchedAtFirst: string[]): ComponentType => ({
   describe: ({ signals }) => `Watching ${(signals as string[]).length} of ${SLOTS}`,
   defaults: { signals: watchedAtFirst },
   fields: [{ type: 'signals', key: 'signals', label: 'Watch', changing: 'Updating signals', seconds: 2, slots: SLOTS }],
+  ...extra,
 });

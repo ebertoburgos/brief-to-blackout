@@ -54,6 +54,7 @@ const levels: LevelInfo[] = [
     situation: 'One video takes 90% of traffic, and 2 million followers must be notified',
     teaches: 'Hot keys, cache stampedes, and one event with many receivers',
     unlocks: ['Publish-subscribe topic', 'Wide-column database'],
+    load: () => import('./levels/viral-hit/level'),
   },
   {
     id: 'bad-day',
@@ -64,6 +65,7 @@ const levels: LevelInfo[] = [
     situation: 'A zone fails, payments repeat, and a careless AI-written release goes out',
     teaches: 'Redundancy, safe retries and safe releases',
     unlocks: ['Backups', 'Release pipeline'],
+    load: () => import('./levels/bad-day/level'),
   },
   {
     id: 'every-play-counts',

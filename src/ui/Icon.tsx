@@ -80,6 +80,34 @@ const shapes = {
     </>
   ),
   feed: <path d="M2 6h12M11 3l3 3-3 3M18 14H6M9 11l-3 3 3 3" />,
+  backups: <path d="M3 6V3h14v3M2 6h16v11H2zM10 9v5M7.5 11.5L10 14l2.5-2.5" />,
+  release: <path d="M2 10h4M14 10h4M8 7l3 3-3 3M6 5h8v10H6z" />,
+  stream: <path d="M2 5h16M2 10h16M2 15h16M6 3v4M11 8v4M15 13v4M14 3v4M5 13v4" />,
+  processor: <path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z" />,
+  chart: <path d="M2 17h16M3 13l4-5 4 3 6-8" />,
+  clock: <path d="M10 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16M10 5.5V10l3 2" />,
+  lake: <path d="M2 6c2.5-2 5-2 8 0s5.5 2 8 0M2 11c2.5-2 5-2 8 0s5.5 2 8 0M2 16c2.5-2 5-2 8 0s5.5 2 8 0" />,
+  columns: <path d="M2 3h4v14H2zM8 3h4v14H8zM14 3h4v14h-4z" />,
+  schema: <path d="M4 2h9l4 4v12H4zM7 9h7M7 12h7M7 15h4" />,
+  quality: <path d="M10 2l7 3v5c0 4-3 7-7 8c-4-1-7-4-7-8V5zM7 10l2 2 4-4" />,
+  publish: <path d="M3 13v4h14v-4M10 13V3M6 7l4-4 4 4" />,
+  partner: <path d="M2 8h5l2-2h3l6 5-3 3-4-3M7 13l3 3 2-1" />,
+  features: <path d="M3 4h14M3 10h14M3 16h14M7 2v4M13 8v4M9 14v4" />,
+  training: <path d="M4 16V9M10 16V4M16 16v-5M2 18h16" />,
+  registry: <path d="M3 4h14v5H3zM3 11h14v5H3zM6 6.5h2M6 13.5h2" />,
+  model: <path d="M10 2v3M10 15v3M2 10h3M15 10h3M6 6h8v8H6z" />,
+  vectors: <path d="M3 17L15 5M3 17V8M3 17h9M15 5h-4M15 5v4" />,
+  topic: (
+    <>
+      <circle cx="4" cy="10" r="2.5" />
+      <path d="M8 6a6 6 0 0 1 0 8M11.5 3.5a9.5 9.5 0 0 1 0 13M15 1.5a13 13 0 0 1 0 17" />
+    </>
+  ),
+  history: (
+    <>
+      <path d="M2 3h16v14H2zM2 8h16M2 12.5h16M8 3v14M13 3v14" />
+    </>
+  ),
   monitoring: (
     <>
       <path d="M1 10c4-7 14-7 18 0-4 7-14 7-18 0z" />

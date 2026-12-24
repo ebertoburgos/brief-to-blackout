@@ -1,7 +1,7 @@
 import type { ComponentType, Settings } from '../engine/component';
 import { sizeField, type Size } from './server';
 
-export type DatabaseType = 'relational' | 'document' | 'keyValue' | 'columnar';
+export type DatabaseType = 'relational' | 'document' | 'keyValue' | 'columnar' | 'wideColumn' | 'timeSeries';
 
 export const databaseSizes = {
   operationsPerSecond: { S: 200, M: 600, L: 1800 },
@@ -67,6 +67,26 @@ export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
     searchMs: 250,
     readCost: 4,
     writeCost: 12,
+  },
+  wideColumn: {
+    name: 'Wide-column',
+    goodAt: 'Writing without a pause, and reading everything of one user in order',
+    strugglesWith: 'Questions you did not plan for',
+    price: { S: 1.4, M: 2.8, L: 5.6 },
+    searchCost: 60,
+    searchMs: 1600,
+    readCost: 0.5,
+    writeCost: 0.2,
+  },
+  timeSeries: {
+    name: 'Time series',
+    goodAt: 'Numbers over time, such as plays per minute',
+    strugglesWith: 'A separate series for every user, and changing old values',
+    price: { S: 1.3, M: 2.6, L: 5.2 },
+    searchCost: 60,
+    searchMs: 1600,
+    readCost: 0.5,
+    writeCost: 0.2,
   },
 };
 
