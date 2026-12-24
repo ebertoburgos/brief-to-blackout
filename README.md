@@ -62,11 +62,11 @@ brief-to-blackout/
 ├── src/
 │   ├── components/       What each building block costs, handles and looks like
 │   ├── design/           The player's architecture and the rules for changing it
-│   ├── levels/           Level data: client, questions, targets, risks
 │   ├── simulation/       The traffic engine and the edge cases
 │   ├── scoring/          Points and stars
 │   ├── canvas/           The diagram
 │   ├── screens/          One folder per screen
+│   ├── scenarios/        One folder per scenario, with its levels
 │   ├── routes.ts         Which address opens which screen
 │   ├── storage/          Saved progress
 │   ├── styles/           Colours and shared styles

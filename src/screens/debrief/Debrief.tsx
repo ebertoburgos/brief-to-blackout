@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StatusMark, type Status } from '../../components/Icon';
 import { Moves, type Move } from '../../components/Moves';
-import { levelOne } from '../../levels/level-1';
+import { levelOne } from '../../scenarios/video-streaming/levels/launch';
 import { edgeCaseNames, MAX_SCORE, starLevels, type Score } from '../../scoring/score';
 import type { Moment } from '../../simulation/simulation';
 import type { Attempt } from '../../storage/progress';

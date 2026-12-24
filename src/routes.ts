@@ -1,5 +1,4 @@
-import { levels } from './levels/levels';
-import { scenarios } from './levels/scenarios';
+import { isPlayable, scenarios } from './scenarios';
 import { FIRST_RUN } from './simulation/scenario';
 
 /** Where the address bar can point to. The part after # works on any web host without extra setup. */
@@ -12,7 +11,8 @@ export type Route =
   | { page: 'level'; code: string };
 
 // One scenario has levels so far. Routes will name their scenario once a second one does.
-const scenario = scenarios.find((candidate) => candidate.playable)!;
+const scenario = scenarios.find(isPlayable)!;
+const { levels } = scenario;
 const playable = levels.find((level) => level.playable)!;
 
 export function addressOf(route: Route): string {

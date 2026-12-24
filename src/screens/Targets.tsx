@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StatusMark, type Status } from '../components/Icon';
-import { levelOne, type TargetId } from '../levels/level-1';
+import { levelOne, type TargetId } from '../scenarios/video-streaming/levels/launch';
 
 export interface Reading {
   text: string;

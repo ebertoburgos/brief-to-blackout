@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { DatabaseType } from '../src/components/catalog';
 import { configure, connect, emptyDesign, hourlyCost, place, type Design } from '../src/design/design';
-import { levelOne } from '../src/levels/level-1';
+import { levelOne } from '../src/scenarios/video-streaming/levels/launch';
 import { scoreRun } from '../src/scoring/score';
 import { FIRST_RUN, levelOneScenario } from '../src/simulation/scenario';
 import { Simulation } from '../src/simulation/simulation';

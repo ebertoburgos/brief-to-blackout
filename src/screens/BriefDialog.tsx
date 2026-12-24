@@ -1,5 +1,5 @@
 import { Dialog } from '../components/Dialog';
-import { levelOne } from '../levels/level-1';
+import { levelOne } from '../scenarios/video-streaming/levels/launch';
 import type { Brief } from './understand/Understand';
 
 export function BriefDialog({ brief, onClose }: { brief: Brief; onClose: () => void }) {

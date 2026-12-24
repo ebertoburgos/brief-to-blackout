@@ -1,7 +1,7 @@
 import { app, componentInfo, databaseTypes, monitoringPrice, storagePrice, type Placeable } from '../../components/catalog';
 import { Icon } from '../../components/Icon';
 import { has, type Design } from '../../design/design';
-import { levelOne } from '../../levels/level-1';
+import { levelOne } from '../../scenarios/video-streaming/levels/launch';
 
 const prices: Record<Placeable, string> = {
   app: `$${app.price.S.toFixed(2)}`,

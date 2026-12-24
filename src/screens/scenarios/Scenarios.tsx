@@ -1,8 +1,7 @@
 import { Backdrop } from '../../components/Backdrop';
 import { Icon } from '../../components/Icon';
 import { Path } from '../../components/Path';
-import { levels } from '../../levels/levels';
-import { scenarios } from '../../levels/scenarios';
+import { isPlayable, scenarios } from '../../scenarios';
 import './scenarios.css';
 
 interface Props {
@@ -19,7 +18,9 @@ export function Scenarios({ stars, onChoose, onLeave }: Props) {
       <h1>Who do you want to work for?</h1>
       <p className="muted">Each client needs a different kind of system. Choose one to see its levels.</p>
       <ul>
-        {scenarios.map(({ id, icon, name, need, challenge, playable }) => {
+        {scenarios.map((scenario) => {
+          const { id, icon, name, need, challenge, levels } = scenario;
+          const playable = isPlayable(scenario);
           const card = (
             <>
               <span className="picture">
@@ -31,7 +32,7 @@ export function Scenarios({ stars, onChoose, onLeave }: Props) {
               {playable ? (
                 <span className="card-end">
                   <span>
-                    1 of {levels.length} levels ready
+                    {levels.filter((level) => level.playable).length} of {levels.length} levels ready
                     <br />
                     {stars} of {levels.length * 3} stars
                   </span>

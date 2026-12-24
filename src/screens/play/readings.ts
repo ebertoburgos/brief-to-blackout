@@ -6,7 +6,7 @@ import {
 } from '../../components/catalog';
 import type { Status } from '../../components/Icon';
 import type { NodeView } from '../../canvas/Canvas';
-import type { TargetId } from '../../levels/level-1';
+import type { TargetId } from '../../scenarios/video-streaming/levels/launch';
 import { has, type Design } from '../../design/design';
 import { targets, type Metrics, type Simulation } from '../../simulation/simulation';
 import type { Reading } from '../Targets';
