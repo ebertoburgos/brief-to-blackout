@@ -40,7 +40,11 @@ export function LevelMap({ attempts, onPlay, onLeave }: { attempts: Attempt[]; o
         <button type="button" className="link" onClick={onLeave}>
           Main menu
         </button>
-        <h1>Choose a level</h1>
+        <h1>
+          <small>Scenario 1</small>
+          Video streaming app
+        </h1>
+        <p className="muted">More scenarios, with other kinds of systems, will follow.</p>
         <div className="total">
           <span>
             <strong>{stars}</strong> of {allStars} stars

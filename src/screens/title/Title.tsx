@@ -23,16 +23,16 @@ export function Title({ progress, onCampaign, onSurprise, onChange }: Props) {
           Brief <span>to</span> Blackout
         </h1>
         <p className="pitch">
-          A client has an idea for a video app. Find out what they need, design the system, then keep it alive when real traffic hits.
+          Every client needs a different system. Find out what they need, design the architecture, then keep it alive when real traffic hits.
         </p>
         <nav aria-label="Main menu">
           <button type="button" className="primary" onClick={onCampaign}>
             <strong>{started ? 'Continue' : 'Start game'}</strong>
-            <small>Grow one app from 100 viewers to millions, over 11 levels</small>
+            <small>Take on a client, and grow their system level by level</small>
           </button>
           <button type="button" onClick={onSurprise}>
             <strong>Surprise run</strong>
-            <small>Skip the client. Problems arrive in an order you cannot learn by heart</small>
+            <small>Skip the client, and face the problems in an order you cannot learn by heart</small>
           </button>
           <button type="button" className="small" onClick={() => setOpen('how')}>
             How to play
@@ -50,15 +50,32 @@ export function Title({ progress, onCampaign, onSurprise, onChange }: Props) {
 }
 
 const steps = [
-  { icon: 'viewers', name: 'Understand', text: 'Ask the client questions, and work out how much traffic will come.' },
-  { icon: 'app', name: 'Build', text: 'Drag components onto the board, connect them, and stay inside the budget.' },
-  { icon: 'monitoring', name: 'Run', text: 'Watch live traffic for four minutes. Find what breaks, and fix it while it runs.' },
-  { icon: 'database', name: 'Debrief', text: 'See what earned points, what cost points, and what an interviewer would ask you.' },
+  {
+    icon: 'viewers',
+    name: 'Understand the requirements',
+    text: 'Ask the client what the system must do (functional requirements) and how well it must do it, such as speed, reliability and cost (non-functional requirements). Then work out the load, and what could go wrong.',
+  },
+  {
+    icon: 'app',
+    name: 'Build the architecture',
+    text: 'Pick the components those requirements call for, such as servers, databases and monitoring. Connect them, choose their type and size, and stay inside the budget.',
+  },
+  {
+    icon: 'monitoring',
+    name: 'Run it',
+    text: 'Live traffic tests your design, and things go wrong. Find the cause and fix it while the system runs.',
+  },
+  {
+    icon: 'database',
+    name: 'Debrief',
+    text: 'See which requirements you met, what cost you points, and what an interviewer would ask next.',
+  },
 ] as const;
 
 function HowToPlay({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="How to play" onClose={onClose}>
+      <p>Each scenario is a new client with a different system. The steps are always the same.</p>
       <ol className="how">
         {steps.map((step) => (
           <li key={step.name}>

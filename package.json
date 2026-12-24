@@ -2,7 +2,7 @@
   "name": "brief-to-blackout",
   "version": "0.1.0",
   "private": true,
-  "description": "A browser game for practising system and data design: design a video streaming app, then keep it alive.",
+  "description": "A browser game for practising system and data design: understand a client’s requirements, design the architecture, then keep it alive.",
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

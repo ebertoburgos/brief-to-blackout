@@ -1,12 +1,14 @@
 # Brief to Blackout
 
-A browser game for practising system and data design. You run a video streaming app. Ask the client what they need, build the architecture by drag and drop, then keep it alive while real-time traffic and failures test your choices.
+A browser game for practising system and data design. Ask a client what their system must do, build the architecture by drag and drop, then keep it alive while real-time traffic and failures test your choices.
+
+Each scenario is a different client and a different kind of system. The first one is a video streaming app.
 
 ![The title screen](docs/screenshots/title.png)
 
 ![A live run: traffic flows from viewers to an app server and a database, and a card warns that the database is filling up](docs/screenshots/run.png)
 
-**Level 1 of 11 is playable.** The other levels are listed in the game and still to be built.
+**Level 1 of 11 in the first scenario is playable.** The other levels are listed in the game and still to be built.
 
 ## Install and run
 
@@ -27,7 +29,7 @@ It is made for a laptop or larger screen.
 
 **Start game** opens the level map, where every level shows its difficulty and your stars. **Surprise run** skips the client and changes the order of the problems. **Options** has the automatic pause and the guide.
 
-1. **Understand.** Ask the client a few questions, work out the traffic and pick the risks you expect. Requirements you never asked about still count.
+1. **Understand.** Ask the client what the system must do and how well it must do it, work out the load and pick the risks you expect. Requirements you never asked about still count.
 2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. Select a component to change its settings.
 3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem.
 4. **Debrief.** You get a score out of 800, see what earned and cost points, and learn one thing. You need 400 to pass. Your first hint in a run is free, and the next ones cost 25 points each.

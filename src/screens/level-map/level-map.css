@@ -22,6 +22,12 @@
   font-size: 1.6rem;
 }
 
+.level-map h1 small {
+  display: block;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
 .level-map .total {
   display: flex;
   align-items: center;
