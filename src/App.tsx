@@ -183,6 +183,8 @@ export function App() {
   };
   const playAgain = ({ run }: FinishedRun, code: string) => setScreen({ name: 'play', open, design: run.target, code });
 
+  const next = scenario.levels[scenario.levels.indexOf(info) + 1];
+
   const inside = () => {
     switch (screen.name) {
       case 'understand':
@@ -231,6 +233,7 @@ export function App() {
             attempts={attempts}
             onAgain={() => playAgain(run, run.run.plan.code)}
             onReplay={() => playAgain(run, newRunCode())}
+            onNext={next?.load && (() => setScreen({ name: 'loading', scenario, info: next, code: FIRST_RUN }))}
             onGo={go}
           />
         );

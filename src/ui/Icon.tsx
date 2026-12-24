@@ -22,6 +22,20 @@ const shapes = {
       <path d="M2 4v12c0 4 16 4 16 0V4M2 10c0 4 16 4 16 0" />
     </>
   ),
+  balancer: (
+    <>
+      <circle cx="4" cy="10" r="2.5" />
+      <path d="M6.5 10H11M11 10V4h4M11 10v6h4M11 10h4" />
+      <path d="M15 2.5v3M15 8.5v3M15 14.5v3" strokeWidth="3" />
+    </>
+  ),
+  cache: <path d="M11 1.5L4 11.5h5l-1 7 7-10h-5z" />,
+  locations: (
+    <>
+      <path d="M10 18.5C6 14 4 11 4 8a6 6 0 0 1 12 0c0 3-2 6-6 10.5z" />
+      <circle cx="10" cy="8" r="2" />
+    </>
+  ),
   monitoring: (
     <>
       <path d="M1 10c4-7 14-7 18 0-4 7-14 7-18 0z" />

@@ -1,5 +1,5 @@
 import type { Kit } from '../../engine/component';
-import { canPlace, type Design } from '../../engine/design';
+import { canPlace, partsOf, type Design } from '../../engine/design';
 import { Icon } from '../../ui/Icon';
 
 interface Props {
@@ -18,6 +18,7 @@ export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
       {types.map(([kind, type]) => {
         const placed = !canPlace(kit, design, kind);
         const { limit = 1 } = type;
+        const used = partsOf(design, kind).length;
         return (
           <button
             key={kind}
@@ -35,7 +36,7 @@ export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
             onClick={(event) => (event.detail === 0 ? onPlaceNow(kind) : onArm(armed === kind ? null : kind))}
           >
             <Icon name={type.icon} />
-            <span className="muted">{placed ? 'Placed' : type.priceNote}</span>
+            <span className="muted">{placed ? 'Placed' : limit > 1 && used > 0 ? `${used} of ${limit}` : type.priceNote}</span>
             <strong>{type.name}</strong>
           </button>
         );

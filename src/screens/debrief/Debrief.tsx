@@ -27,6 +27,8 @@ interface Props {
   attempts: Attempt[];
   onAgain: () => void;
   onReplay: () => void;
+  /** Opens the next level. Missing when that one is still being built. */
+  onNext?: () => void;
   onGo: (place: Place) => void;
 }
 
@@ -46,7 +48,7 @@ function summary({ total, stars }: Score, starLevels: number[]) {
   return `Passed. ${missing} more for ${stars === 1 ? 'two' : 'three'} stars.`;
 }
 
-export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, onGo }: Props) {
+export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, onNext, onGo }: Props) {
   const level = useLevel();
   const { run, firstDesign } = finished;
   const { duration, code } = run.plan;
@@ -62,9 +64,10 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
   const levelMap: Move = { icon: 'levels', name: 'Levels', onClick: () => onGo('map') };
   const improve: Move = { icon: 'retry', name: 'Play again', onClick: onAgain };
   const moves = {
-    main: passed ? { ...levelMap, name: 'Choose next level' } : { ...improve, name: 'Fix it and try again' },
+    main: passed ? (onNext ? { name: 'Next level', onClick: onNext } : { ...levelMap, name: 'Choose next level' }) : { ...improve, name: 'Fix it and try again' },
     others: [
-      passed ? improve : levelMap,
+      ...(passed ? [improve] : []),
+      ...(passed && !onNext ? [] : [levelMap]),
       { icon: 'shuffle', name: 'Surprise run', onClick: onReplay },
       { icon: 'scenarios', name: 'Scenarios', onClick: () => onGo('scenarios') },
       { icon: 'home', name: 'Main menu', onClick: () => onGo('title') },

@@ -19,6 +19,13 @@ export interface Design {
 
 export const typeOf = (kit: Kit, design: Design, id: string): ComponentType => kit.components[design.parts[id].kind];
 
+/** The name on the canvas. The second part of a kind is "App server 2". */
+export function nameOf(kit: Kit, design: Design, id: string): string {
+  const { kind } = design.parts[id];
+  const { name } = kit.components[kind];
+  return id === kind ? name : `${name} ${id.slice(kind.length + 1)}`;
+}
+
 export const has = (design: Design, id: string) => id in design.parts;
 
 export const partsOf = (design: Design, kind: string) => Object.keys(design.parts).filter((id) => design.parts[id].kind === kind);

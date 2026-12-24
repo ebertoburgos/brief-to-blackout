@@ -1,7 +1,7 @@
 import type { ComponentType } from '../engine/component';
 
 /** Where requests come from. It is on the canvas from the start. */
-export const users = (name: string, summary: string, amount: string): ComponentType => ({
+export const users = (name: string, summary: string, amount: string, extra: Partial<ComponentType> = {}): ComponentType => ({
   name,
   summary,
   icon: 'viewers',
@@ -15,4 +15,5 @@ export const users = (name: string, summary: string, amount: string): ComponentT
   describe: () => amount,
   defaults: {},
   fields: [],
+  ...extra,
 });

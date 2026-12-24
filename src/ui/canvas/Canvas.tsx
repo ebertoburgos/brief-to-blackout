@@ -18,7 +18,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, Kit } from '../../engine/component';
-import { typeOf, type Design, type Position } from '../../engine/design';
+import { nameOf, typeOf, type Design, type Position } from '../../engine/design';
 import type { Status } from '../../engine/signal';
 import { Icon, StatusMark } from '../Icon';
 import './canvas.css';
@@ -32,11 +32,11 @@ export type NodeView = {
   /** Progress of a change that is coming online, from 0 to 1. */
   change?: { label: string; progress: number; secondsLeft: number };
 };
-type CardNode = Node<NodeView & { type: ComponentType; running: boolean }, 'card'>;
+type CardNode = Node<NodeView & { name: string; type: ComponentType; running: boolean }, 'card'>;
 type FlowEdge = Edge<{ flowing: boolean; onRemove: () => void }, 'flow'>;
 
 function Card({ data, selected }: NodeProps<CardNode>) {
-  const { type, detail, watched, status, change, running, secondsLeft } = data;
+  const { name, type, detail, watched, status, change, running, secondsLeft } = data;
   const classes = ['card', selected && 'selected', running && `run-${status ?? 'unknown'}`].filter(Boolean).join(' ');
   return (
     <div className={classes}>
@@ -45,7 +45,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         <Icon name={type.icon} />
         {watched && status && status !== 'unknown' ? <StatusMark status={status} /> : watched && <Icon name="monitoring" size={18} />}
       </div>
-      <strong>{type.name}</strong>
+      <strong>{name}</strong>
       <span className="card-detail">{change ? `${change.label}, ${change.secondsLeft} s` : detail}</span>
       {change && <progress value={change.progress} aria-label={change.label} />}
       {typeof secondsLeft === 'number' && (
@@ -105,7 +105,7 @@ function Diagram(props: Props) {
   const { kit, design, views, running, selected, onSelect, onDisconnect } = props;
   const { screenToFlowPosition } = useReactFlow();
   // A new level starts at the left, with room to build. An existing design is shown whole.
-  const [showWhole] = useState(Object.keys(design.parts).length > 1);
+  const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
   const [nodes, setNodes, applyChanges] = useNodesState<CardNode>([]);
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
 
@@ -121,8 +121,8 @@ function Diagram(props: Props) {
           position: old?.dragging ? old.position : design.parts[id].position,
           selected: selected === id,
           deletable: !type.fixed,
-          ariaLabel: type.name,
-          data: { type, running, detail: '', ...views[id] },
+          ariaLabel: nameOf(kit, design, id),
+          data: { name: nameOf(kit, design, id), type, running, detail: '', ...views[id] },
         };
       }),
     );

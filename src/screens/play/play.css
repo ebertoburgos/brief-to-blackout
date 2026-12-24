@@ -260,7 +260,7 @@ button[aria-pressed='true'] {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.35rem 0.75rem;
-  width: 9rem;
+  min-width: 9rem;
   background: var(--background);
   text-align: left;
 }
@@ -284,6 +284,7 @@ button[aria-pressed='true'] {
 
 .tray button strong {
   grid-column: 1 / -1;
+  white-space: nowrap;
 }
 
 .tray p {

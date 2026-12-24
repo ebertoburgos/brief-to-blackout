@@ -21,6 +21,7 @@ const levels: LevelInfo[] = [
     situation: '20,000 viewers, 2,000 requests per second',
     teaches: 'Removing single points of failure, and caching',
     unlocks: ['Load balancer', 'Cache'],
+    load: () => import('./levels/first-crowd/level'),
   },
   {
     id: 'uploads-open',
