@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Three servers: two are running, and the last one has lost power. -->
+  <rect width="32" height="32" rx="7" fill="#0d1b2a" />
+  <g fill="#35d3bb">
+    <rect x="4" y="5" width="24" height="6" rx="1.5" />
+    <rect x="4" y="13" width="24" height="6" rx="1.5" />
+  </g>
+  <rect x="4" y="21" width="24" height="6" rx="1.5" fill="#3d5168" />
+  <g fill="#0d1b2a">
+    <rect x="20" y="7" width="4" height="2" />
+    <rect x="20" y="15" width="4" height="2" />
+  </g>
+  <rect x="20" y="23" width="4" height="2" fill="#ffb547" />
+</svg>
