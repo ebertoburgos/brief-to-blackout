@@ -43,6 +43,7 @@ const levels: LevelInfo[] = [
     situation: 'Viewers on three continents search 100,000 titles',
     teaches: 'Distance, replication delay, and why text search needs its own store',
     unlocks: ['CDN', 'Global router', 'Search index', 'Read replica', 'Change feed'],
+    load: () => import('./levels/going-global/level'),
   },
   {
     id: 'viral-hit',

@@ -1,0 +1,101 @@
+import type { EventState, Fix, Problem } from './run';
+import { Run } from './run';
+import type { Metrics } from './signal';
+
+/** Something the player can do about an incident that takes time but does not change the design. */
+export interface Answer {
+  action: string;
+  name: string;
+  seconds: number;
+  /** What it costs besides time, such as "searches stop meanwhile". Free if left out. */
+  price?: string;
+}
+
+/** One thing that can go wrong, described as data. */
+export interface Incident {
+  /** The part it happens on. */
+  on: string;
+  title: string;
+  detail: string | (() => string);
+  /** Watching any of these signals is enough to notice it. */
+  seenBy: string[];
+  /** Seconds between the first sign and the moment it strikes. */
+  warning?: number;
+  /** False when the design cannot be hurt this way. */
+  exposed?: () => boolean;
+  /** Whether users notice, once it has struck. Leave it out for something that hurts at once. */
+  hurts?: () => boolean;
+  /** Any one of these ends it. */
+  answers: Answer[];
+  /** Changes to the design that help as well. */
+  changes?: () => Fix[];
+}
+
+/** Long enough for an unanswered incident to reach the users. */
+const WATCHED_SECONDS = 58;
+
+/** A run whose problems are a list of incidents. A level adds its traffic, and what each incident does to it. */
+export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
+  protected abstract readonly incidents: Record<string, Incident>;
+  private readonly doneAt = new Map<string, number>();
+
+  act(action: string) {
+    if (this.doneAt.has(action)) return;
+    const answer = Object.values(this.incidents)
+      .flatMap(({ answers }) => answers)
+      .find((item) => item.action === action);
+    if (answer) this.doneAt.set(action, this.time + answer.seconds);
+  }
+
+  protected solved = (kind: string) => this.incidents[kind].answers.some(({ action }) => this.time >= (this.doneAt.get(action) ?? Infinity));
+
+  /** The incident, from its first sign until the player has dealt with it. */
+  private open(kind: string): EventState | undefined {
+    const event = this.active(kind);
+    return event && !this.solved(kind) && (this.incidents[kind].exposed?.() ?? true) ? event : undefined;
+  }
+  /** True while the incident does its damage. */
+  protected striking = (kind: string) => {
+    const event = this.open(kind);
+    return event !== undefined && this.time >= event.at + (this.incidents[kind].warning ?? 0);
+  };
+  /** Seconds since it struck, or 0. */
+  protected strikingFor = (kind: string) =>
+    this.striking(kind) ? this.time - this.event(kind)!.at - (this.incidents[kind].warning ?? 0) : 0;
+
+  get problems(): Problem[] {
+    return Object.entries(this.incidents).flatMap(([kind, incident]) => {
+      const event = this.open(kind);
+      if (!event || !incident.seenBy.some((signal) => this.watching(signal))) return [];
+      const left = Math.ceil(event.at + (incident.warning ?? 0) - this.time);
+      return {
+        kind,
+        on: incident.on,
+        title: incident.title,
+        detail: typeof incident.detail === 'string' ? incident.detail : incident.detail(),
+        failing: this.striking(kind) && (incident.hurts?.() ?? true),
+        secondsLeft: left > 0 ? left : null,
+        fixes: [
+          ...incident.answers.map(({ action, name, seconds, price }) => ({
+            name,
+            cost: `${seconds} s, ${price ?? 'free'}`,
+            used: this.doneAt.has(action),
+            action,
+          })),
+          ...(incident.changes?.() ?? []),
+        ],
+      };
+    });
+  }
+
+  protected judge() {
+    const latest = this.events.filter((event) => this.time >= event.at).at(-1)?.kind;
+    for (const [kind, incident] of Object.entries(this.incidents)) {
+      const hurt = this.event(kind)?.hurtAt != null;
+      const hurts = incident.hurts?.() ?? false;
+      // Once it has hurt, it lasts until the cause is gone and what piled up is done.
+      const hurting = this.striking(kind) ? hurt || (incident.hurts?.() ?? true) : hurt && hurts && kind === latest;
+      this.follow(kind, hurting, WATCHED_SECONDS + (incident.warning ?? 0));
+    }
+  }
+}

@@ -55,6 +55,31 @@ const shapes = {
       <path d="M7.5 2l5 5M12.5 2l-5 5" />
     </>
   ),
+  cdn: (
+    <>
+      <circle cx="10" cy="10" r="8.5" />
+      <path d="M1.5 10h17M10 1.5c-5 5-5 12 0 17M10 1.5c5 5 5 12 0 17" />
+    </>
+  ),
+  router: (
+    <>
+      <circle cx="10" cy="10" r="8.5" />
+      <path d="M13.5 6.5l-2 5-5 2 2-5z" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="8.5" cy="8.5" r="6" />
+      <path d="M13 13l5.5 5.5" />
+    </>
+  ),
+  replica: (
+    <>
+      <ellipse cx="7.5" cy="4" rx="6" ry="2.5" />
+      <path d="M1.5 4v8c0 3 12 3 12 0V4M16 8c1.7.5 2.5 1.2 2.5 2v6c0 2.5-9 3-11 1" />
+    </>
+  ),
+  feed: <path d="M2 6h12M11 3l3 3-3 3M18 14H6M9 11l-3 3 3 3" />,
   monitoring: (
     <>
       <path d="M1 10c4-7 14-7 18 0-4 7-14 7-18 0z" />
