@@ -109,6 +109,7 @@ const levels: LevelInfo[] = [
     situation: '2 million results must reach the app, and a payment company',
     teaches: 'Bringing results back to users, and working with another company’s API',
     unlocks: ['Publishing job', 'Partner connector'],
+    load: () => import('./levels/back-to-the-app/level'),
   },
   {
     id: 'what-to-watch-next',
