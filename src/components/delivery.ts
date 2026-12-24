@@ -1,13 +1,5 @@
 import type { ComponentType } from '../engine/component';
-
-const choice = (key: string, label: string, choices: Record<string, string>) => ({
-  type: 'select' as const,
-  key,
-  label,
-  changing: 'Changing',
-  seconds: 2,
-  choices: () => Object.entries(choices).map(([value, name]) => ({ value, name })),
-});
+import { choice } from './choice';
 
 export const publishingJob = (extra: Partial<ComponentType> = {}): ComponentType => ({
   name: 'Publishing job',

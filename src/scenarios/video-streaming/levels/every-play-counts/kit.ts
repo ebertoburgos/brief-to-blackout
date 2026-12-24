@@ -1,3 +1,4 @@
+import { choice } from '../../../../components/choice';
 import { database } from '../../../../components/database';
 import { fileStorage } from '../../../../components/file-storage';
 import { monitoring } from '../../../../components/monitoring';
@@ -6,7 +7,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
-import { checkWiring, choose, serverGroup, speedSignal } from '../../site';
+import { checkWiring, serverGroup, speedSignal } from '../../site';
 
 export interface CountingMetrics extends Metrics {
   /** Seconds from watching until it is counted. */
@@ -81,12 +82,12 @@ export const kit: Kit = {
       defaults: { late: 'arrival', position: 'apart' },
       facts: ({ count }) => [{ name: 'Handle', value: `${((count as number) * PER_MACHINE).toLocaleString('en')} events per second with ease` }],
       fields: [
-        choose('late', 'Events that arrive hours late', {
+        choice('late', 'Events that arrive hours late', {
           arrival: 'Count when they arrive',
           ignore: 'Leave out',
           moment: 'Count when they happened',
         }),
-        choose('position', 'Remember what has been counted', { apart: 'Every minute, separately', together: 'Together with the counts' }),
+        choice('position', 'Remember what has been counted', { apart: 'Every minute, separately', together: 'Together with the counts' }),
       ],
     }),
     counts: withoutSpace(countsDatabase),

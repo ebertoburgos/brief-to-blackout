@@ -120,6 +120,7 @@ const levels: LevelInfo[] = [
     situation: 'Every home page needs personal recommendations within 100 ms',
     teaches: 'Training, serving and updating a model',
     unlocks: ['Feature store', 'Training job', 'Model registry', 'Model server', 'Vector index'],
+    load: () => import('./levels/what-to-watch-next/level'),
   },
   {
     id: 'live-final',
@@ -129,7 +130,8 @@ const levels: LevelInfo[] = [
     difficulty: 5,
     situation: 'Millions join within a minute, on a tight budget',
     teaches: 'Scaling ahead of time, and choosing what to degrade',
-    unlocks: [],
+    unlocks: ['Live encoder', 'Load shedder'],
+    load: () => import('./levels/live-final/level'),
   },
 ];
 

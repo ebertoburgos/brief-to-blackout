@@ -112,16 +112,6 @@ export const countField = (counts: number[], label: string, price: number): Fiel
   choices: () => counts.map((count) => ({ value: count, name: `${count}, $${(count * price).toFixed(2)} per hour` })),
 });
 
-/** A setting with a few named choices. */
-export const choose = (key: string, label: string, choices: Record<string, string>, seconds = 2): Field => ({
-  type: 'select',
-  key,
-  label,
-  changing: 'Changing',
-  seconds,
-  choices: () => Object.entries(choices).map(([value, name]) => ({ value, name })),
-});
-
 /** Offers the next larger number of machines, or shows that they are on their way. */
 export function addMachines(target: Design, pending: { key: string }[], id: string, counts: number[], what: string, price: number): Fix[] {
   if (!has(target, id)) return [];

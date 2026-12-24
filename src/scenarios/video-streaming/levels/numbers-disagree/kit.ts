@@ -1,3 +1,4 @@
+import { choice } from '../../../../components/choice';
 import { batchJob, dataLake, scheduler } from '../../../../components/batch';
 import { database } from '../../../../components/database';
 import { monitoring } from '../../../../components/monitoring';
@@ -6,7 +7,7 @@ import { users } from '../../../../components/users';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import type { Metrics, Signal } from '../../../../engine/signal';
-import { checkWiring, choose } from '../../site';
+import { checkWiring } from '../../site';
 
 export interface TruthMetrics extends Metrics {
   /** The share by which the payouts are wrong. */
@@ -67,8 +68,8 @@ export const kit: Kit = {
       describe: ({ late }) => (late === 'moment' ? 'By when it happened' : 'By when it arrived'),
       defaults: { repeats: 'count', late: 'arrival' },
       fields: [
-        choose('repeats', 'Events that come twice', REPEATS),
-        choose('late', 'A play belongs to the day', { arrival: 'When it arrived', moment: 'When it happened' }),
+        choice('repeats', 'Events that come twice', REPEATS),
+        choice('late', 'A play belongs to the day', { arrival: 'When it arrived', moment: 'When it happened' }),
       ],
     },
     registry: schemaRegistry(),
@@ -76,7 +77,7 @@ export const kit: Kit = {
       ...lake,
       price: ({ raw }) => 0.6 + (raw === 'keep' ? 0.4 : 0),
       defaults: { ...lake.defaults, format: 'columns', folders: 'day', raw: 'clean' },
-      fields: [...lake.fields, choose('raw', 'When you correct events', { clean: 'Change them in place', keep: 'Keep the originals as well, $0.40 more per hour' })],
+      fields: [...lake.fields, choice('raw', 'When you correct events', { clean: 'Change them in place', keep: 'Keep the originals as well, $0.40 more per hour' })],
     },
     scheduler: scheduler({ defaults: { start: 'complete' } }),
     job: batchJob({
@@ -84,7 +85,7 @@ export const kit: Kit = {
       summary: 'Many machines that add up all events of a day together, as Spark does.',
       keys: { creator: 'By creator', spread: 'By creator, and split the largest ones' },
       defaults: { key: 'spread', write: 'replace', repeats: 'count' },
-      fields: [choose('repeats', 'Events that come twice', REPEATS)],
+      fields: [choice('repeats', 'Events that come twice', REPEATS)],
     }),
     quality: qualityChecks(),
     warehouse: { ...warehouse, fields: warehouse.fields.filter((field) => field.key !== 'space') },

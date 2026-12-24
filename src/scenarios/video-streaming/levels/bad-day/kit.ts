@@ -1,3 +1,4 @@
+import { choice } from '../../../../components/choice';
 import { cache } from '../../../../components/cache';
 import { database } from '../../../../components/database';
 import { monitoring } from '../../../../components/monitoring';
@@ -8,7 +9,7 @@ import { workers } from '../../../../components/workers';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
-import { checkWiring, choose, errorSignal, serverGroup, speedSignal } from '../../site';
+import { checkWiring, errorSignal, serverGroup, speedSignal } from '../../site';
 
 export interface BadDayMetrics extends Metrics {
   serverLoad: number;
@@ -60,8 +61,8 @@ export const kit: Kit = {
           seconds: 25,
           choices: () => [1, 2, 3].map((value) => ({ value, name: value === 1 ? '1 zone' : `${value} zones` })),
         },
-        choose('check', 'Send requests to a server if', { on: 'It is switched on', answers: 'It answers within a second' }),
-        choose('orders', 'When somebody subscribes', {
+        choice('check', 'Send requests to a server if', { on: 'It is switched on', answers: 'It answers within a second' }),
+        choice('orders', 'When somebody subscribes', {
           after: 'Save the order, then send the message',
           together: 'Save both together, and send the message from there',
         }),
@@ -77,9 +78,9 @@ export const kit: Kit = {
         `${mainDatabase.describe(settings, design, id)}${settings.type && settings.copy !== 'none' ? ' + a copy' : ''}`,
       fields: [
         ...mainDatabase.fields.filter((field) => field.key !== 'space'),
-        choose('copy', 'Keep a second database', { none: 'No', same: 'Yes, in the same zone', other: 'Yes, in another zone' }, 20),
+        choice('copy', 'Keep a second database', { none: 'No', same: 'Yes, in the same zone', other: 'Yes, in another zone' }, 20),
         {
-          ...choose('failover', 'If the first one stops', {
+          ...choice('failover', 'If the first one stops', {
             person: 'A person switches to the second',
             auto: 'The second takes over when it hears nothing',
             majority: `It takes over if a third machine agrees, $${WITNESS_PRICE.toFixed(2)} more per hour`,
@@ -103,7 +104,7 @@ export const kit: Kit = {
       defaults: { count: 2, repeats: 'charge' },
       fields: [
         ...workers({ counts: [2, 4] }).fields,
-        choose('repeats', 'When a message comes twice', { charge: 'Charge again', skip: 'Notice its order number, and skip it' }),
+        choice('repeats', 'When a message comes twice', { charge: 'Charge again', skip: 'Notice its order number, and skip it' }),
       ],
       spot: { x: 830, y: 330 },
     }),

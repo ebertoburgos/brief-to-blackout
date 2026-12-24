@@ -1,3 +1,4 @@
+import { choice } from '../../../../components/choice';
 import { cache } from '../../../../components/cache';
 import { database } from '../../../../components/database';
 import { fileStorage } from '../../../../components/file-storage';
@@ -9,7 +10,7 @@ import { workers } from '../../../../components/workers';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
-import { addLinks, checkWiring, choose, errorSignal, serverGroup, speedSignal } from '../../site';
+import { addLinks, checkWiring, errorSignal, serverGroup, speedSignal } from '../../site';
 
 export interface ViralMetrics extends Metrics {
   serverLoad: number;
@@ -71,7 +72,7 @@ export const kit: Kit = {
     cdn: cdn(),
     app: serverGroup(SERVERS, {
       defaults: { memory: 'none' },
-      fields: [choose('memory', 'Remember popular answers in each server', { none: 'No', second: 'For one second' })],
+      fields: [choice('memory', 'Remember popular answers in each server', { none: 'No', second: 'For one second' })],
     }),
     cache: cache({
       summary: 'Four machines that remember recent answers. Each answer is kept on one of them.',
@@ -80,8 +81,8 @@ export const kit: Kit = {
       describe: ({ popular }) => (popular === 'all' ? 'Popular answers on all 4' : '4 machines'),
       defaults: { popular: 'one', expired: 'everyone' },
       fields: [
-        choose('popular', 'Keep a popular answer on', { one: 'One machine', all: 'All four machines' }),
-        choose('expired', 'When an answer expires', { everyone: 'Every request asks the database', one: 'One request asks, the others get the old answer' }),
+        choice('popular', 'Keep a popular answer on', { one: 'One machine', all: 'All four machines' }),
+        choice('expired', 'When an answer expires', { everyone: 'Every request asks the database', one: 'One request asks, the others get the old answer' }),
       ],
       spot: { x: 620, y: 20 },
     }),
@@ -114,7 +115,7 @@ export const kit: Kit = {
       facts: ({ count }) => [{ name: 'Notify', value: `${((count as number) * PER_NOTIFIER).toLocaleString('en')} followers per second` }],
       fields: [
         ...workers({ counts: NOTIFIERS }).fields,
-        choose('repeats', 'When a message comes twice', { send: 'Notify the follower again', skip: 'Skip who has been notified already' }),
+        choice('repeats', 'When a message comes twice', { send: 'Notify the follower again', skip: 'Skip who has been notified already' }),
       ],
       spot: { x: 830, y: 380 },
     }),

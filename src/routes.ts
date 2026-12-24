@@ -15,6 +15,9 @@ const find = (scenarioId: string, levelId?: string) => {
   return { scenario, level: scenario?.levels.find(({ id }) => id === levelId) };
 };
 
+/** Ends the address of a level's place on the map, so that it differs from the level itself. */
+const MAP = 'map';
+
 export function addressOf(route: Route): string {
   switch (route.page) {
     case 'title':
@@ -23,7 +26,7 @@ export function addressOf(route: Route): string {
       return '#/scenarios';
     case 'map': {
       const { scenario } = find(route.scenario);
-      return `#/${route.scenario}${scenario && firstPlayable(scenario)?.id === route.level ? '' : `/${route.level}`}`;
+      return `#/${route.scenario}${scenario && firstPlayable(scenario)?.id === route.level ? '' : `/${route.level}/${MAP}`}`;
     }
     case 'level':
       return `#/${route.scenario}/${route.level}${route.code === FIRST_RUN ? '' : `/run-${route.code}`}`;
@@ -37,7 +40,7 @@ export function routeFrom(address: string): Route {
   const { scenario, level } = find(scenarioId, levelId);
   const first = scenario && (firstPlayable(scenario) ?? scenario.levels[0]);
   if (!first) return { page: 'scenarios' };
-  if (!level?.load) return { page: 'map', scenario: scenarioId, level: (level ?? first).id };
+  if (!level?.load || run === MAP) return { page: 'map', scenario: scenarioId, level: (level ?? first).id };
   const code = run?.match(/^run-([a-z0-9]{5})$/i)?.[1].toUpperCase() ?? FIRST_RUN;
   return { page: 'level', scenario: scenarioId, level: level.id, code };
 }
