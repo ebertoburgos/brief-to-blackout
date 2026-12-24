@@ -53,18 +53,6 @@
   gap: 0.6rem;
 }
 
-.finale .actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-  margin: 2rem 0 0;
-}
-
-.finale .actions button {
-  min-height: 3rem;
-  padding-inline: 1.4rem;
-}
-
 .finale .record {
   color: var(--accent);
   font-weight: 700;
@@ -229,6 +217,6 @@
   }
 }
 
-.finale .elsewhere {
-  margin: 1.2rem 0 0;
+.finale .moves {
+  margin-top: 1.8rem;
 }

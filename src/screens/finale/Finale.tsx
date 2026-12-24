@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { StatusMark } from '../../components/Icon';
+import { Moves, type Move } from '../../components/Moves';
 import { edgeCaseNames, MAX_SCORE, starLevels, type Score } from '../../scoring/score';
 import { bestAttempt, type Attempt } from '../../storage/progress';
+import type { Place } from '../GameMenu';
 import type { FinishedRun } from '../play/Play';
 import { clock } from '../play/RunPanel';
 import './finale.css';
@@ -29,7 +31,7 @@ interface Props {
   earlier: Attempt[];
   onDebrief: () => void;
   onRetry: () => void;
-  onLevels: () => void;
+  onGo: (place: Place) => void;
 }
 
 /** Milliseconds since the screen opened. It jumps to the end when skipped, or when the player prefers less motion. */
@@ -75,7 +77,8 @@ export function Finale(props: Props) {
 
 type EndingProps = Props & { shownScore: number; done: boolean };
 
-function Win({ run, score, earlier, shownScore, done, onDebrief, onRetry, onLevels }: EndingProps) {
+function Win(props: EndingProps) {
+  const { run, score, earlier, shownScore, done } = props;
   const { title, client } = praise[score.stars - 1];
   const best = bestAttempt(earlier);
   return (
@@ -103,20 +106,14 @@ function Win({ run, score, earlier, shownScore, done, onDebrief, onRetry, onLeve
             </li>
           ))}
         </ul>
-        <Actions
-          done={done}
-          main="See the debrief"
-          other="Play it again"
-          onDebrief={onDebrief}
-          onRetry={onRetry}
-          onLevels={onLevels}
-        />
+        <Moves {...endingMoves(props, 'See the debrief', 'Play again')} disabled={!done} />
       </div>
     </main>
   );
 }
 
-function Loss({ run, score, earlier, shownScore, done, onDebrief, onRetry, onLevels }: EndingProps) {
+function Loss(props: EndingProps) {
+  const { run, score, earlier, shownScore, done } = props;
   const [pass] = starLevels;
   const missing = pass - score.total;
   const last = earlier.at(-1);
@@ -161,46 +158,22 @@ function Loss({ run, score, earlier, shownScore, done, onDebrief, onRetry, onLev
             </ul>
           </>
         )}
-        <Actions
-          done={done}
-          main="See what happened"
-          other="Fix it and try again"
-          onDebrief={onDebrief}
-          onRetry={onRetry}
-          onLevels={onLevels}
-        />
+        <Moves {...endingMoves(props, 'See what happened', 'Try again')} disabled={!done} />
       </div>
     </main>
   );
 }
 
-interface ActionsProps {
-  done: boolean;
-  main: string;
-  other: string;
-  onDebrief: () => void;
-  onRetry: () => void;
-  onLevels: () => void;
-}
-
-function Actions({ done, main, other, onDebrief, onRetry, onLevels }: ActionsProps) {
-  return (
-    <>
-      <p className="actions">
-        <button type="button" className="primary" disabled={!done} onClick={onDebrief}>
-          {main}
-        </button>
-        <button type="button" disabled={!done} onClick={onRetry}>
-          {other}
-        </button>
-      </p>
-      <p className="elsewhere">
-        <button type="button" className="link" disabled={!done} onClick={onLevels}>
-          Choose another level
-        </button>
-      </p>
-    </>
-  );
+function endingMoves({ onDebrief, onRetry, onGo }: Props, main: string, retry: string) {
+  return {
+    main: { name: main, onClick: onDebrief },
+    others: [
+      { icon: 'retry', name: retry, onClick: onRetry },
+      { icon: 'levels', name: 'Levels', onClick: () => onGo('map') },
+      { icon: 'scenarios', name: 'Scenarios', onClick: () => onGo('scenarios') },
+      { icon: 'home', name: 'Main menu', onClick: () => onGo('title') },
+    ] satisfies Move[],
+  };
 }
 
 const colours = ['var(--accent)', 'var(--warning)', 'var(--text)', 'var(--danger)'];

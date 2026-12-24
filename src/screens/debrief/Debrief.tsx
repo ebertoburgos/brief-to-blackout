@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StatusMark, type Status } from '../../components/Icon';
+import { Moves, type Move } from '../../components/Moves';
 import { levelOne } from '../../levels/level-1';
 import { edgeCaseNames, MAX_SCORE, starLevels, type Score } from '../../scoring/score';
 import type { Moment } from '../../simulation/simulation';
@@ -57,6 +58,18 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
   const unasked = levelOne.questions.filter((question) => 'reveals' in question && !brief.asked.includes(question.id));
   const at = open && simulation.seconds[Math.min(Math.ceil(open.at) + 2, simulation.seconds.length) - 1];
 
+  const levelMap: Move = { icon: 'levels', name: 'Levels', onClick: () => onGo('map') };
+  const improve: Move = { icon: 'retry', name: 'Play again', onClick: onAgain };
+  const moves = {
+    main: passed ? { ...levelMap, name: 'Choose next level' } : { ...improve, name: 'Fix it and try again' },
+    others: [
+      passed ? improve : levelMap,
+      { icon: 'shuffle', name: 'Surprise run', onClick: onReplay },
+      { icon: 'scenarios', name: 'Scenarios', onClick: () => onGo('scenarios') },
+      { icon: 'home', name: 'Main menu', onClick: () => onGo('title') },
+    ] satisfies Move[],
+  };
+
   // Neighbouring broken seconds are drawn as one stretch.
   const broken: { from: number; to: number }[] = [];
   simulation.seconds.forEach((second, index) => {
@@ -89,11 +102,14 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
       <TopBar stage="Debrief" onGo={onGo} />
       <main className="debrief">
         <header>
-          <h1>
-            {score.total < 0 ? `−${-score.total}` : score.total} <small>of {MAX_SCORE}</small>
-          </h1>
-          <Stars count={score.stars} />
-          <p>{summary(score)}</p>
+          <div>
+            <Stars count={score.stars} />
+            <h1>
+              {score.total < 0 ? `−${-score.total}` : score.total} <small>of {MAX_SCORE}</small>
+            </h1>
+            <p>{summary(score)}</p>
+          </div>
+          <Moves {...moves} />
         </header>
 
         <section className="panel wide">
@@ -197,38 +213,10 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
             </tbody>
           </table>
           <p className="muted">
-            “Improve this design” repeats run {code} exactly. “Replay with surprises” changes the order and timing. Level 2 is not built yet.
+            {passed ? '“Play again”' : '“Fix it and try again”'} repeats run {code} exactly. “Surprise run” changes the order and timing.
           </p>
         </section>
       </main>
-
-      <nav className="next" aria-label="What next">
-        <section>
-          <h2>Stay on this level</h2>
-          <div>
-            <button type="button" className={passed ? '' : 'primary'} onClick={onAgain}>
-              Improve this design
-            </button>
-            <button type="button" onClick={onReplay}>
-              Replay with surprises
-            </button>
-          </div>
-        </section>
-        <section>
-          <h2>Go somewhere else</h2>
-          <div>
-            <button type="button" className={passed ? 'primary' : ''} onClick={() => onGo('map')}>
-              Another level
-            </button>
-            <button type="button" onClick={() => onGo('scenarios')}>
-              Another scenario
-            </button>
-            <button type="button" onClick={() => onGo('title')}>
-              Main menu
-            </button>
-          </div>
-        </section>
-      </nav>
     </div>
   );
 }

@@ -48,6 +48,17 @@ const shapes = {
     </>
   ),
   menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
+  retry: <path d="M4 3v4h4M4.5 7a7 7 0 1 1-1.3 5" />,
+  shuffle: <path d="M2 5h3l8 10h5M2 15h3l2.5-3M10.5 8l2.5-3h5M15.5 2.5L18 5l-2.5 2.5M15.5 12.5L18 15l-2.5 2.5" />,
+  levels: (
+    <>
+      <circle cx="4" cy="15.5" r="2" />
+      <circle cx="16" cy="4.5" r="2" />
+      <path d="M6 15.5h6a3 3 0 0 0 0-5.5H8a3 3 0 0 1 0-5.5h6" />
+    </>
+  ),
+  scenarios: <path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z" />,
+  home: <path d="M2 10l8-7 8 7M4.5 8v9h11V8M8 17v-5h4v5" />,
   undo: <path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8" />,
   redo: <path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4" />,
   pause: <path d="M7 4v12M13 4v12" strokeWidth="3" />,

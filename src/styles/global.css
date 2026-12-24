@@ -308,3 +308,50 @@ button:disabled {
 .game-menu p {
   margin: 1.2rem 0 0.4rem;
 }
+
+.moves > div {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.moves {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+
+.main-move {
+  min-width: 17rem;
+  min-height: 3.2rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.round-move {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 6.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.93rem;
+}
+
+.round-move span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+
+.round-move:hover span {
+  border-color: var(--accent);
+  transform: scale(1.1);
+}

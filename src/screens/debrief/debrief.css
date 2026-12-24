@@ -20,15 +20,29 @@
   grid-column: 1 / -1;
 }
 
+/* The result and the choices stay in view while the player reads. */
 .debrief > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: linear-gradient(100deg, #1a2c3b, var(--panel) 60%);
+}
+
+.debrief > header .stars {
+  font-size: 2rem;
+  line-height: 1;
 }
 
 .debrief h1 {
   margin: 0;
-  font-size: 2.8rem;
+  font-size: 2.6rem;
+  line-height: 1.15;
 }
 
 .debrief h1 small {
@@ -38,7 +52,7 @@
 }
 
 .debrief header p {
-  margin: 0 auto 0 0;
+  margin: 0;
 }
 
 .stars {
@@ -136,27 +150,4 @@
 .debrief th:first-child,
 .debrief td:first-child {
   text-align: left;
-}
-
-.next {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  justify-content: center;
-  gap: 3rem;
-  padding: 0.8rem 1.25rem 1rem;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-}
-
-.next h2 {
-  margin: 0 0 0.5rem;
-  color: var(--muted);
-  font-size: 0.93rem;
-  font-weight: 400;
-}
-
-.next div {
-  display: flex;
-  gap: 0.6rem;
 }

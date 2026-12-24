@@ -109,7 +109,7 @@ export function App() {
           earlier={earlier}
           onDebrief={() => setScreen({ name: 'debrief', run, score })}
           onRetry={() => playAgain(run, run.simulation.scenario.code)}
-          onLevels={() => go('map')}
+          onGo={go}
         />
       );
     }
