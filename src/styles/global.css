@@ -322,7 +322,7 @@ button:disabled {
 }
 
 .main-move {
-  min-width: 17rem;
+  width: 100%;
   min-height: 3.2rem;
   font-size: 1.15rem;
   font-weight: 700;

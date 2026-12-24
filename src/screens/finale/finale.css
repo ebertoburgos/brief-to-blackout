@@ -218,5 +218,6 @@
 }
 
 .finale .moves {
-  margin-top: 1.8rem;
+  width: max-content;
+  margin: 1.8rem auto 0;
 }

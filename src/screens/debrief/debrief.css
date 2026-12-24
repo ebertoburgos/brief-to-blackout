@@ -151,3 +151,16 @@
 .debrief td:first-child {
   text-align: left;
 }
+
+/* One line that ends in the main button, so the eye goes from the result to the next step. */
+.debrief .moves {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.debrief .main-move {
+  order: 1;
+  width: 15rem;
+  min-height: 4rem;
+}
