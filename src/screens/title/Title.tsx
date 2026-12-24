@@ -88,7 +88,7 @@ function HowToPlay({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ol>
-      <p>You pass a level with half of its points. The more points you earn, the more stars you get.</p>
+      <p>You pass a level with half of its points, and the hardest levels ask for more. The more points you earn, the more stars you get.</p>
       <footer>
         <button type="button" className="primary" onClick={onClose}>
           Got it
