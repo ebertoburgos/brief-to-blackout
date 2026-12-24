@@ -5,13 +5,15 @@ import { scoreRun, type Score } from './scoring/score';
 import { Debrief } from './screens/debrief/Debrief';
 import { LevelMap } from './screens/level-map/LevelMap';
 import { Play, type FinishedRun } from './screens/play/Play';
+import { Scenarios } from './screens/scenarios/Scenarios';
 import { Title } from './screens/title/Title';
 import { emptyBrief, Understand, type Brief } from './screens/understand/Understand';
 import { FIRST_RUN, newRunCode } from './simulation/scenario';
-import { loadProgress, saveProgress, type Progress } from './storage/progress';
+import { bestAttempt, loadProgress, saveProgress, type Progress } from './storage/progress';
 
 type Screen =
   | { name: 'title' }
+  | { name: 'scenarios' }
   | { name: 'map' }
   | { name: 'understand' }
   | { name: 'play'; design: Design; code: string }
@@ -29,6 +31,8 @@ export function App() {
   const [brief, setBrief] = useState(emptyBrief);
   const [progress, setProgress] = useState(loadProgress);
 
+  const toTitle = () => setScreen({ name: 'title' });
+  const toScenarios = () => setScreen({ name: 'scenarios' });
   const toMap = () => setScreen({ name: 'map' });
   const change = useCallback((part: Partial<Progress>) => setProgress(saveProgress(part)), []);
   const finishGuide = useCallback(() => change({ guideDone: true }), [change]);
@@ -51,7 +55,7 @@ export function App() {
       return (
         <Title
           progress={progress}
-          onCampaign={toMap}
+          onStart={toScenarios}
           onSurprise={() => {
             setBrief(fullBrief);
             setScreen({ name: 'play', design: emptyDesign, code: newRunCode() });
@@ -59,11 +63,14 @@ export function App() {
           onChange={change}
         />
       );
+    case 'scenarios':
+      return <Scenarios stars={bestAttempt(progress.levelOne)?.stars ?? 0} onChoose={toMap} onLeave={toTitle} />;
     case 'map':
       return (
         <LevelMap
           attempts={progress.levelOne}
-          onLeave={() => setScreen({ name: 'title' })}
+          onScenarios={toScenarios}
+          onMenu={toTitle}
           onPlay={() => {
             setBrief(emptyBrief);
             setScreen({ name: 'understand' });

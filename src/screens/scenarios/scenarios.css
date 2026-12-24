@@ -1,0 +1,80 @@
+.scenarios {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 2rem;
+}
+
+.scenarios h1 {
+  margin: 2.5rem 0 0.4rem;
+  font-size: 2.2rem;
+}
+
+.scenarios > p {
+  margin: 0 0 2rem;
+}
+
+.scenarios ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenarios .card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+  height: 100%;
+  min-height: 27rem;
+  padding: 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.9rem;
+  background: var(--panel);
+  line-height: 1.45;
+  text-align: left;
+}
+
+.scenarios .later {
+  border: 2px dashed var(--line);
+  background: none;
+}
+
+.scenarios .picture {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle, #17403f, var(--background) 75%);
+  color: var(--accent);
+}
+
+.scenarios .later .picture {
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.scenarios .name {
+  font-size: 1.25rem;
+}
+
+.scenarios .card-end {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: auto;
+}
+
+.scenarios .choose {
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 600;
+  text-align: center;
+}
+
+.scenarios button.card:hover {
+  background: #162431;
+}

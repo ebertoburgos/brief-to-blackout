@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StatusMark } from '../../components/Icon';
+import { Path } from '../../components/Path';
 import { difficultyNames, levels } from '../../levels/levels';
 import { MAX_SCORE } from '../../scoring/score';
 import { bestAttempt, type Attempt } from '../../storage/progress';
@@ -28,7 +29,14 @@ function Difficulty({ level }: { level: number }) {
   );
 }
 
-export function LevelMap({ attempts, onPlay, onLeave }: { attempts: Attempt[]; onPlay: () => void; onLeave: () => void }) {
+interface Props {
+  attempts: Attempt[];
+  onPlay: () => void;
+  onScenarios: () => void;
+  onMenu: () => void;
+}
+
+export function LevelMap({ attempts, onPlay, onScenarios, onMenu }: Props) {
   const [selected, setSelected] = useState(levels[0]);
   const best = bestAttempt(attempts);
   const stars = best?.stars ?? 0;
@@ -37,14 +45,16 @@ export function LevelMap({ attempts, onPlay, onLeave }: { attempts: Attempt[]; o
   return (
     <main className="level-map">
       <header>
-        <button type="button" className="link" onClick={onLeave}>
-          Main menu
-        </button>
-        <h1>
-          <small>Scenario 1</small>
-          Video streaming app
-        </h1>
-        <p className="muted">More scenarios, with other kinds of systems, will follow.</p>
+        <div>
+          <Path
+            steps={[
+              { name: 'Main menu', onClick: onMenu },
+              { name: 'Scenarios', onClick: onScenarios },
+            ]}
+            current="Video streaming"
+          />
+          <h1>Choose a level</h1>
+        </div>
         <div className="total">
           <span>
             <strong>{stars}</strong> of {allStars} stars

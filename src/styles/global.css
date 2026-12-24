@@ -273,3 +273,18 @@ button:disabled {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.path ol {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  list-style: none;
+}
+
+.path li + li::before {
+  content: '›';
+  margin: 0 0.6rem;
+  color: var(--muted);
+}

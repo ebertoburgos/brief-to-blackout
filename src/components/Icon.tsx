@@ -27,6 +27,26 @@ const shapes = {
       <circle cx="10" cy="10" r="3" />
     </>
   ),
+  video: (
+    <>
+      <rect x="1" y="3" width="18" height="14" rx="2" />
+      <path d="M8 7l5 3-5 3z" />
+    </>
+  ),
+  taxi: (
+    <>
+      <path d="M10 18.5C6 14 4 11 4 8a6 6 0 0 1 12 0c0 3-2 6-6 10.5z" />
+      <circle cx="10" cy="8" r="2" />
+    </>
+  ),
+  trading: <path d="M4 3v3M4 13v4M2.5 6h3v7h-3zM10 2v2M10 10v5M8.5 4h3v6h-3zM16 5v3M16 14v4M14.5 8h3v6h-3z" />,
+  vehicles: (
+    <>
+      <path d="M2 14v-4l2.5-1L6 5h8l1.5 4 2.5 1v4zM5 9h10" />
+      <circle cx="6" cy="14.5" r="1.8" />
+      <circle cx="14" cy="14.5" r="1.8" />
+    </>
+  ),
   undo: <path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8" />,
   redo: <path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4" />,
   pause: <path d="M7 4v12M13 4v12" strokeWidth="3" />,

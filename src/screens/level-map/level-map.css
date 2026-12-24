@@ -18,14 +18,8 @@
 }
 
 .level-map h1 {
-  margin: 0;
+  margin: 0.5rem 0 0;
   font-size: 1.6rem;
-}
-
-.level-map h1 small {
-  display: block;
-  color: var(--accent);
-  font-size: 1rem;
 }
 
 .level-map .total {
@@ -56,7 +50,7 @@
   background: var(--accent);
 }
 
-.level-map nav {
+.level-map nav[aria-label='Levels'] {
   position: relative;
   min-height: 36rem;
 }
@@ -79,7 +73,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.level-map ol {
+.level-map nav > svg + ol {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -90,11 +84,11 @@
   list-style: none;
 }
 
-.level-map li {
+.level-map svg + ol li {
   position: relative;
 }
 
-.level-map li button {
+.level-map svg + ol button {
   position: absolute;
   top: calc(50% - 2.35rem);
   left: 50%;
@@ -128,8 +122,8 @@
   color: var(--background);
 }
 
-.level-map li button:hover .node,
-.level-map button[aria-current] .node {
+.level-map svg + ol button:hover .node,
+.level-map svg + ol button[aria-current] .node {
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
@@ -142,7 +136,7 @@
   background: var(--background);
 }
 
-.level-map li small {
+.level-map svg + ol small {
   color: var(--muted);
   font-size: 0.87rem;
 }
@@ -215,6 +209,6 @@
   color: var(--warning);
 }
 
-.level-map li button:hover:not(:disabled) {
+.level-map svg + ol button:hover:not(:disabled) {
   border-color: transparent;
 }

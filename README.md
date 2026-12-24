@@ -27,7 +27,7 @@ It is made for a laptop or larger screen.
 
 ## How to play
 
-**Start game** opens the level map, where every level shows its difficulty and your stars. **Surprise run** skips the client and changes the order of the problems. **Options** has the automatic pause and the guide.
+**Start game** asks you to choose a scenario, then opens its level map, where every level shows its difficulty and your stars. **Surprise run** skips the client and changes the order of the problems. **Options** has the automatic pause and the guide.
 
 1. **Understand.** Ask the client what the system must do and how well it must do it, work out the load and pick the risks you expect. Requirements you never asked about still count.
 2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. Select a component to change its settings.

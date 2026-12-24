@@ -7,12 +7,12 @@ import './title.css';
 
 interface Props {
   progress: Progress;
-  onCampaign: () => void;
+  onStart: () => void;
   onSurprise: () => void;
   onChange: (change: Partial<Progress>) => void;
 }
 
-export function Title({ progress, onCampaign, onSurprise, onChange }: Props) {
+export function Title({ progress, onStart, onSurprise, onChange }: Props) {
   const [open, setOpen] = useState<'how' | 'options' | null>(null);
   const started = progress.levelOne.length > 0;
 
@@ -26,13 +26,13 @@ export function Title({ progress, onCampaign, onSurprise, onChange }: Props) {
           Every client needs a different system. Find out what they need, design the architecture, then keep it alive when real traffic hits.
         </p>
         <nav aria-label="Main menu">
-          <button type="button" className="primary" onClick={onCampaign}>
+          <button type="button" className="primary" onClick={onStart}>
             <strong>{started ? 'Continue' : 'Start game'}</strong>
-            <small>Take on a client, and grow their system level by level</small>
+            <small>Choose a scenario, then grow the client’s system level by level</small>
           </button>
           <button type="button" onClick={onSurprise}>
             <strong>Surprise run</strong>
-            <small>Skip the client, and face the problems in an order you cannot learn by heart</small>
+            <small>Replay level 1 without the client, with problems in a random order</small>
           </button>
           <button type="button" className="small" onClick={() => setOpen('how')}>
             How to play
