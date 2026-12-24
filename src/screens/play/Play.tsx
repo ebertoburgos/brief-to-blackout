@@ -16,7 +16,7 @@ import {
   type Position,
 } from '../../engine/design';
 import type { Level } from '../../engine/level';
-import { checkDesign, gaps } from '../../engine/wiring';
+import { checkDesign, gaps, refusal } from '../../engine/wiring';
 import { TICKS_PER_SECOND, type Run } from '../../engine/run';
 import { Canvas } from '../../ui/canvas/Canvas';
 import { Icon, StatusMark } from '../../ui/Icon';
@@ -115,9 +115,12 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [hints, setHints] = useState<string[]>([]);
   const [hintOpen, setHintOpen] = useState(false);
+  /** Why the last line could not be drawn. */
+  const [refused, setRefused] = useState<string | null>(null);
   const running = run !== null;
 
   const change = (to: Design) => {
+    setRefused(null);
     if (to === design) return;
     dispatch({ type: 'change', to });
     run?.request(to);
@@ -279,7 +282,10 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           onSelect={select}
           onPlace={add}
           onMove={(id, position) => change(move(design, id, position))}
-          onConnect={(from, to) => change(connect(kit, design, from, to))}
+          onConnect={(from, to) => {
+            change(connect(kit, design, from, to));
+            setRefused(refusal(kit, design, from, to));
+          }}
           onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
           canRemove={canRemove}
           onRemove={removePart}
@@ -294,6 +300,14 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           </p>
         )}
         <div className="canvas-foot">
+          {refused && (
+            <p className="toast" role="status">
+              {refused}{' '}
+              <button type="button" className="link" onClick={() => setRefused(null)}>
+                OK
+              </button>
+            </p>
+          )}
           {running ? (
             <>
               {paused && pauseReason && (

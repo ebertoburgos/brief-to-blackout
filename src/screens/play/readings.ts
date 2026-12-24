@@ -48,14 +48,14 @@ export function viewDesign({ kit }: LevelRules, design: Design, run: Run | null)
   const signals = Object.entries(kit.signals);
   const chosen = Object.values(design.parts).flatMap(({ settings }) => (Array.isArray(settings.signals) ? settings.signals : []));
   const problems = run?.problems ?? [];
-  const missing = new Map(gaps(kit, design).map((gap) => [gap.on, gap.short]));
+  const missing = gaps(kit, design);
 
   const view = (id: string): NodeView => {
     const { kind, settings } = design.parts[id];
     const type = typeOf(kit, design, id);
     const detail = type.describe(settings, design, id);
     const own = signals.filter(([, signal]) => signal.on === kind);
-    const needs = missing.get(id);
+    const needs = missing.find((gap) => gap.on === id)?.short;
     if (!run) return { detail, needs, watched: own.some(([name]) => chosen.includes(name)) };
 
     const watched = own.filter(([name]) => run.watching(name));

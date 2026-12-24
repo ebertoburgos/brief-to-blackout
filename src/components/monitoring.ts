@@ -10,6 +10,7 @@ const SLOTS = 4;
 export const monitoring = (watchedAtFirst: string[], extra: Partial<ComponentType> = {}): ComponentType => ({
   name: 'Monitoring',
   summary: 'Shows you what happens inside the system during a run.',
+  alone: 'It sees every component by itself.',
   icon: 'monitoring',
   spot: { x: 220, y: 280 },
   startSeconds: 5,

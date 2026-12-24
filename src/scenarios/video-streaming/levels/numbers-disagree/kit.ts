@@ -66,6 +66,7 @@ export const kit: Kit = {
     live: {
       ...users('Live counts', 'The counting from two levels ago. It follows the stream, and is always there.', '', { rank: undefined, sends: false, spot: { x: 200, y: 380 } }),
       icon: 'chart',
+      alone: 'It follows the event stream by itself.',
       describe: ({ late }) => (late === 'moment' ? 'By when it happened' : 'By when it arrived'),
       defaults: { repeats: 'count', late: 'arrival' },
       fields: [

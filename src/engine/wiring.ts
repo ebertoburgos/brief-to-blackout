@@ -1,8 +1,26 @@
 import type { Kit, Way } from './component';
-import { nameOf, typeOf, type Design } from './design';
+import { connected, nameOf, orient, typeOf, type Design } from './design';
 
 /** Describes one use for a line, for `ways` in a kit. */
 export const way = (from: string, to: string, carries: string, rule?: Way['rule']): Way => ({ from, to, carries, rule });
+
+/** Why a line between two parts cannot be drawn, or null if it can. */
+export function refusal(kit: Kit, design: Design, from: string, to: string): string | null {
+  const alone = [to, from].find((id) => takesNoLines(kit, design, id));
+  if (alone) return `${nameOf(kit, design, alone)} needs no lines. ${typeOf(kit, design, alone).alone ?? ''}`.trim();
+  if (orient(kit, design, from, to)) return null;
+  const others = partners(kit, design.parts[from].kind).map((kind) => kit.components[kind].name);
+  return `A line between ${nameOf(kit, design, from)} and ${nameOf(kit, design, to)} does nothing in this level. ${nameOf(kit, design, from)} can connect to: ${others.join(', ')}.`;
+}
+
+/** The kinds of component that a kind can have a useful line with. */
+const partners = (kit: Kit, kind: string) => [...waysOf(kit, kind, 'to').map((way) => way.from), ...waysOf(kit, kind, 'from').map((way) => way.to)];
+export const takesNoLines = (kit: Kit, design: Design, id: string) => Boolean(kit.ways) && partners(kit, design.parts[id].kind).length === 0;
+/** Whether a new line between two parts would do something, whichever way it is drawn. */
+export const fits = (kit: Kit, design: Design, from: string, to: string) => {
+  const line = orient(kit, design, from, to);
+  return line !== null && isUsed(kit, design, line) && !connected(design, line.from, line.to);
+};
 
 /** Something that a component cannot work without. */
 export interface Gap {

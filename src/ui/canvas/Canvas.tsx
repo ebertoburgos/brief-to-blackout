@@ -20,7 +20,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, Kit } from '../../engine/component';
 import { nameOf, typeOf, type Design, type Position } from '../../engine/design';
 import type { Status } from '../../engine/signal';
-import { hasEnd, isUsed } from '../../engine/wiring';
+import { fits, hasEnd, isUsed } from '../../engine/wiring';
 import { Icon, StatusMark } from '../Icon';
 import './canvas.css';
 
@@ -131,6 +131,8 @@ function Diagram(props: Props) {
   const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
   const [nodes, setNodes, applyChanges] = useNodesState<CardNode>([]);
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
+  /** The part where the player is drawing a line from. */
+  const [drawingFrom, setDrawingFrom] = useState<string | null>(null);
   const [pointedLine, setPointedLine] = useState<string | null>(null);
 
   // The dashboard and the timeline cover the bottom of the canvas during a run, so the whole design moves above them.
@@ -147,6 +149,7 @@ function Diagram(props: Props) {
           ...old,
           id,
           type: 'card',
+          className: !drawingFrom || drawingFrom === id ? undefined : fits(kit, design, drawingFrom, id) ? 'fits' : 'does-not-fit',
           position: old?.dragging ? old.position : design.parts[id].position,
           selected: selected === id,
           deletable: canRemove(id),
@@ -155,7 +158,7 @@ function Diagram(props: Props) {
         };
       }),
     );
-  }, [kit, design, views, running, selected, canRemove, onRemove, setNodes]);
+  }, [kit, design, views, running, selected, canRemove, onRemove, drawingFrom, setNodes]);
 
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -225,6 +228,16 @@ function Diagram(props: Props) {
         deleted.forEach((edge) => props.onDisconnect(edge.source, edge.target))
       }
       onConnect={(link) => props.onConnect(link.source, link.target)}
+      onConnectStart={(_, { nodeId }) => setDrawingFrom(nodeId)}
+      onConnectEnd={(event, { isValid, toNode }) => {
+        setDrawingFrom(null);
+        if (isValid || !drawingFrom) return;
+        // The line may also end on the card itself, and not only on its dot.
+        const { clientX, clientY } = 'changedTouches' in event ? event.changedTouches[0] : event;
+        const card = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('.react-flow__node');
+        const to = toNode?.id ?? card?.dataset.id;
+        if (to && to !== drawingFrom) props.onConnect(drawingFrom, to);
+      }}
       onPaneClick={(event) => (props.armed ? place(props.armed, event.clientX, event.clientY) : onSelect(null))}
       onDragOver={(event) => {
         event.preventDefault();

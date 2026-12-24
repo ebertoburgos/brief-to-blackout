@@ -4,6 +4,7 @@ import type { ComponentType } from '../engine/component';
 export const schemaRegistry = (extra: Partial<ComponentType> = {}): ComponentType => ({
   name: 'Schema registry',
   summary: 'Knows which fields every event must have. Each new version of the app is compared with it before it goes out.',
+  alone: 'It looks at each new version of the app before anything is sent.',
   icon: 'schema',
   spot: { x: 0, y: 220 },
   startSeconds: 5,

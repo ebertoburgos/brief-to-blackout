@@ -1,6 +1,6 @@
 import type { Choice, Connection, Field, Kit, Settings, Way } from '../../engine/component';
 import { nameOf, typeOf, type Design } from '../../engine/design';
-import { gaps, isUsed } from '../../engine/wiring';
+import { gaps, isUsed, takesNoLines } from '../../engine/wiring';
 import { Icon, StatusMark } from '../../ui/Icon';
 
 interface Props {
@@ -115,6 +115,7 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
       )}
       {fields.filter((field) => !comesFirst(field)).map(control)}
       {type.note && <p className="muted">{type.note}</p>}
+      {takesNoLines(kit, design, selected) && <p className="muted">It needs no lines. {type.alone}</p>}
       {(lines.length > 0 || open.length > 0) && (
         <div className="lines">
           <h3>Lines</h3>

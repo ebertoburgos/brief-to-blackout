@@ -52,7 +52,7 @@ ways: [
 ],
 ```
 
-The game uses them to tell players what a component still needs, and which lines do nothing in this level. A component needs at least one line in and one line out, unless a way is `optional`. Use `needed` for a line that nothing can replace. A test checks that your good designs have every line they need.
+The game uses them to tell players what a component still needs, and which lines do nothing in this level. A component needs at least one line in and one line out, unless a way is `optional`. Use `needed` for a line that nothing can replace. If a component takes no lines, say how it works without them in `alone`. A test checks that your good designs have every line they need.
 
 ## Write the simulation
 

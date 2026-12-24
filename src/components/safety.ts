@@ -33,6 +33,7 @@ const TEST_PRICE = 1.5;
 export const releasePipeline = (extra: Partial<ComponentType> = {}): ComponentType => ({
   name: 'Release pipeline',
   summary: 'Brings new code to your servers, and keeps the version before it. Without one, developers copy files by hand.',
+  alone: 'All new code goes through it as soon as it is there.',
   icon: 'release',
   spot: { x: 200, y: 380 },
   startSeconds: 5,

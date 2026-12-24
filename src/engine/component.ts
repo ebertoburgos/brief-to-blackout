@@ -67,6 +67,8 @@ export interface ComponentType {
   describe(settings: Settings, design: Design, id: string): string;
   facts?(settings: Settings, estimate: number | null): { name: string; value: string }[];
   note?: string;
+  /** For a component that takes no lines: a sentence that says how it works without them. */
+  alone?: string;
   /** Something a later level unlocks. */
   locked?: { name: string; note: string };
 }

@@ -101,6 +101,16 @@
   background: var(--accent);
 }
 
+/* While a line is drawn, the cards where it can go stand out. */
+.fits .card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.does-not-fit .card {
+  opacity: 0.45;
+}
+
 /* A line that does nothing in this level. */
 .react-flow .unused .react-flow__edge-path {
   stroke-dasharray: 5 6;
