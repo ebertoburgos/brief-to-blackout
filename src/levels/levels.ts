@@ -1,5 +1,8 @@
 export interface Level {
+  /** Part of the level's address, so it never changes, even if levels are reordered. */
+  id: string;
   number: number;
+  playable?: boolean;
   name: string;
   chapter: string;
   /** From 1 to 5. */
@@ -13,8 +16,10 @@ export const difficultyNames = ['Easy', 'Medium', 'Challenging', 'Hard', 'Expert
 
 export const levels: Level[] = [
   {
+    id: 'launch',
     number: 1,
     name: 'Launch',
+    playable: true,
     chapter: 'Serve the viewers',
     difficulty: 1,
     situation: '100 viewers, 20 requests per second',
@@ -22,6 +27,7 @@ export const levels: Level[] = [
     unlocks: ['App server', 'File storage', 'Monitoring', 'Relational database', 'Document database', 'Key-value database'],
   },
   {
+    id: 'first-crowd',
     number: 2,
     name: 'First crowd',
     chapter: 'Serve the viewers',
@@ -31,6 +37,7 @@ export const levels: Level[] = [
     unlocks: ['Load balancer', 'Cache'],
   },
   {
+    id: 'uploads-open',
     number: 3,
     name: 'Uploads open',
     chapter: 'Serve the viewers',
@@ -40,6 +47,7 @@ export const levels: Level[] = [
     unlocks: ['API gateway', 'Queue', 'Encoding worker', 'Failed-job queue'],
   },
   {
+    id: 'going-global',
     number: 4,
     name: 'Going global',
     chapter: 'Serve the viewers',
@@ -49,6 +57,7 @@ export const levels: Level[] = [
     unlocks: ['CDN', 'Search index'],
   },
   {
+    id: 'viral-hit',
     number: 5,
     name: 'Viral hit',
     chapter: 'Serve the viewers',
@@ -58,6 +67,7 @@ export const levels: Level[] = [
     unlocks: ['Publish-subscribe topic', 'Wide-column database'],
   },
   {
+    id: 'bad-day',
     number: 6,
     name: 'Bad day',
     chapter: 'Serve the viewers',
@@ -67,6 +77,7 @@ export const levels: Level[] = [
     unlocks: [],
   },
   {
+    id: 'every-play-counts',
     number: 7,
     name: 'Every play counts',
     chapter: 'Follow the data',
@@ -76,6 +87,7 @@ export const levels: Level[] = [
     unlocks: ['Event stream', 'Stream processor', 'Time series database'],
   },
   {
+    id: 'morning-report',
     number: 8,
     name: 'Morning report',
     chapter: 'Follow the data',
@@ -85,6 +97,7 @@ export const levels: Level[] = [
     unlocks: ['Scheduler', 'Batch job', 'Data lake', 'Columnar warehouse'],
   },
   {
+    id: 'numbers-disagree',
     number: 9,
     name: 'Numbers disagree',
     chapter: 'Follow the data',
@@ -94,6 +107,7 @@ export const levels: Level[] = [
     unlocks: ['Schema registry', 'Data quality checks'],
   },
   {
+    id: 'what-to-watch-next',
     number: 10,
     name: 'What to watch next',
     chapter: 'Teach the machine',
@@ -103,6 +117,7 @@ export const levels: Level[] = [
     unlocks: ['Feature store', 'Training job', 'Model registry', 'Model server', 'Vector index'],
   },
   {
+    id: 'live-final',
     number: 11,
     name: 'Live final',
     chapter: 'Everything at once',

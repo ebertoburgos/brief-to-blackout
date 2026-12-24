@@ -38,8 +38,8 @@
 }
 
 .scenarios .later {
-  border: 2px dashed var(--line);
-  background: none;
+  border: 2px dashed #3a5268;
+  background: rgb(14 24 35 / 82%);
 }
 
 .scenarios .picture {

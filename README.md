@@ -36,6 +36,8 @@ It is made for a laptop or larger screen.
 
 **Menu** in the top left corner pauses a run and lets you leave at any time.
 
+Every scenario and level has its own address, such as `#/video-streaming/launch`, and the browser's Back button works. A surprise run adds its code, as in `#/video-streaming/launch/run-K3M7P`, so two people can face the same problems in the same order.
+
 | Key | Action |
 | --- | --- |
 | `Space` | Pause or continue the run |
@@ -65,6 +67,7 @@ brief-to-blackout/
 │   ├── scoring/          Points and stars
 │   ├── canvas/           The diagram
 │   ├── screens/          One folder per screen
+│   ├── routes.ts         Which address opens which screen
 │   ├── storage/          Saved progress
 │   ├── styles/           Colours and shared styles
 │   ├── App.tsx           Moves between screens

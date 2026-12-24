@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { GameMenu, type Place } from './GameMenu';
 
@@ -10,15 +10,25 @@ interface Props {
   onGo: (place: Place) => void;
   /** Called when the game menu opens or closes, so a run can wait. */
   onMenu?: (open: boolean) => void;
+  /** Goes up by one each time the player presses Back, so the menu can ask before a design is lost. */
+  leaveRequests?: number;
   children?: ReactNode;
 }
 
-export function TopBar({ stage, onGo, onMenu, children }: Props) {
+export function TopBar({ stage, onGo, onMenu, leaveRequests = 0, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const showMenu = (open: boolean) => {
     setMenuOpen(open);
     onMenu?.(open);
   };
+  const answered = useRef(leaveRequests);
+  useEffect(() => {
+    if (answered.current === leaveRequests) return;
+    answered.current = leaveRequests;
+    setMenuOpen(true);
+    onMenu?.(true);
+  }, [leaveRequests, onMenu]);
+
   return (
     <header className="top-bar">
       <button type="button" className="menu-button" onClick={() => showMenu(true)}>

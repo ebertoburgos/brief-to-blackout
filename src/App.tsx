@@ -1,6 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { emptyDesign, type Design } from './design/design';
 import { levelOne } from './levels/level-1';
+import { levels } from './levels/levels';
+import { addressOf, pageTitle, routeFrom, type Route } from './routes';
 import { scoreRun, type Score } from './scoring/score';
 import { Debrief } from './screens/debrief/Debrief';
 import { Finale } from './screens/finale/Finale';
@@ -14,7 +16,9 @@ import { FIRST_RUN, newRunCode } from './simulation/scenario';
 import { bestAttempt, loadProgress, saveProgress, type Attempt, type Progress } from './storage/progress';
 
 type Screen =
-  | { name: Place }
+  | { name: 'title' }
+  | { name: 'scenarios' }
+  | { name: 'map'; level: string }
   | { name: 'understand' }
   | { name: 'play'; design: Design; code: string }
   | { name: 'finale'; run: FinishedRun; score: Score; earlier: Attempt[] }
@@ -27,12 +31,79 @@ const fullBrief: Brief = {
   risks: [],
 };
 
+function screenFor(route: Route): Screen {
+  switch (route.page) {
+    case 'title':
+    case 'scenarios':
+      return { name: route.page };
+    case 'map':
+      return { name: 'map', level: route.level };
+    case 'level':
+      return route.code === FIRST_RUN ? { name: 'understand' } : { name: 'play', design: emptyDesign, code: route.code };
+  }
+}
+
+function routeOf(screen: Screen): Route {
+  switch (screen.name) {
+    case 'title':
+    case 'scenarios':
+      return { page: screen.name };
+    case 'map':
+      return { page: 'map', level: screen.level };
+    case 'understand':
+      return { page: 'level', code: FIRST_RUN };
+    case 'play':
+      return { page: 'level', code: screen.code };
+    case 'finale':
+    case 'debrief':
+      return { page: 'level', code: screen.run.simulation.scenario.code };
+  }
+}
+
+const briefFor = (screen: Screen) => (screen.name === 'play' ? fullBrief : emptyBrief);
+
+/** Keeps the address bar and the screen the same, so links can be shared and Back works. */
+function useAddress(screen: Screen, onOpen: (screen: Screen) => void): number {
+  const [leaveRequests, setLeaveRequests] = useState(0);
+  const route = routeOf(screen);
+  const address = addressOf(route);
+  const title = pageTitle(route);
+  const lastScreen = useRef<Screen['name'] | null>(null);
+
+  useEffect(() => {
+    // Looking at another level on the map is not a step that Back should return to.
+    const isStep = lastScreen.current !== null && !(lastScreen.current === 'map' && screen.name === 'map');
+    lastScreen.current = screen.name;
+    document.title = title;
+    if (location.hash !== address) history[isStep ? 'pushState' : 'replaceState'](null, '', address);
+  }, [screen.name, address, title]);
+
+  useEffect(() => {
+    const onMove = () => {
+      if (location.hash === address) return;
+      if (screen.name === 'play') {
+        history.pushState(null, '', address);
+        setLeaveRequests((count) => count + 1);
+      } else onOpen(screenFor(routeFrom(location.hash)));
+    };
+    addEventListener('popstate', onMove);
+    return () => removeEventListener('popstate', onMove);
+  }, [screen.name, address, onOpen]);
+
+  return leaveRequests;
+}
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'title' });
-  const [brief, setBrief] = useState(emptyBrief);
+  const [screen, setScreen] = useState<Screen>(() => screenFor(routeFrom(location.hash)));
+  const [brief, setBrief] = useState(() => briefFor(screen));
   const [progress, setProgress] = useState(loadProgress);
 
-  const go = (place: Place) => setScreen({ name: place });
+  const open = useCallback((next: Screen) => {
+    setBrief(briefFor(next));
+    setScreen(next);
+  }, []);
+  const leaveRequests = useAddress(screen, open);
+  const go = (place: Place) => open(place === 'map' ? { name: 'map', level: levels[0].id } : screenFor({ page: place }));
   const change = useCallback((part: Partial<Progress>) => setProgress(saveProgress(part)), []);
   const finishGuide = useCallback(() => change({ guideDone: true }), [change]);
   const finishRun = (run: FinishedRun) => {
@@ -57,10 +128,7 @@ export function App() {
         <Title
           progress={progress}
           onStart={() => go('scenarios')}
-          onSurprise={() => {
-            setBrief(fullBrief);
-            setScreen({ name: 'play', design: emptyDesign, code: newRunCode() });
-          }}
+          onSurprise={() => open({ name: 'play', design: emptyDesign, code: newRunCode() })}
           onChange={change}
         />
       );
@@ -70,12 +138,11 @@ export function App() {
       return (
         <LevelMap
           attempts={progress.levelOne}
+          shown={screen.level}
+          onShow={(level) => setScreen({ name: 'map', level })}
           onScenarios={() => go('scenarios')}
           onMenu={() => go('title')}
-          onPlay={() => {
-            setBrief(emptyBrief);
-            setScreen({ name: 'understand' });
-          }}
+          onPlay={() => open({ name: 'understand' })}
         />
       );
     case 'understand':
@@ -97,6 +164,7 @@ export function App() {
           pauseOnProblem={progress.pauseOnProblem}
           onGuideDone={finishGuide}
           onFinish={finishRun}
+          leaveRequests={leaveRequests}
           onGo={go}
         />
       );

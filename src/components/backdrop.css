@@ -1,0 +1,79 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 34rem at 78% 4%, rgb(53 208 186 / 16%), transparent 70%),
+    radial-gradient(56rem 40rem at 8% 40%, rgb(64 112 190 / 20%), transparent 70%), linear-gradient(#0c1420, #0e1d2b 70%, #11283a);
+}
+
+/* A fine grid, like the board the player designs on. */
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(147 165 184 / 22%) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(#000, transparent 75%);
+}
+
+.backdrop svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 46vh;
+  overflow: visible;
+}
+
+.backdrop .links path {
+  fill: none;
+  stroke: #2f5068;
+  stroke-width: 1.5;
+}
+
+.backdrop circle {
+  fill: var(--accent);
+}
+
+.backdrop .far .rack {
+  fill: #13273a;
+}
+
+.backdrop .near .rack {
+  fill: #0c1825;
+}
+
+.backdrop .far rect:not(.rack) {
+  fill: #1f3d52;
+}
+
+.backdrop .near rect:not(.rack) {
+  fill: #17303f;
+}
+
+.backdrop g rect.busy:not(.rack) {
+  fill: #2a8f86;
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+
+.backdrop g rect.alert:not(.rack) {
+  fill: #b9853a;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop circle {
+    display: none;
+  }
+
+  .backdrop rect {
+    animation: none;
+  }
+}

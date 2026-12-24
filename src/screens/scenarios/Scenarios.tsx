@@ -1,3 +1,4 @@
+import { Backdrop } from '../../components/Backdrop';
 import { Icon } from '../../components/Icon';
 import { Path } from '../../components/Path';
 import { levels } from '../../levels/levels';
@@ -13,15 +14,16 @@ interface Props {
 export function Scenarios({ stars, onChoose, onLeave }: Props) {
   return (
     <main className="scenarios">
+      <Backdrop />
       <Path steps={[{ name: 'Main menu', onClick: onLeave }]} current="Scenarios" />
       <h1>Who do you want to work for?</h1>
       <p className="muted">Each client needs a different kind of system. Choose one to see its levels.</p>
       <ul>
-        {scenarios.map(({ id, name, need, challenge, playable }) => {
+        {scenarios.map(({ id, icon, name, need, challenge, playable }) => {
           const card = (
             <>
               <span className="picture">
-                <Icon name={id} size={56} />
+                <Icon name={icon} size={56} />
               </span>
               <strong className="name">{name}</strong>
               <span>{need}</span>

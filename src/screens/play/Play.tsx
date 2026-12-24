@@ -84,6 +84,7 @@ interface Props {
   pauseOnProblem: boolean;
   onGuideDone: () => void;
   onFinish: (run: FinishedRun) => void;
+  leaveRequests: number;
   onGo: (place: Place) => void;
 }
 
@@ -94,7 +95,7 @@ const defaultSpots: Record<Placeable, Position> = {
   monitoring: { x: 220, y: 280 },
 };
 
-export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, onGo }: Props) {
+export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
   const [simulation, setSimulation] = useState<Simulation | null>(null);
   const [firstDesign, setFirstDesign] = useState(startDesign);
@@ -221,7 +222,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
 
   return (
     <div className="screen">
-      <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onMenu={setMenuOpen}>
+      <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onMenu={setMenuOpen} leaveRequests={leaveRequests}>
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>

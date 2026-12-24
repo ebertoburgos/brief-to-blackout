@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Backdrop } from '../../components/Backdrop';
 import { StatusMark } from '../../components/Icon';
 import { Path } from '../../components/Path';
 import { difficultyNames, levels } from '../../levels/levels';
@@ -13,8 +13,6 @@ const places = levels.map((_, index) => {
   const step = index % 4;
   return { column: row === 1 ? 3 - step : step, row };
 });
-
-const LIVE_LEVEL = 1;
 
 function Difficulty({ level }: { level: number }) {
   return (
@@ -31,19 +29,23 @@ function Difficulty({ level }: { level: number }) {
 
 interface Props {
   attempts: Attempt[];
+  /** The id of the level whose details are shown. */
+  shown: string;
+  onShow: (level: string) => void;
   onPlay: () => void;
   onScenarios: () => void;
   onMenu: () => void;
 }
 
-export function LevelMap({ attempts, onPlay, onScenarios, onMenu }: Props) {
-  const [selected, setSelected] = useState(levels[0]);
+export function LevelMap({ attempts, shown, onShow, onPlay, onScenarios, onMenu }: Props) {
+  const selected = levels.find((level) => level.id === shown) ?? levels[0];
   const best = bestAttempt(attempts);
   const stars = best?.stars ?? 0;
   const allStars = levels.length * 3;
 
   return (
     <main className="level-map">
+      <Backdrop />
       <header>
         <div>
           <Path
@@ -70,7 +72,7 @@ export function LevelMap({ attempts, onPlay, onScenarios, onMenu }: Props) {
         <ol>
           {levels.map((level, index) => {
             const { column, row } = places[index];
-            const live = level.number === LIVE_LEVEL;
+            const live = Boolean(level.playable);
             const passed = live && stars > 0;
             return (
               <li key={level.number} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
@@ -78,7 +80,7 @@ export function LevelMap({ attempts, onPlay, onScenarios, onMenu }: Props) {
                   type="button"
                   className={live ? 'live' : ''}
                   aria-current={level === selected ? 'true' : undefined}
-                  onClick={() => setSelected(level)}
+                  onClick={() => onShow(level.id)}
                 >
                   <span className="node">
                     {level.number}
@@ -105,7 +107,7 @@ export function LevelMap({ attempts, onPlay, onScenarios, onMenu }: Props) {
         <p>{selected.teaches}</p>
         <h3>New components</h3>
         <p>{selected.unlocks.join(', ') || 'None. You get new settings for the components you have.'}</p>
-        {selected.number === LIVE_LEVEL ? (
+        {selected.playable ? (
           <>
             {best && (
               <p className="best">
