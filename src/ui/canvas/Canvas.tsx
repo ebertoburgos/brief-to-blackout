@@ -32,12 +32,12 @@ export type NodeView = {
   /** Progress of a change that is coming online, from 0 to 1. */
   change?: { label: string; progress: number; secondsLeft: number };
 };
-type CardNode = Node<NodeView & { name: string; type: ComponentType; running: boolean }, 'card'>;
+type CardNode = Node<NodeView & { name: string; type: ComponentType; running: boolean; onRemove?: () => void }, 'card'>;
 /** A line offers its remove button while the player points at it, or has selected it or a card at either end. */
 type FlowEdge = Edge<{ flowing: boolean; label: string; offered: boolean; onRemove: () => void }, 'flow'>;
 
 function Card({ data, selected }: NodeProps<CardNode>) {
-  const { name, type, detail, watched, status, change, running, secondsLeft } = data;
+  const { name, type, detail, watched, status, change, running, secondsLeft, onRemove } = data;
   const classes = ['card', selected && 'selected', running && `run-${status ?? 'unknown'}`].filter(Boolean).join(' ');
   return (
     <div className={classes}>
@@ -54,6 +54,21 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           {secondsLeft}
         </span>
       )}
+      {onRemove && (
+        <button
+          type="button"
+          className={['remove remove-card nodrag nopan', selected && 'offered'].filter(Boolean).join(' ')}
+          aria-label={`Remove ${name}`}
+          title="Remove this component"
+          onClick={(event) => {
+            // The card behind the button would be selected otherwise.
+            event.stopPropagation();
+            onRemove();
+          }}
+        >
+          ×
+        </button>
+      )}
       {type.sends && <Handle type="source" position={Side.Right} aria-label="Connect from here" />}
     </div>
   );
@@ -61,8 +76,8 @@ function Card({ data, selected }: NodeProps<CardNode>) {
 
 function Flow(props: EdgeProps<FlowEdge>) {
   const [path, middleX, middleY] = getSmoothStepPath({ ...props, borderRadius: 10 });
-  // Between two cards that nearly touch, the button moves up so that it does not cover the dots.
-  const lift = Math.hypot(props.targetX - props.sourceX, props.targetY - props.sourceY) < 70 ? 28 : 0;
+  // Between two cards that nearly touch, the button moves down so that it covers neither the dots nor the button of a card.
+  const drop = Math.hypot(props.targetX - props.sourceX, props.targetY - props.sourceY) < 70 ? 28 : 0;
   return (
     <>
       <BaseEdge path={path} markerEnd={props.markerEnd} interactionWidth={24} />
@@ -70,8 +85,8 @@ function Flow(props: EdgeProps<FlowEdge>) {
       <EdgeLabelRenderer>
         <button
           type="button"
-          className={['remove-line nodrag nopan', props.data?.offered && 'offered'].filter(Boolean).join(' ')}
-          style={{ transform: `translate(-50%, -50%) translate(${middleX}px, ${middleY - lift}px)` }}
+          className={['remove remove-line nodrag nopan', props.data?.offered && 'offered'].filter(Boolean).join(' ')}
+          style={{ transform: `translate(-50%, -50%) translate(${middleX}px, ${middleY + drop}px)` }}
           aria-label={`Remove the line ${props.data?.label}`}
           title="Remove this line"
           onClick={props.data?.onRemove}
@@ -101,11 +116,13 @@ interface Props {
   onMove: (id: string, position: Position) => void;
   onConnect: (from: string, to: string) => void;
   onDisconnect: (from: string, to: string) => void;
+  /** False for a part that has to stay, such as the users, or a store that still holds data during a run. */
+  canRemove: (id: string) => boolean;
   onRemove: (id: string) => void;
 }
 
 function Diagram(props: Props) {
-  const { kit, design, views, running, selected, onSelect, onDisconnect } = props;
+  const { kit, design, views, running, selected, canRemove, onSelect, onDisconnect, onRemove } = props;
   const { screenToFlowPosition, fitView } = useReactFlow();
   // A new level starts at the left, with room to build. An existing design is shown whole.
   const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
@@ -129,13 +146,13 @@ function Diagram(props: Props) {
           type: 'card',
           position: old?.dragging ? old.position : design.parts[id].position,
           selected: selected === id,
-          deletable: !type.fixed,
+          deletable: canRemove(id),
           ariaLabel: nameOf(kit, design, id),
-          data: { name: nameOf(kit, design, id), type, running, detail: '', ...views[id] },
+          data: { name: nameOf(kit, design, id), type, running, detail: '', onRemove: canRemove(id) ? () => onRemove(id) : undefined, ...views[id] },
         };
       }),
     );
-  }, [kit, design, views, running, selected, setNodes]);
+  }, [kit, design, views, running, selected, canRemove, onRemove, setNodes]);
 
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -198,7 +215,7 @@ function Diagram(props: Props) {
       onEdgeMouseEnter={(_, edge) => setPointedLine(edge.id)}
       onEdgeMouseLeave={() => setPointedLine(null)}
       onNodeDragStop={(_, node) => props.onMove(node.id, node.position)}
-      onNodesDelete={(deleted) => deleted.forEach((node) => props.onRemove(node.id))}
+      onNodesDelete={(deleted) => deleted.forEach((node) => onRemove(node.id))}
       onEdgesDelete={(deleted) =>
         deleted.forEach((edge) => props.onDisconnect(edge.source, edge.target))
       }

@@ -121,10 +121,9 @@
   }
 }
 
-/* The button is always there, so it can be reached by pointer and keyboard, but it only shows when it is useful. */
-.remove-line {
+/* These buttons are always there, so keyboard and pointer can reach them, but they only show when they are useful. */
+.remove {
   position: absolute;
-  z-index: 1001;
   display: grid;
   place-items: center;
   width: 1.6rem;
@@ -134,22 +133,33 @@
   border: 2px solid #8ba3b8;
   border-radius: 50%;
   background: var(--background);
+  color: var(--text);
   font-size: 1.1rem;
   line-height: 1;
   opacity: 0;
   pointer-events: all;
 }
 
-.remove-line.offered,
-.remove-line:hover,
-.remove-line:focus-visible {
+.remove.offered,
+.card:hover .remove,
+.remove:hover,
+.remove:focus-visible {
   opacity: 1;
 }
 
-.remove-line:hover,
-.remove-line:focus-visible {
+.remove:hover,
+.remove:focus-visible {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+.remove-line {
+  z-index: 1001;
+}
+
+.remove-card {
+  top: -0.8rem;
+  right: -0.8rem;
 }
 
 .react-flow .react-flow__edge:hover .react-flow__edge-path {
@@ -157,7 +167,7 @@
 }
 
 @media (hover: none) {
-  .remove-line {
+  .remove {
     opacity: 1;
   }
 }

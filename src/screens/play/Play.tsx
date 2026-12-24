@@ -139,8 +139,9 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
     if (!staysClosed) setSelected(id);
     if (fields.some((field) => field.type === 'compare')) setComparing(id);
   };
+  const canRemove = (id: string) => !typeOf(kit, design, id).fixed && !(running && kit.holdsData?.(design, id));
   const removePart = (id: string) => {
-    if (running && kit.holdsData?.(design, id)) return;
+    if (!canRemove(id)) return;
     change(remove(kit, design, id));
     setSelected(null);
   };
@@ -278,6 +279,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           onMove={(id, position) => change(move(design, id, position))}
           onConnect={(from, to) => change(connect(kit, design, from, to))}
           onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
+          canRemove={canRemove}
           onRemove={removePart}
         />
         {message && <Guide message={message} onSkip={onGuideDone} />}
@@ -374,7 +376,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           />
         )}
         {run && <Complaints complaints={run.complaints} time={run.time} />}
-        {!running && !selected && <p className="muted">Select a component to see its settings. Point at a line to remove it.</p>}
+        {!running && !selected && <p className="muted">Select a component to see its settings. Point at a component or a line to remove it.</p>}
       </aside>
 
       <Tray kit={kit} design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
