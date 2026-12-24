@@ -1,0 +1,107 @@
+import type { ComponentType, Settings } from '../engine/component';
+import { sizeField, type Size } from './server';
+
+export type DatabaseType = 'relational' | 'document' | 'keyValue';
+
+export const databaseSizes = {
+  operationsPerSecond: { S: 200, M: 600, L: 1800 },
+  searchSpeed: { S: 1, M: 1.5, L: 2 },
+} satisfies Record<string, Record<Size, number>>;
+
+export type DatabaseSpace = 10 | 20 | 50;
+export const databaseSpaces: DatabaseSpace[] = [10, 20, 50];
+export const spacePrice: Record<DatabaseSpace, number> = { 10: 0, 20: 0.2, 50: 0.5 };
+export const moreSpace: Record<DatabaseSpace, DatabaseSpace | null> = { 10: 20, 20: 50, 50: null };
+export const ADD_SPACE_SECONDS = 2;
+
+interface DatabaseTypeInfo {
+  name: string;
+  goodAt: string;
+  strugglesWith: string;
+  price: Record<Size, number>;
+  /** Work for one search that does not start from the key. */
+  searchCost: number;
+  searchMs: number;
+}
+
+export const databaseTypes: Record<DatabaseType, DatabaseTypeInfo> = {
+  relational: {
+    name: 'Relational',
+    goodAt: 'Links between records, searches on any field, exact transactions',
+    strugglesWith: 'Very large files, and summing billions of rows',
+    price: { S: 1.25, M: 2.5, L: 5 },
+    searchCost: 5,
+    searchMs: 60,
+  },
+  document: {
+    name: 'Document',
+    goodAt: 'Flexible records read as a whole, searches on indexed fields',
+    strugglesWith: 'Questions that combine many records',
+    price: { S: 1.1, M: 2.2, L: 4.4 },
+    searchCost: 12,
+    searchMs: 180,
+  },
+  keyValue: {
+    name: 'Key-value',
+    goodAt: 'Fetching one item by its key, extremely fast',
+    strugglesWith: 'Any search that does not start from the key',
+    price: { S: 0.9, M: 1.8, L: 3.6 },
+    searchCost: 60,
+    searchMs: 1600,
+  },
+};
+
+const infoOf = ({ type }: Settings) => databaseTypes[(type ?? 'relational') as DatabaseType];
+
+export interface DatabaseSettings extends Settings {
+  type: DatabaseType | null;
+  size: Size;
+  space: DatabaseSpace;
+}
+
+export const database = (extra: Partial<ComponentType> & { chooserTitle: string }): ComponentType => {
+  const { chooserTitle, ...rest } = extra;
+  return {
+    name: 'Database',
+    summary: 'Holds records, and finds them again.',
+    icon: 'database',
+    rank: 40,
+    spot: { x: 440, y: 200 },
+    startSeconds: 15,
+    defaults: { type: null, size: 'S', space: 10 },
+    price: (settings) => infoOf(settings).price[settings.size as Size] + spacePrice[settings.space as DatabaseSpace],
+    priceNote: `from $${databaseTypes.keyValue.price.S.toFixed(2)}`,
+    describe: (settings) => (settings.type ? `${infoOf(settings).name}, ${settings.size}` : 'Choose a type'),
+    fields: [
+      {
+        type: 'compare',
+        key: 'type',
+        label: 'Type',
+        title: chooserTitle,
+        changing: 'Moving data',
+        seconds: 60,
+        choices: Object.entries(databaseTypes).map(([value, { name, goodAt, strugglesWith, price }]) => ({
+          value,
+          name,
+          goodAt,
+          strugglesWith,
+          note: `$${price.S.toFixed(2)} per hour, size S`,
+        })),
+      },
+      { ...sizeField((settings, size) => infoOf(settings).price[size], 15), shown: (settings) => settings.type !== null },
+      {
+        type: 'select',
+        key: 'space',
+        label: 'Space',
+        changing: 'Adding space',
+        seconds: ADD_SPACE_SECONDS,
+        choices: () =>
+          databaseSpaces.map((space) => ({
+            value: space,
+            name: `${space} GB${spacePrice[space] > 0 ? `, $${spacePrice[space].toFixed(2)} more per hour` : ''}`,
+          })),
+      },
+    ],
+    ...rest,
+  };
+};

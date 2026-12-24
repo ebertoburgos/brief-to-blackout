@@ -1,9 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { StatusMark } from '../../components/Icon';
-import { Moves, type Move } from '../../components/Moves';
-import { edgeCaseNames, MAX_SCORE, starLevels, type Score } from '../../scoring/score';
+import { StatusMark } from '../../ui/Icon';
+import { Moves, type Move } from '../../ui/Moves';
+import { maxScore, starLevels, type Score } from '../../engine/score';
 import { bestAttempt, type Attempt } from '../../storage/progress';
 import type { Place } from '../GameMenu';
+import { useLevel } from '../open-level';
 import type { FinishedRun } from '../play/Play';
 import { clock } from '../play/RunPanel';
 import './finale.css';
@@ -25,7 +26,7 @@ const outcomes = {
 } as const;
 
 interface Props {
-  run: FinishedRun;
+  finished: FinishedRun;
   score: Score;
   /** Attempts before this one, oldest first. */
   earlier: Attempt[];
@@ -78,7 +79,9 @@ export function Finale(props: Props) {
 type EndingProps = Props & { shownScore: number; done: boolean };
 
 function Win(props: EndingProps) {
-  const { run, score, earlier, shownScore, done } = props;
+  const { finished, score, earlier, shownScore, done } = props;
+  const { run } = finished;
+  const level = useLevel();
   const { title, client } = praise[score.stars - 1];
   const best = bestAttempt(earlier);
   return (
@@ -86,23 +89,23 @@ function Win(props: EndingProps) {
       <Confetti pieces={score.stars * 45} />
       <h1>{title}</h1>
       <div className="big-stars" role="img" aria-label={`${score.stars} of 3 stars`}>
-        {starLevels.map((level) => (
-          <span key={level} className={score.total >= level && shownScore >= level ? 'earned' : ''}>
+        {starLevels(level).map((points) => (
+          <span key={points} className={score.total >= points && shownScore >= points ? 'earned' : ''}>
             ★
           </span>
         ))}
       </div>
       <p className="points">
-        <strong>{shownScore}</strong> of {MAX_SCORE}
+        <strong>{shownScore}</strong> of {maxScore(level)}
         {done && best && score.total > best.score && <span className="record">New best</span>}
       </p>
       <div className={done ? 'after shown' : 'after'}>
         <p className="quote">{client}</p>
         <ul>
-          {run.simulation.moments.map(({ kind, outcome }) => (
+          {run.moments.map(({ kind, outcome }) => (
             <li key={kind}>
               <StatusMark status={outcomes[outcome].status} />
-              {edgeCaseNames[kind]}: {outcomes[outcome].text}
+              {level.problems[kind]}: {outcomes[outcome].text}
             </li>
           ))}
         </ul>
@@ -113,12 +116,14 @@ function Win(props: EndingProps) {
 }
 
 function Loss(props: EndingProps) {
-  const { run, score, earlier, shownScore, done } = props;
-  const [pass] = starLevels;
+  const { finished, score, earlier, shownScore, done } = props;
+  const { run } = finished;
+  const level = useLevel();
+  const [pass] = starLevels(level);
   const missing = pass - score.total;
   const last = earlier.at(-1);
   const gained = last ? score.total - last.score : 0;
-  const { seconds } = run.simulation;
+  const { seconds } = run;
   const healthy = seconds.filter((second) => second.breaches.length === 0).length;
   const works = score.lines.filter((line) => line.points > 0).slice(0, 3);
   return (

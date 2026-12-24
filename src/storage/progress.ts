@@ -83,6 +83,10 @@ export const clearAttempts = () => save({ ...loadProgress(), attempts: {} });
 export const attemptsOn = (progress: Progress, scenario: string, level: string): Attempt[] =>
   progress.attempts[keyOf(scenario, level)] ?? [];
 
+/** The most stars earned on each level, added up. */
+export const starsOn = (progress: Progress, scenario: string, levels: string[]) =>
+  levels.reduce((sum, level) => sum + (bestAttempt(attemptsOn(progress, scenario, level))?.stars ?? 0), 0);
+
 export const countAttempts = (progress: Progress) =>
   Object.values(progress.attempts).reduce((total, attempts) => total + attempts.length, 0);
 

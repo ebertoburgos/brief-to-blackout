@@ -1,68 +1,21 @@
-import { app, delays, signals, spacePrice, type ComponentKind, type Signal, type Size } from '../../components/catalog';
-import { StatusMark } from '../../components/Icon';
-import type { Design, Settings } from '../../design/design';
+import { partsOf, type Design } from '../../engine/design';
+import type { Complaint, Fix, Notice, Problem } from '../../engine/run';
+import { StatusMark } from '../../ui/Icon';
+import { useLevel } from '../open-level';
 import type { Effect } from './readings';
-import type { Action, Complaint, Problem } from '../../simulation/simulation';
-
-interface Fix {
-  name: string;
-  cost: string;
-  onApply: () => void;
-  used: boolean;
-}
 
 interface Props {
   problem: Problem;
-  design: Design;
-  /** Settings that are already being changed. */
-  changing: string[];
-  canAct: (action: Action) => boolean;
-  onAct: (action: Action) => void;
-  onConfigure: <K extends keyof Settings>(kind: K, change: Partial<Settings[K]>) => void;
-  onSelect: (kind: ComponentKind) => void;
+  onAct: (action: string) => void;
+  onChange: (change: (design: Design) => Design) => void;
+  onSelect: (id: string) => void;
 }
 
-const nextSize: Record<Size, Size | null> = { S: 'M', M: 'L', L: null };
-const nextSpace = { 10: 20, 20: 50, 50: null } as const;
-
-export function ProblemCard({ problem, design, changing, canAct, onAct, onConfigure, onSelect }: Props) {
-  const { app: server, database } = design.settings;
-  const { size } = server;
-  const { space } = database;
-  const resizing = changing.includes('app.size');
-  const growing = changing.includes('database.space');
-  const bigger = nextSize[size];
-  const roomier = nextSpace[space];
-  const fixes: Fix[] = [];
-
-  if (problem.kind === 'restart') {
-    fixes.push({ name: 'Restart it now', cost: 'Viewers wait 2 s, free', onApply: () => onAct('restartNow'), used: !canAct('restartNow') });
-  }
-  if (problem.kind === 'popularVideo') {
-    fixes.push({ name: 'Lower video quality', cost: 'Instant, free', onApply: () => onAct('limitQuality'), used: !canAct('limitQuality') });
-    if (resizing) fixes.push({ name: `Resize the server to ${size}`, cost: '', onApply: () => {}, used: true });
-    else if (bigger) {
-      fixes.push({
-        name: `Resize the server to ${bigger}`,
-        cost: `${delays.resizeServer} s, $${(app.price[bigger] - app.price[size]).toFixed(2)} more per hour`,
-        onApply: () => onConfigure('app', { size: bigger }),
-        used: false,
-      });
-    }
-  }
-  if (problem.kind === 'fullDatabase') {
-    if (growing) fixes.push({ name: `Grow it to ${space} GB`, cost: '', onApply: () => {}, used: true });
-    else if (roomier) {
-      fixes.push({
-        name: `Grow it to ${roomier} GB`,
-        cost: `${delays.setting} s, $${(spacePrice[roomier] - spacePrice[space]).toFixed(2)} more per hour`,
-        onApply: () => onConfigure('database', { space: roomier }),
-        used: false,
-      });
-    }
-    fixes.push({ name: 'Archive old history', cost: '25 s, free', onApply: () => onAct('archiveHistory'), used: !canAct('archiveHistory') });
-  }
-
+export function ProblemCard({ problem, onAct, onChange, onSelect }: Props) {
+  const apply = ({ action, change }: Fix) => {
+    if (action) onAct(action);
+    if (change) onChange(change);
+  };
   return (
     <section className={`panel problem ${problem.failing ? 'failing' : ''}`} role="alert">
       <h2>
@@ -70,18 +23,27 @@ export function ProblemCard({ problem, design, changing, canAct, onAct, onConfig
       </h2>
       <p>{problem.detail}</p>
       {problem.secondsLeft !== null && <p className="muted">At this rate, trouble in {problem.secondsLeft} s.</p>}
-      {fixes.map((fix) => (
-        <button key={fix.name} type="button" className="fix" disabled={fix.used} onClick={fix.onApply}>
+      {problem.fixes.map((fix) => (
+        <button key={fix.name} type="button" className="fix" disabled={fix.used} onClick={() => apply(fix)}>
           <strong>{fix.name}</strong>
           <small>{fix.used ? 'On its way' : fix.cost}</small>
         </button>
       ))}
-      {problem.kind === 'restart' && (
-        <p className="muted">With two servers, viewers would not notice a restart. You unlock a second server in level 2.</p>
-      )}
+      {problem.note && <p className="muted">{problem.note}</p>}
       <button type="button" className="link" onClick={() => onSelect(problem.on)}>
         Open its settings
       </button>
+    </section>
+  );
+}
+
+export function NoticeCard({ notice }: { notice: Notice }) {
+  return (
+    <section className={`panel problem ${notice.status === 'bad' ? 'failing' : ''}`} role="status">
+      <h2>
+        <StatusMark status={notice.status} /> {notice.title}
+      </h2>
+      <p>{notice.text}</p>
     </section>
   );
 }
@@ -92,30 +54,33 @@ export function clock(seconds: number) {
 }
 
 interface EffectProps {
+  design: Design;
   effects: Effect[];
   canWatchMore: boolean;
-  onWatch: (signal: Signal) => void;
-  onSelect: (kind: ComponentKind) => void;
+  onWatch: (signal: string) => void;
+  /** Opens the settings of a part. */
+  onSelect: (id: string) => void;
 }
 
-/** Viewers often feel several things at once, with one cause. One card covers them all. */
-export function EffectCard({ effects, canWatchMore, onWatch, onSelect }: EffectProps) {
+/** Users often feel several things at once, with one cause. One card covers them all. */
+export function EffectCard({ design, effects, canWatchMore, onWatch, onSelect }: EffectProps) {
+  const { kit, users } = useLevel();
   const clues = new Map(effects.flatMap((effect) => effect.clues).map((clue) => [clue.signal, clue]));
   const question = effects.find((effect) => effect.question)?.question;
   return (
     <section className="panel problem failing" role="alert">
       <h2>
-        <StatusMark status="bad" /> {effects.length === 1 ? effects[0].title : 'Viewers are having trouble'}
+        <StatusMark status="bad" /> {effects.length === 1 ? effects[0].title : `${capital(users.many)} are having trouble`}
       </h2>
       {effects.map((effect) => (
-        <p key={effect.kind}>{effect.detail}</p>
+        <p key={effect.target}>{effect.detail}</p>
       ))}
       <p>The cause is in the components behind them. Check these:</p>
       <ul className="clues">
         {[...clues.values()].map(({ signal, reading }) => (
           <li key={signal}>
-            <button type="button" className="link" onClick={() => onSelect(signals[signal].on)}>
-              {signals[signal].name}
+            <button type="button" className="link" onClick={() => onSelect(partsOf(design, kit.signals[signal].on)[0])}>
+              {kit.signals[signal].name}
             </button>
             {reading.status === 'unknown' && canWatchMore ? (
               <button type="button" className="watch" onClick={() => onWatch(signal)}>
@@ -130,9 +95,9 @@ export function EffectCard({ effects, canWatchMore, onWatch, onSelect }: EffectP
       </ul>
       {question ? (
         <p>
-          {question}{' '}
-          <button type="button" className="link" onClick={() => onSelect('app')}>
-            Open the server
+          {question.text}{' '}
+          <button type="button" className="link" onClick={() => onSelect(question.on)}>
+            Open its settings
           </button>
         </p>
       ) : (
@@ -142,13 +107,16 @@ export function EffectCard({ effects, canWatchMore, onWatch, onSelect }: EffectP
   );
 }
 
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+
 export function Complaints({ complaints, time }: { complaints: Complaint[]; time: number }) {
+  const { users } = useLevel();
   const open = complaints.filter((complaint) => complaint.solvedAt === null);
   const solved = complaints.filter((complaint) => complaint.solvedAt !== null).slice(-3);
   return (
     <section className="panel" aria-label="User complaints">
       <h2>User complaints</h2>
-      <p className="muted">Viewers notice trouble, and fixes, about 15 seconds late.</p>
+      <p className="muted">{capital(users.many)} notice trouble, and fixes, about 15 seconds late.</p>
       <ul className="complaints" aria-live="polite">
         {open.length === 0 && <li>{complaints.length === 0 ? 'None so far.' : 'Nobody is complaining now.'}</li>}
         {open

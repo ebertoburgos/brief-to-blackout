@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from '../components/Icon';
+import { Icon } from '../ui/Icon';
 import { GameMenu, type Place } from './GameMenu';
+import { useOpenLevel } from './open-level';
 
 const stages = ['Understand', 'Build', 'Run', 'Debrief'] as const;
 export type Stage = (typeof stages)[number];
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function TopBar({ stage, onGo, onMenu, leaveRequests = 0, children }: Props) {
+  const { info } = useOpenLevel();
   const [menuOpen, setMenuOpen] = useState(false);
   const showMenu = (open: boolean) => {
     setMenuOpen(open);
@@ -34,7 +36,9 @@ export function TopBar({ stage, onGo, onMenu, leaveRequests = 0, children }: Pro
       <button type="button" className="menu-button" onClick={() => showMenu(true)}>
         <Icon name="menu" size={16} /> Menu
       </button>
-      <strong>Level 1: Launch</strong>
+      <strong>
+        Level {info.number}: {info.name}
+      </strong>
       <ol className="stages" aria-label="Stages">
         {stages.map((name) => (
           <li key={name} aria-current={name === stage ? 'step' : undefined}>

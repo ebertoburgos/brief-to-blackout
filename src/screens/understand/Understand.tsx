@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { levelOne, type TargetId } from '../../scenarios/video-streaming/levels/launch';
+import { Fragment, useState } from 'react';
+import type { Level } from '../../engine/level';
+import { Emphasis } from '../../ui/Emphasis';
 import { Targets } from '../Targets';
 import type { Place } from '../GameMenu';
+import { useLevel } from '../open-level';
 import { TopBar } from '../TopBar';
 import './understand.css';
 
@@ -12,9 +14,9 @@ export interface Brief {
 }
 export const emptyBrief: Brief = { asked: [], estimate: null, risks: [] };
 
-export function knownTargets(brief: Brief): TargetId[] {
-  const asked = levelOne.questions.filter((question) => brief.asked.includes(question.id));
-  return levelOne.targets
+export function knownTargets(level: Level, brief: Brief): string[] {
+  const asked = level.questions.filter((question) => brief.asked.includes(question.id));
+  return level.targets
     .filter((target) => target.known || asked.some((question) => question.reveals === target.id))
     .map((target) => target.id);
 }
@@ -29,10 +31,11 @@ interface Props {
 }
 
 export function Understand({ brief, onChange, onDone, onGo }: Props) {
+  const level = useLevel();
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(brief.estimate);
-  const questionsLeft = levelOne.questionLimit - brief.asked.length;
-  const { viewers, secondsBetweenRequests, answer, options } = levelOne.estimate;
+  const questionsLeft = level.questionLimit - brief.asked.length;
+  const { question: sum, intro, given, result, example, unit, answer, options } = level.estimate;
   const feedback = options.find((option) => option.value === picked)?.feedback;
 
   const toggleRisk = (id: string) =>
@@ -44,9 +47,9 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
   return (
     <div className="screen">
       <TopBar stage="Understand" onGo={onGo}>
-        <span>Budget ${levelOne.budget.toFixed(2)} per hour</span>
+        <span>Budget ${level.budget.toFixed(2)} per hour</span>
       </TopBar>
-      <Targets known={knownTargets(brief)} estimate={brief.estimate} />
+      <Targets known={knownTargets(level, brief)} estimate={brief.estimate} />
       <main className="understand">
         <ol className="steps">
           {steps.map((name, index) => (
@@ -66,9 +69,9 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
         {step === 0 && (
           <>
             <div className="chat" aria-live="polite">
-              <p className="client">{levelOne.request}</p>
+              <p className="client">{level.request}</p>
               {brief.asked.map((id) => {
-                const question = levelOne.questions.find((candidate) => candidate.id === id)!;
+                const question = level.questions.find((candidate) => candidate.id === id)!;
                 return (
                   <div key={id}>
                     <p className="you">{question.text}</p>
@@ -81,11 +84,11 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
               <h2>
                 Ask a question{' '}
                 <span className="count">
-                  {questionsLeft} of {levelOne.questionLimit} left
+                  {questionsLeft} of {level.questionLimit} left
                 </span>
               </h2>
               <div className="choices">
-                {levelOne.questions
+                {level.questions
                   .filter((question) => !brief.asked.includes(question.id))
                   .map((question) => (
                     <button
@@ -107,26 +110,26 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
 
         {step === 1 && (
           <div>
-            <h2>How busy will your server be?</h2>
+            <h2>{sum}</h2>
             <p>
-              Every time someone opens a page or the app saves where they stopped, your server gets a <strong>request</strong>. You need to
-              know how many arrive each second, so you can pick components that are big enough.
+              <Emphasis text={intro} />
             </p>
             <div className="sum" aria-hidden="true">
-              <div>
-                <strong>{viewers}</strong> people watching
-              </div>
-              <span>each sends one request every</span>
-              <div>
-                <strong>{secondsBetweenRequests}</strong> seconds
-              </div>
-              <span>so the server gets</span>
+              {given.map(({ lead, value, name }) => (
+                <Fragment key={name}>
+                  {lead && <span>{lead}</span>}
+                  <div>
+                    <strong>{value}</strong> {name}
+                  </div>
+                </Fragment>
+              ))}
+              <span>{result.lead}</span>
               <div className="answer">
-                <strong>{picked === answer ? answer : '?'}</strong> requests per second
+                <strong>{picked === answer ? answer.toLocaleString('en') : '?'}</strong> {result.name}
               </div>
             </div>
-            <p className="muted">A smaller example: 10 people, each sending one request every 5 seconds, make 2 requests per second.</p>
-            <div className="choices" role="group" aria-label="Requests per second">
+            <p className="muted">{example}</p>
+            <div className="choices" role="group" aria-label={sum}>
               {options.map(({ value }) => (
                 <button
                   key={value}
@@ -137,7 +140,7 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
                     if (value === answer) onChange({ ...brief, estimate: value });
                   }}
                 >
-                  {value} per second
+                  {value.toLocaleString('en')} {unit}
                 </button>
               ))}
             </div>
@@ -155,19 +158,19 @@ export function Understand({ brief, onChange, onDone, onGo }: Props) {
             <h2>
               What do you expect to go wrong?{' '}
               <span className="count">
-                {brief.risks.length} of {levelOne.riskLimit} picked
+                {brief.risks.length} of {level.riskLimit} picked
               </span>
             </h2>
             <p>This earns no points. The debrief shows which ones you saw coming.</p>
             <div className="choices ticked">
-              {levelOne.risks.map((risk) => {
+              {level.risks.map((risk) => {
                 const picked = brief.risks.includes(risk.id);
                 return (
                   <button
                     key={risk.id}
                     type="button"
                     aria-pressed={picked}
-                    disabled={!picked && brief.risks.length === levelOne.riskLimit}
+                    disabled={!picked && brief.risks.length === level.riskLimit}
                     onClick={() => toggleRisk(risk.id)}
                   >
                     {risk.text}

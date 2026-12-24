@@ -32,7 +32,7 @@ It is made for a laptop or larger screen.
 1. **Understand.** Ask the client what the system must do and how well it must do it, work out the load and pick the risks you expect. Requirements you never asked about still count.
 2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. Select a component to change its settings.
 3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem.
-4. **Debrief.** You get a score out of 800, see what earned and cost points, and learn one thing. You need 400 to pass. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
+4. **Debrief.** You get a score, see what earned and cost points, and learn one thing. You need half of the points to pass. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
 
 **Menu** in the top left corner pauses a run and lets you leave at any time.
 
@@ -60,13 +60,11 @@ Every scenario and level has its own address, such as `#/video-streaming/launch`
 brief-to-blackout/
 ├── docs/                 Screenshots and planned screens
 ├── src/
-│   ├── components/       What each building block costs, handles and looks like
-│   ├── design/           The player's architecture and the rules for changing it
-│   ├── simulation/       The traffic engine and the edge cases
-│   ├── scoring/          Points and stars
-│   ├── canvas/           The diagram
-│   ├── screens/          One folder per screen
-│   ├── scenarios/        One folder per scenario, with its levels
+│   ├── engine/           Clock, delayed changes, complaints, scoring, and what a level consists of
+│   ├── components/       Building blocks for any scenario: server, database, file storage, monitoring
+│   ├── scenarios/        One folder per scenario: its components, its traffic and its levels
+│   ├── screens/          One folder per screen. They show any level
+│   ├── ui/               Diagram, dialogs, icons and other shared parts
 │   ├── routes.ts         Which address opens which screen
 │   ├── storage/          Saved progress
 │   ├── styles/           Colours and shared styles
@@ -75,7 +73,7 @@ brief-to-blackout/
 └── tests/                Automatic tests
 ```
 
-The simulation, scoring and design folders never import from the screens, so they can be tested without a browser. The same design, actions and run code always give the same result.
+The shared folders never import a scenario, and the engine never imports a screen, so it can be tested without a browser. The same design, actions and run code always give the same result.
 
 The tests also check that the level is fair: two different good designs must win, typical weak designs must fail for the right reason, and a design that is never touched during the run must not pass.
 

@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { signals, signalSlots, type Signal } from '../../components/catalog';
-import { StatusMark } from '../../components/Icon';
-import type { Second, Simulation } from '../../simulation/simulation';
-import { limitOf, readSignal, valueOf } from './readings';
+import type { Run, Second } from '../../engine/run';
+import { readSignal, type Signal } from '../../engine/signal';
+import { StatusMark } from '../../ui/Icon';
 import { clock } from './RunPanel';
 
 const SHOWN_SECONDS = 60;
@@ -14,8 +13,8 @@ function Trend({ signal, seconds }: { signal: Signal; seconds: Second[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const first = Math.max(0, seconds.length - SHOWN_SECONDS);
   const shown = seconds.slice(first);
-  const limit = limitOf(signal, shown.at(-1)?.metrics);
-  const top = Math.max(...shown.map((second) => valueOf(signal, second.metrics)), limit ?? 0) * 1.1 || 1;
+  const limit = shown.length > 0 ? signal.limit?.(shown.at(-1)!.metrics) : undefined;
+  const top = Math.max(...shown.map((second) => signal.value(second.metrics)), limit ?? 0) * 1.1 || 1;
   const x = (index: number) => (index / (SHOWN_SECONDS - 1)) * WIDTH;
   const y = (value: number) => HEIGHT - 2 - (value / top) * (HEIGHT - 4);
   const point = hovered === null ? undefined : shown[hovered];
@@ -32,7 +31,7 @@ function Trend({ signal, seconds }: { signal: Signal; seconds: Second[] }) {
     >
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
         {limit !== undefined && <line className="limit" x1="0" x2={WIDTH} y1={y(limit)} y2={y(limit)} />}
-        <polyline points={shown.map((second, index) => `${x(index)},${y(valueOf(signal, second.metrics))}`).join(' ')} />
+        <polyline points={shown.map((second, index) => `${x(index)},${y(signal.value(second.metrics))}`).join(' ')} />
         {point && <line className="cursor" x1={x(hovered!)} x2={x(hovered!)} y1="0" y2={HEIGHT} />}
       </svg>
       {point && (
@@ -45,12 +44,14 @@ function Trend({ signal, seconds }: { signal: Signal; seconds: Second[] }) {
 }
 
 interface Props {
-  simulation: Simulation;
-  watched: Signal[];
+  run: Run;
+  /** The ids of the signals that monitoring shows. */
+  watched: string[];
+  slots: number;
   onChooseSignals: () => void;
 }
 
-export function Dashboard({ simulation, watched, onChooseSignals }: Props) {
+export function Dashboard({ run, watched, slots, onChooseSignals }: Props) {
   if (watched.length === 0) {
     return (
       <section className="dashboard empty" aria-label="Monitoring dashboard">
@@ -61,24 +62,25 @@ export function Dashboard({ simulation, watched, onChooseSignals }: Props) {
   }
   return (
     <section className="dashboard" aria-label="Monitoring dashboard">
-      {watched.map((signal) => {
-        const reading = readSignal(signal, simulation.metrics);
+      {watched.map((id) => {
+        const signal = run.kit.signals[id];
+        const reading = readSignal(signal, run.metrics);
         return (
-          <div key={signal} className={`tile tile-${reading.status}`}>
+          <div key={id} className={`tile tile-${reading.status}`}>
             <p>
-              <span>{signals[signal].name}</span>
+              <span>{signal.name}</span>
               <StatusMark status={reading.status} />
             </p>
             <strong>{reading.text}</strong>
-            <Trend signal={signal} seconds={simulation.seconds} />
+            <Trend signal={signal} seconds={run.seconds} />
           </div>
         );
       })}
-      {watched.length < signalSlots && (
+      {watched.length < slots && (
         <button type="button" onClick={onChooseSignals}>
           Watch something else
           <small>
-            {signalSlots - watched.length} of {signalSlots} free
+            {slots - watched.length} of {slots} free
           </small>
         </button>
       )}

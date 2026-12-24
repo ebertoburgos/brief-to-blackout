@@ -1,27 +1,27 @@
 import type { ReactNode } from 'react';
-import { StatusMark, type Status } from '../components/Icon';
-import { levelOne, type TargetId } from '../scenarios/video-streaming/levels/launch';
-
-export interface Reading {
-  text: string;
-  status: Status;
-}
+import type { Target } from '../engine/level';
+import type { Reading } from '../engine/signal';
+import { StatusMark } from '../ui/Icon';
+import { useLevel } from './open-level';
 
 interface Props {
-  known: TargetId[];
+  /** The ids of the targets the player knows about. */
+  known: string[];
   estimate: number | null;
-  readings?: Record<TargetId, Reading>;
+  /** What monitoring says about a target, during a run. */
+  read?: (target: Target) => Reading;
   onOpenBrief?: () => void;
   children?: ReactNode;
 }
 
-export function Targets({ known, estimate, readings, onOpenBrief, children }: Props) {
-  const hidden = levelOne.targets.filter((target) => !known.includes(target.id)).length;
+export function Targets({ known, estimate, read, onOpenBrief, children }: Props) {
+  const level = useLevel();
+  const shown = level.targets.filter((target) => known.includes(target.id));
   return (
     <aside className="targets" aria-label="Your mission">
       <section className="mission">
         <h2>Your mission</h2>
-        <p>{levelOne.mission}</p>
+        <p>{level.mission}</p>
         {onOpenBrief && (
           <button type="button" className="link" onClick={onOpenBrief}>
             Read the brief again
@@ -31,24 +31,25 @@ export function Targets({ known, estimate, readings, onOpenBrief, children }: Pr
       {children}
       <h2>Targets to keep</h2>
       <dl>
-        {levelOne.targets
-          .filter((target) => known.includes(target.id))
-          .map((target) => (
+        {shown.map((target) => {
+          const reading = read?.(target);
+          return (
             <div key={target.id}>
               <dt>{target.name}</dt>
               <dd>
                 {target.value}
-                {readings && <small>{readings[target.id].text}</small>}
+                {reading && <small>{reading.text}</small>}
               </dd>
-              {readings && <StatusMark status={readings[target.id].status} />}
+              {reading && <StatusMark status={reading.status} />}
             </div>
-          ))}
+          );
+        })}
         <div>
-          <dt>Traffic at the peak</dt>
-          <dd>{estimate === null ? 'Not worked out yet' : `${estimate} requests per second`}</dd>
+          <dt>{level.estimate.target}</dt>
+          <dd>{estimate === null ? 'Not worked out yet' : `${estimate.toLocaleString('en')} ${level.estimate.result.name}`}</dd>
         </div>
       </dl>
-      {hidden > 0 && <p className="muted">There may be more that nobody has told you.</p>}
+      {shown.length < level.targets.length && <p className="muted">There may be more that nobody has told you.</p>}
     </aside>
   );
 }

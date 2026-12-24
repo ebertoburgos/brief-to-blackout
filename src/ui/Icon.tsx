@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Status } from '../engine/signal';
 
 const shapes = {
   viewers: (
@@ -85,7 +86,6 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
-export type Status = 'good' | 'warning' | 'bad' | 'unknown';
 const statusNames: Record<Status, string> = { good: 'Good', warning: 'Warning', bad: 'Broken', unknown: 'Not watched' };
 
 /** Every status has its own shape, so it never depends on colour alone. */

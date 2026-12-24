@@ -1,16 +1,15 @@
-export type EdgeCase = 'restart' | 'popularVideo' | 'fullDatabase';
-
-export interface Scenario {
+/** The problems of one run, and when each one starts. */
+export interface RunPlan {
   code: string;
   duration: number;
-  /** Second at which each edge case shows its first warning sign. */
-  events: { kind: EdgeCase; at: number }[];
+  /** The second at which each problem shows its first warning sign. */
+  events: { kind: string; at: number }[];
 }
 
 export const FIRST_RUN = 'FIRST';
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-function randomFrom(seed: string) {
+export function randomFrom(seed: string) {
   let state = 2166136261;
   for (const letter of seed) state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
   return () => {
@@ -25,20 +24,18 @@ export function newRunCode(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join('');
 }
 
-/** The first run is fixed. Any other code always gives the same order and timing for that code. */
-export function levelOneScenario(code: string): Scenario {
-  const kinds: EdgeCase[] = ['restart', 'popularVideo', 'fullDatabase'];
-  if (code === FIRST_RUN) {
-    return { code, duration: 240, events: kinds.map((kind, index) => ({ kind, at: [40, 95, 160][index] })) };
-  }
+/**
+ * The plan of a level with three problems in four minutes. The first run uses the given times.
+ * Any other code always gives the same order and timing for that code.
+ */
+export function planRun(code: string, first: RunPlan['events']): RunPlan {
+  const duration = 240;
+  if (code === FIRST_RUN) return { code, duration, events: first };
+  const kinds = first.map((event) => event.kind);
   const random = randomFrom(code);
   for (let index = kinds.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
     [kinds[index], kinds[other]] = [kinds[other], kinds[index]];
   }
-  return {
-    code,
-    duration: 240,
-    events: kinds.map((kind, index) => ({ kind, at: 30 + index * 62 + Math.floor(random() * 14) })),
-  };
+  return { code, duration, events: kinds.map((kind, index) => ({ kind, at: 30 + index * 62 + Math.floor(random() * 14) })) };
 }

@@ -1,27 +1,27 @@
 import { useState } from 'react';
-import { StatusMark, type Status } from '../../components/Icon';
-import { Moves, type Move } from '../../components/Moves';
-import { levelOne } from '../../scenarios/video-streaming/levels/launch';
-import { edgeCaseNames, MAX_SCORE, starLevels, type Score } from '../../scoring/score';
-import type { Moment } from '../../simulation/simulation';
+import type { Moment } from '../../engine/run';
+import { maxScore, starLevels, type Score } from '../../engine/score';
+import type { Status } from '../../engine/signal';
+import { StatusMark } from '../../ui/Icon';
+import { Moves, type Move } from '../../ui/Moves';
 import type { Attempt } from '../../storage/progress';
 import type { FinishedRun } from '../play/Play';
 import { clock } from '../play/RunPanel';
 import type { Place } from '../GameMenu';
+import { useLevel } from '../open-level';
 import { TopBar } from '../TopBar';
 import type { Brief } from '../understand/Understand';
-import { mainLesson } from './lessons';
 import './debrief.css';
 
 const outcomeStatus: Record<Moment['outcome'], Status> = { handled: 'good', late: 'warning', missed: 'bad' };
 const outcomeText: Record<Moment['outcome'], string> = {
   handled: 'You were ready for it.',
-  late: 'Viewers noticed before you fixed it.',
+  late: 'It hurt before you fixed it.',
   missed: 'It was not fixed in time.',
 };
 
 interface Props {
-  run: FinishedRun;
+  finished: FinishedRun;
   score: Score;
   brief: Brief;
   attempts: Attempt[];
@@ -39,24 +39,25 @@ export function Stars({ count }: { count: number }) {
   );
 }
 
-function summary({ total, stars }: Score) {
+function summary({ total, stars }: Score, starLevels: number[]) {
   if (stars === 3) return 'Passed with all three stars.';
   const missing = starLevels[stars] - total;
   if (stars === 0) return `${missing} more points to pass.`;
   return `Passed. ${missing} more for ${stars === 1 ? 'two' : 'three'} stars.`;
 }
 
-export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }: Props) {
-  const { simulation, firstDesign } = run;
-  const { duration, code } = simulation.scenario;
+export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, onGo }: Props) {
+  const level = useLevel();
+  const { run, firstDesign } = finished;
+  const { duration, code } = run.plan;
   const [open, setOpen] = useState<Moment | null>(null);
   const [explained, setExplained] = useState(false);
   const passed = score.stars > 0;
-  const lesson = mainLesson(simulation, firstDesign, score);
-  const edgeCases = levelOne.risks.filter((risk) => 'edgeCase' in risk);
-  const foreseen = edgeCases.filter((risk) => brief.risks.includes(risk.id)).length;
-  const unasked = levelOne.questions.filter((question) => 'reveals' in question && !brief.asked.includes(question.id));
-  const at = open && simulation.seconds[Math.min(Math.ceil(open.at) + 2, simulation.seconds.length) - 1];
+  const lesson = level.lesson(run, firstDesign, score);
+  const real = level.risks.filter((risk) => risk.problem);
+  const foreseen = real.filter((risk) => brief.risks.includes(risk.id)).length;
+  const unasked = level.questions.filter((question) => question.reveals && !brief.asked.includes(question.id));
+  const at = open && run.seconds[Math.min(Math.ceil(open.at) + 2, run.seconds.length) - 1];
 
   const levelMap: Move = { icon: 'levels', name: 'Levels', onClick: () => onGo('map') };
   const improve: Move = { icon: 'retry', name: 'Play again', onClick: onAgain };
@@ -72,7 +73,7 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
 
   // Neighbouring broken seconds are drawn as one stretch.
   const broken: { from: number; to: number }[] = [];
-  simulation.seconds.forEach((second, index) => {
+  run.seconds.forEach((second, index) => {
     if (second.breaches.length === 0) return;
     const last = broken.at(-1);
     if (last?.to === index) last.to = index + 1;
@@ -105,9 +106,9 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
           <div>
             <Stars count={score.stars} />
             <h1>
-              {score.total < 0 ? `−${-score.total}` : score.total} <small>of {MAX_SCORE}</small>
+              {score.total < 0 ? `−${-score.total}` : score.total} <small>of {maxScore(level)}</small>
             </h1>
-            <p>{summary(score)}</p>
+            <p>{summary(score, starLevels(level))}</p>
           </div>
           <Moves {...moves} />
         </header>
@@ -122,12 +123,12 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
                 style={{ left: `${(from / duration) * 100}%`, width: `${((to - from) / duration) * 100}%` }}
               />
             ))}
-            {simulation.moments.map((moment) => (
+            {run.moments.map((moment) => (
               <button
                 key={moment.kind}
                 type="button"
                 style={{ left: `${(moment.at / duration) * 100}%` }}
-                aria-label={`${clock(moment.at)} ${edgeCaseNames[moment.kind]}`}
+                aria-label={`${clock(moment.at)} ${level.problems[moment.kind]}`}
                 aria-pressed={open?.kind === moment.kind}
                 onClick={() => setOpen(moment)}
               >
@@ -143,12 +144,9 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
           {open && at && (
             <p role="status">
               <strong>
-                {clock(open.at)} {edgeCaseNames[open.kind]}.
+                {clock(open.at)} {level.problems[open.kind]}.
               </strong>{' '}
-              {outcomeText[open.outcome]} Pages took {Math.round(at.metrics.speedMs)} ms and{' '}
-              {(at.metrics.errorRate * 100).toFixed(1)}% of requests failed. The server’s network was{' '}
-              {Math.round(at.metrics.networkLoad * 100)}% full and storage was{' '}
-              {Math.round((at.metrics.spaceUsedGb / at.metrics.spaceGb) * 100)}% full.
+              {outcomeText[open.outcome]} {level.describe(at.metrics)}
             </p>
           )}
         </section>
@@ -160,7 +158,7 @@ export function Debrief({ run, score, brief, attempts, onAgain, onReplay, onGo }
           <h2>What to learn from this run</h2>
           <p>
             {brief.risks.length > 0
-              ? `You foresaw ${foreseen} of the ${edgeCases.length} problems.`
+              ? `You foresaw ${foreseen} of the ${real.length} problems.`
               : 'You did not name any risks before you built.'}
           </p>
           {unasked.length > 0 && <p>You never asked: “{unasked.map((question) => question.text).join('” or “')}”</p>}

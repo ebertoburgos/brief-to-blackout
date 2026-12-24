@@ -1,39 +1,37 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Canvas } from '../../canvas/Canvas';
-import type { ComponentKind, Placeable, Signal } from '../../components/catalog';
-import { signals, signalSlots } from '../../components/catalog';
-import { Icon, StatusMark } from '../../components/Icon';
+import type { Settings } from '../../engine/component';
 import {
-  checkWiring,
+  canPlace,
   configure,
   connect,
   disconnect,
   has,
-  holdsData,
   hourlyCost,
   move,
+  nextId,
   place,
   remove,
+  typeOf,
   type Design,
   type Position,
-  type Settings,
-} from '../../design/design';
-import { levelOne } from '../../scenarios/video-streaming/levels/launch';
-import { levelOneScenario } from '../../simulation/scenario';
-import { Simulation, TICKS_PER_SECOND, type Action } from '../../simulation/simulation';
+} from '../../engine/design';
+import type { Level } from '../../engine/level';
+import { TICKS_PER_SECOND, type Run } from '../../engine/run';
+import { Canvas } from '../../ui/canvas/Canvas';
+import { Icon, StatusMark } from '../../ui/Icon';
 import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
 import { Dashboard } from './Dashboard';
 import type { Place } from '../GameMenu';
+import { useLevel } from '../open-level';
 import { TopBar } from '../TopBar';
 import { knownTargets, type Brief } from '../understand/Understand';
-import { DatabaseChooser } from './DatabaseChooser';
-import { Guide, guideMessage } from './Guide';
-import { nextHint } from './hints';
+import { CompareDialog } from './CompareDialog';
+import { Guide } from './Guide';
 import { Inspector } from './Inspector';
-import { readTargets, viewDesign, visibleEffects } from './readings';
+import { readTarget, viewDesign, visibleEffects } from './readings';
 import { ToDo } from './ToDo';
-import { clock, Complaints, EffectCard, ProblemCard } from './RunPanel';
+import { clock, Complaints, EffectCard, NoticeCard, ProblemCard } from './RunPanel';
 import { Tray } from './Tray';
 import './play.css';
 
@@ -58,22 +56,28 @@ function history(state: History, action: HistoryAction): History {
 }
 
 /** Returns what is new for the player since the last call, so a run can pause once for each thing. */
-function firstNews(simulation: Simulation, announced: Set<string>): string | null {
+function firstNews(level: Level, run: Run, announced: Set<string>): string | null {
   const seen: [string, string][] = [
-    ...simulation.problems.map((problem): [string, string] => [problem.kind, `${problem.title}.`]),
-    ...visibleEffects(simulation).map((effect): [string, string] => [effect.kind, `${effect.title}.`]),
+    ...run.problems.map((problem): [string, string] => [problem.kind, `${problem.title}.`]),
+    ...visibleEffects(level, run).map((effect): [string, string] => [effect.target, `${effect.title}.`]),
   ];
   // Complaints are only news when monitoring did not show the trouble first.
-  const heard = simulation.complaints.map((complaint): [string, string] => [complaint.kind, 'A viewer complained.']);
+  const heard = run.complaints.map((complaint): [string, string] => [complaint.kind, `A ${level.users.one} complained.`]);
   const news = (seen.length > 0 ? seen : heard).filter(([key]) => !announced.has(key));
   for (const [key] of news) announced.add(key);
   return news[0]?.[1] ?? null;
 }
 
 export interface FinishedRun {
-  simulation: Simulation;
+  run: Run;
   firstDesign: Design;
   hints: number;
+}
+
+/** Moves down until the place is empty, for a second component of the same kind. */
+function freeSpot(design: Design, spot: Position): Position {
+  const taken = Object.values(design.parts).some(({ position }) => Math.abs(position.x - spot.x) < 160 && Math.abs(position.y - spot.y) < 80);
+  return taken ? freeSpot(design, { x: spot.x, y: spot.y + 100 }) : spot;
 }
 
 interface Props {
@@ -88,16 +92,11 @@ interface Props {
   onGo: (place: Place) => void;
 }
 
-const defaultSpots: Record<Placeable, Position> = {
-  app: { x: 220, y: 120 },
-  database: { x: 440, y: 200 },
-  storage: { x: 440, y: 40 },
-  monitoring: { x: 220, y: 280 },
-};
-
 export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
+  const level = useLevel();
+  const { kit } = level;
   const [{ past, now: design, future }, dispatch] = useReducer(history, { past: [], now: startDesign, future: [] });
-  const [simulation, setSimulation] = useState<Simulation | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
   const [firstDesign, setFirstDesign] = useState(startDesign);
   const [paused, setPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState<string | null>(null);
@@ -106,42 +105,51 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
   const announced = useRef(new Set<string>());
   const [speed, setSpeed] = useState(1);
   const [frame, redraw] = useReducer((count: number) => count + 1, 0);
-  const [selected, setSelected] = useState<ComponentKind | null>(null);
-  const [armed, setArmed] = useState<Placeable | null>(null);
-  const [choosing, setChoosing] = useState(false);
-  const [openedServer, setOpenedServer] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [armed, setArmed] = useState<string | null>(null);
+  /** The part whose types are compared in a dialog. */
+  const [comparing, setComparing] = useState<string | null>(null);
+  /** The kinds of component whose settings the player has looked at. */
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [hints, setHints] = useState<string[]>([]);
   const [hintOpen, setHintOpen] = useState(false);
-  const running = simulation !== null;
+  const running = run !== null;
 
   const change = (to: Design) => {
     if (to === design) return;
     dispatch({ type: 'change', to });
-    simulation?.request(to);
+    run?.request(to);
   };
-  const select = useCallback((kind: ComponentKind | null) => {
-    setSelected(kind);
-    if (kind === 'app') setOpenedServer(true);
-  }, []);
-  const add = (kind: Placeable, position: Position) => {
+  const { parts } = design;
+  const select = useCallback(
+    (id: string | null) => {
+      setSelected(id);
+      const kind = id && parts[id]?.kind;
+      if (kind) setOpened((kinds) => (kinds.has(kind) ? kinds : new Set([...kinds, kind])));
+    },
+    [parts],
+  );
+  const add = (kind: string, position: Position) => {
     setArmed(null);
-    if (has(design, kind)) return;
-    change(place(design, kind, position));
-    if (kind !== 'app') setSelected(kind);
-    if (kind === 'database') setChoosing(true);
+    if (!canPlace(kit, design, kind)) return;
+    const id = nextId(design, kind);
+    const { fields, staysClosed } = kit.components[kind];
+    change(place(kit, design, kind, position));
+    if (!staysClosed) setSelected(id);
+    if (fields.some((field) => field.type === 'compare')) setComparing(id);
   };
-  const removeComponent = (kind: ComponentKind) => {
-    if (running && holdsData(design, kind)) return;
-    change(remove(design, kind));
+  const removePart = (id: string) => {
+    if (running && kit.holdsData?.(design, id)) return;
+    change(remove(kit, design, id));
     setSelected(null);
   };
-  const setUp = <K extends keyof Settings>(kind: K, settings: Partial<Settings[K]>) => change(configure(design, kind, settings));
+  const setUp = (id: string, settings: Settings) => change(configure(design, id, settings));
 
-  // The simulation advances by whole steps, so a slow computer changes how smooth it looks but never the result.
+  // The run advances by whole steps, so a slow computer changes how smooth it looks but never the result.
   const finish = useRef(onFinish);
   finish.current = onFinish;
   useEffect(() => {
-    if (!simulation || paused || menuOpen) return;
+    if (!run || paused || menuOpen) return;
     let previous = performance.now();
     let owed = 0;
     let request = 0;
@@ -152,8 +160,8 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
       const steps = Math.floor(owed);
       owed -= steps;
       for (let step = 0; step < steps; step++) {
-        simulation.step();
-        const news = pauseOnProblem && firstNews(simulation, announced.current);
+        run.step();
+        const news = pauseOnProblem && firstNews(level, run, announced.current);
         if (news) {
           setPauseReason(news);
           setPaused(true);
@@ -162,12 +170,12 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
         }
       }
       if (steps > 0) redraw();
-      if (simulation.finished) finish.current({ simulation, firstDesign, hints: hints.length });
+      if (run.finished) finish.current({ run, firstDesign, hints: hints.length });
       else request = requestAnimationFrame(loop);
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
-  }, [simulation, paused, menuOpen, speed, firstDesign, hints.length, pauseOnProblem]);
+  }, [level, run, paused, menuOpen, speed, firstDesign, hints.length, pauseOnProblem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -187,35 +195,41 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
     return () => window.removeEventListener('keydown', onKey);
   }, [running]);
 
-  const message = showGuide && !running ? guideMessage(design, openedServer) : null;
+  const message = showGuide && !running ? (level.guide.find((step) => !step.done(design, opened))?.text ?? null) : null;
   const guideFinished = showGuide && !running && message === null;
   useEffect(() => {
     if (guideFinished) onGuideDone();
   }, [guideFinished, onGuideDone]);
 
-  // `frame` changes whenever the simulation has moved on.
-  const views = useMemo(() => viewDesign(design, simulation), [design, simulation, frame]);
-  const check = checkWiring(design);
-  const cost = hourlyCost(design);
-  const problems = simulation?.problems ?? [];
-  const watched = simulation
-    ? (Object.keys(signals) as Signal[]).filter((signal) => simulation.watching(signal))
-    : design.settings.monitoring.signals;
-  const effects = simulation ? visibleEffects(simulation) : [];
+  // `frame` changes whenever the run has moved on.
+  const views = useMemo(() => viewDesign(level, design, run), [level, design, run, frame]);
+  const check = kit.check(design);
+  const cost = hourlyCost(kit, design);
+  const problems = run?.problems ?? [];
+  const notices = run?.notices ?? [];
+  const watched = Object.keys(kit.signals).filter((signal) => run?.watching(signal));
+  const effects = run ? visibleEffects(level, run) : [];
+  /** The part that watches signals, and how many it can watch. */
+  const watcher = Object.keys(parts).find((id) => Array.isArray(parts[id].settings.signals));
+  const chosen = watcher ? (parts[watcher].settings.signals as string[]) : [];
+  const slots = Object.values(kit.components)
+    .flatMap((type) => type.fields)
+    .reduce((most, field) => (field.type === 'signals' ? field.slots : most), 0);
+  const compared = comparing && has(design, comparing) ? typeOf(kit, design, comparing).fields.find((field) => field.type === 'compare') : undefined;
   const blind = running && watched.length === 0;
 
   const start = () => {
     setFirstDesign(design);
     setSelected(null);
     setArmed(null);
-    setSimulation(new Simulation(design, levelOneScenario(code)));
+    setRun(level.createRun(design, level.plan(code)));
   };
-  const act = (action: Action) => {
-    simulation?.act(action);
+  const act = (action: string) => {
+    run?.act(action);
     redraw();
   };
   const takeHint = () => {
-    const hint = nextHint(design, simulation);
+    const hint = level.hint(design, run);
     setHintOpen(true);
     if (hints.at(-1) !== hint) setHints([...hints, hint]);
   };
@@ -226,9 +240,9 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>
-        <span className={cost > levelOne.budget ? 'over-budget' : ''}>
-          ${cost.toFixed(2)} of ${levelOne.budget.toFixed(2)} per hour
-          {cost > levelOne.budget && ', over budget'}
+        <span className={cost > level.budget ? 'over-budget' : ''}>
+          ${cost.toFixed(2)} of ${level.budget.toFixed(2)} per hour
+          {cost > level.budget && ', over budget'}
         </span>
         {!running && (
           <button type="button" className="primary run" disabled={check.blocking} title={check.text} onClick={start}>
@@ -238,19 +252,20 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
       </TopBar>
 
       <Targets
-        known={knownTargets(brief)}
+        known={knownTargets(level, brief)}
         estimate={brief.estimate}
-        readings={simulation ? readTargets(simulation) : undefined}
+        read={run ? (target) => readTarget(run, target) : undefined}
         onOpenBrief={() => {
           if (running) setPaused(true);
           setReadingBrief(true);
         }}
       >
-        {!running && <ToDo design={design} openedServer={openedServer} />}
+        {!running && <ToDo design={design} opened={opened} />}
       </Targets>
 
       <main className="canvas-area">
         <Canvas
+          kit={kit}
           design={design}
           views={views}
           running={running}
@@ -259,10 +274,10 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           armed={armed}
           onSelect={select}
           onPlace={add}
-          onMove={(kind, position) => change(move(design, kind, position))}
-          onConnect={(from, to) => change(connect(design, from, to))}
-          onDisconnect={(from, to) => change(disconnect(design, from, to))}
-          onRemove={removeComponent}
+          onMove={(id, position) => change(move(design, id, position))}
+          onConnect={(from, to) => change(connect(kit, design, from, to))}
+          onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
+          onRemove={removePart}
         />
         {message && <Guide message={message} onSkip={onGuideDone} />}
         {hintOpen && (
@@ -281,7 +296,7 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
                   <strong>Paused.</strong> {pauseReason} Take your time, then press play.
                 </p>
               )}
-              <Dashboard simulation={simulation} watched={watched} onChooseSignals={() => setSelected('monitoring')} />
+              <Dashboard run={run} watched={watched} slots={slots} onChooseSignals={() => watcher && setSelected(watcher)} />
               <div className="timeline">
                 <button
                   type="button"
@@ -299,9 +314,9 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
                     {value}×
                   </button>
                 ))}
-                <progress value={simulation.time} max={simulation.scenario.duration} aria-label="Progress of the run" />
+                <progress value={run.time} max={run.plan.duration} aria-label="Progress of the run" />
                 <span className="time">
-                  {clock(simulation.time)} of {clock(simulation.scenario.duration)}
+                  {clock(run.time)} of {clock(run.plan.duration)}
                 </span>
               </div>
             </>
@@ -325,71 +340,56 @@ export function Play({ startDesign, brief, code, showGuide, pauseOnProblem, onGu
           <ProblemCard
             key={problem.kind}
             problem={problem}
-            design={design}
-            changing={simulation!.pending.map((item) => item.key)}
-            canAct={(action) => simulation!.canAct(action)}
             onAct={act}
-            onConfigure={setUp}
+            onChange={(fix) => change(fix(design))}
             onSelect={select}
           />
         ))}
-        {simulation?.restartSecondsLeft != null && (
-          <section className="panel problem" role="status">
-            <h2>
-              <StatusMark status="warning" /> The server is restarting
-            </h2>
-            <p>Everyone waits until it is back in {simulation.restartSecondsLeft} s. This is not held against you.</p>
-          </section>
-        )}
-        {simulation?.restoreSecondsLeft != null && !blind && (
-          <section className="panel problem failing" role="status">
-            <h2>
-              <StatusMark status="bad" /> The restart wiped the disk
-            </h2>
-            <p>
-              The team is restoring what was lost, for {simulation.restoreSecondsLeft} more seconds. Until then, some requests fail. Keep
-              data somewhere safer to stop this from happening again.
-            </p>
-          </section>
-        )}
-        {problems.length === 0 &&
-          simulation?.restoreSecondsLeft == null &&
-          effects.length > 0 && (
+        {notices
+          .filter((notice) => notice.excused || !blind)
+          .map((notice) => (
+            <NoticeCard key={notice.title} notice={notice} />
+          ))}
+        {problems.length === 0 && notices.length === 0 && effects.length > 0 && (
             <EffectCard
+              design={design}
               effects={effects}
-              canWatchMore={design.settings.monitoring.signals.length < signalSlots}
-              onWatch={(signal) => setUp('monitoring', { signals: [...design.settings.monitoring.signals, signal] })}
+              canWatchMore={watcher !== undefined && chosen.length < slots}
+              onWatch={(signal) => watcher && setUp(watcher, { signals: [...chosen, signal] })}
               onSelect={select}
             />
           )}
         {selected && has(design, selected) && (
           <Inspector
+            kit={kit}
             design={design}
             selected={selected}
             running={running}
             estimate={brief.estimate}
             onConfigure={setUp}
-            onChooseDatabase={() => setChoosing(true)}
-            onRemove={removeComponent}
+            onCompare={() => setComparing(selected)}
+            onRemove={removePart}
           />
         )}
-        {simulation && <Complaints complaints={simulation.complaints} time={simulation.time} />}
+        {run && <Complaints complaints={run.complaints} time={run.time} />}
         {!running && !selected && <p className="muted">Select a component to see its settings.</p>}
       </aside>
 
-      <Tray design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, defaultSpots[kind])} />
+      <Tray kit={kit} design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
 
       {readingBrief && <BriefDialog brief={brief} onClose={() => setReadingBrief(false)} />}
-      {choosing && has(design, 'database') && (
-        <DatabaseChooser
-          current={design.settings.database.type}
+      {comparing && compared?.type === 'compare' && (
+        <CompareDialog
+          field={compared}
+          name={typeOf(kit, design, comparing).name.toLowerCase()}
+          current={parts[comparing].settings[compared.key] as string | number | null}
           running={running}
-          knowsSearch={brief.asked.includes('records')}
-          onChoose={(type) => {
-            setUp('database', { type });
-            setChoosing(false);
+          needs={level.needs(parts[comparing].kind, brief.asked)}
+          onChoose={(value) => {
+            setUp(comparing, { [compared.key]: value });
+            setComparing(null);
           }}
-          onClose={() => setChoosing(false)}
+          onClose={() => setComparing(null)}
         />
       )}
     </div>
