@@ -76,6 +76,7 @@ const levels: LevelInfo[] = [
     situation: '1.5 million viewers send 50,000 watch events per second',
     teaches: 'Streaming pipelines and live view counts',
     unlocks: ['Event stream', 'Stream processor', 'Time series database'],
+    load: () => import('./levels/every-play-counts/level'),
   },
   {
     id: 'morning-report',

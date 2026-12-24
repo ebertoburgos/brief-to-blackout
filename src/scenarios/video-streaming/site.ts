@@ -60,7 +60,7 @@ export function resizeDatabase(kit: Kit, target: Design, pending: { key: string 
   ];
 }
 
-interface Need {
+export interface Need {
   /** Two parts that need a line between them. With one, the part only has to exist. */
   link: [string, string?];
   text: string;
