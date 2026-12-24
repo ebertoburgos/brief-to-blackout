@@ -25,7 +25,7 @@ const report = (name: string, lines: { text: string; points: number }[]) =>
   `${name}\n${lines.map((line) => `${line.points} ${line.text}`).join('\n')}`;
 
 describe.each(ready)('$scenario.id/$info.id', async ({ scenario, info }) => {
-  const level = (await info.load!()).default;
+  const level: Level = (await info.load!()).default;
   const { wins, fails } = examples[`../src/scenarios/${scenario.id}/levels/${info.id}/examples.ts`];
   const [pass] = starLevels(level);
 
@@ -51,6 +51,12 @@ describe.each(ready)('$scenario.id/$info.id', async ({ scenario, info }) => {
   test.each(wins.filter((example) => example.play))('$name does not pass when nobody looks after it', ({ name, design }) => {
     const { total, lines } = play(level, { name, design }, FIRST_RUN);
     expect(total, report(name, lines)).toBeLessThan(pass);
+  });
+
+  test.runIf(level.start)('its ready-made design runs, but does not pass by itself', () => {
+    const start = level.start!;
+    expect(level.kit.check(start).blocking).toBe(false);
+    expect(play(level, { name: 'ready-made', design: start }, FIRST_RUN).total).toBeLessThan(pass);
   });
 
   test('refers only to things that exist', () => {

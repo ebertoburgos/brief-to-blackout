@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { startDesign, type Design } from './engine/design';
+import { openingDesign } from './engine/carry';
+import type { Design } from './engine/design';
 import type { Level } from './engine/level';
 import { FIRST_RUN, newRunCode } from './engine/plan';
 import { scoreRun, type Score } from './engine/score';
@@ -16,7 +17,7 @@ import { Play, type FinishedRun } from './screens/play/Play';
 import { Scenarios } from './screens/scenarios/Scenarios';
 import { Title } from './screens/title/Title';
 import { emptyBrief, Understand, type Brief } from './screens/understand/Understand';
-import { addAttempt, attemptsOn, changeSettings, clearAttempts, loadProgress, type Attempt, type Settings } from './storage/progress';
+import { addAttempt, attemptsOn, changeSettings, clearAttempts, designFrom, loadProgress, type Attempt, type Settings } from './storage/progress';
 
 type Screen =
   | { name: 'title' }
@@ -98,6 +99,12 @@ function surpriseLevel(played: (scenario: string, level: string) => boolean): { 
   return known[Math.floor(Math.random() * known.length)] ?? ready[0];
 }
 
+/** The design a level opens with, which can be the one the player passed the level before with. */
+function firstDesignFor({ scenario, info, level }: OpenLevel): Design {
+  const before = scenario.levels[scenario.levels.indexOf(info) - 1];
+  return openingDesign(level, before && designFrom(loadProgress(), scenario.id, before.id));
+}
+
 export function App() {
   const [screen, setScreen] = useState<Screen>(() => screenFor(routeFrom(location.hash)));
   const [brief, setBrief] = useState(emptyBrief);
@@ -113,7 +120,7 @@ export function App() {
         if (left) return;
         const open = { scenario, info, level };
         setBrief(code === FIRST_RUN ? emptyBrief : fullBrief(level));
-        setScreen(code === FIRST_RUN ? { name: 'understand', open } : { name: 'play', open, design: startDesign(level.kit), code });
+        setScreen(code === FIRST_RUN ? { name: 'understand', open } : { name: 'play', open, design: firstDesignFor(open), code });
       },
       () => !left && setScreen({ ...screen, failed: true }),
     );
@@ -178,7 +185,7 @@ export function App() {
       cost: run.averageCost,
       slowestMs: Math.round(Math.max(...run.seconds.map((second) => second.metrics.speedMs))),
     };
-    setProgress(addAttempt(scenario.id, info.id, attempt));
+    setProgress(addAttempt(scenario.id, info.id, attempt, run.target));
     setScreen({ name: 'finale', open, run: finished, score, earlier: attempts });
   };
   const playAgain = ({ run }: FinishedRun, code: string) => setScreen({ name: 'play', open, design: run.target, code });
@@ -192,7 +199,7 @@ export function App() {
           <Understand
             brief={brief}
             onChange={setBrief}
-            onDone={() => setScreen({ name: 'play', open, design: startDesign(level.kit), code: FIRST_RUN })}
+            onDone={() => setScreen({ name: 'play', open, design: firstDesignFor(open), code: FIRST_RUN })}
             onGo={go}
           />
         );

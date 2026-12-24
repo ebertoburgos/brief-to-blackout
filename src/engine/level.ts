@@ -90,6 +90,11 @@ export interface Lesson {
 
 /** Everything in a level: what the client says, how it is scored, and what the player learns. */
 export interface Level extends LevelRules {
+  /**
+   * A working design to start from. With it, the level continues from the design the player passed the level before with,
+   * and this one is for players who skipped that level. Without it, the level starts empty.
+   */
+  start?: Design;
   mission: string;
   request: string;
   questionLimit: number;
