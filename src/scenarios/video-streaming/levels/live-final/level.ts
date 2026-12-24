@@ -26,7 +26,7 @@ export default {
     [['viewers', 'app'], ['app', 'database'], ['viewers', 'cdn'], ['stadium', 'encoder'], ['encoder', 'cdn']],
   ),
   budget: 52,
-  pass: 0.8,
+  pass: 0.88,
   problems: {
     crowd: 'Three million people in one minute',
     feed: 'Pictures from the stadium that stop',

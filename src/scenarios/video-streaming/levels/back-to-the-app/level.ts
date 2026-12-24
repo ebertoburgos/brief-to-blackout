@@ -22,7 +22,7 @@ export default {
   kit,
   start: build(kit, { monitoring: {} }, [['viewers', 'warehouse']]),
   budget: 6.5,
-  pass: 0.75,
+  pass: 0.8,
   problems: {
     refused: 'Payment company that refuses your calls',
     noAnswer: 'Payments without an answer',

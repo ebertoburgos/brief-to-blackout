@@ -29,7 +29,7 @@ export const maxScore = ({ targets, plan }: LevelRules) => POINTS * (targets.len
  */
 export const starLevels = (level: LevelRules) => {
   const pass = level.pass ?? 0.5;
-  const three = Math.max(0.875, pass + 0.15);
+  const three = Math.min(0.97, Math.max(0.875, pass + 0.15));
   return [pass, (pass + three) / 2, three].map((share) => Math.round((share * maxScore(level)) / 10) * 10);
 };
 
