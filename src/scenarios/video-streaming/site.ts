@@ -65,8 +65,11 @@ export interface Need {
   link: [string, string?];
   text: string;
 }
-/** Checks the wiring of a level where every kind appears once: first what a run cannot do without, then loose ends. */
-export function checkWiring(kit: Kit, design: Design, needs: Need[]): Check {
+/**
+ * Checks the wiring of a level where every kind appears once: first what a run cannot do without, then loose ends.
+ * The parts in the `background` do their work out of sight, so they may stand alone.
+ */
+export function checkWiring(kit: Kit, design: Design, needs: Need[], background: string[] = []): Check {
   for (const { link, text } of needs) {
     const [from, to] = link;
     if (!has(design, from) || (to && !connected(design, from, to))) return { blocking: true, text };
@@ -76,7 +79,7 @@ export function checkWiring(kit: Kit, design: Design, needs: Need[]): Check {
   if (incomplete) return { blocking: true, text: `Choose a type for your ${name(incomplete)}` };
   const loose = Object.keys(design.parts).find((id) => {
     const { rank, fixed } = kit.components[design.parts[id].kind];
-    return rank !== undefined && !fixed && !design.connections.some((link) => link.to === id);
+    return rank !== undefined && !fixed && !background.includes(id) && !design.connections.some((link) => link.to === id);
   });
   return loose ? { blocking: false, text: `Nothing is connected to your ${name(loose)}` } : { blocking: false, text: 'Everything is connected' };
 }

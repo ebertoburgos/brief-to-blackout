@@ -19,8 +19,8 @@ export interface Incident {
   detail: string | (() => string);
   /** Watching any of these signals is enough to notice it. */
   seenBy: string[];
-  /** Seconds between the first sign and the moment it strikes. */
-  warning?: number;
+  /** Seconds between the first sign and the moment it strikes. A function if that depends on the design. */
+  warning?: number | (() => number);
   /** False when the design cannot be hurt this way. */
   exposed?: () => boolean;
   /** Whether users notice, once it has struck. Leave it out for something that hurts at once. */
@@ -49,6 +49,11 @@ export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
 
   protected solved = (kind: string) => this.incidents[kind].answers.some(({ action }) => this.time >= (this.doneAt.get(action) ?? Infinity));
 
+  private warning(kind: string): number {
+    const { warning = 0 } = this.incidents[kind];
+    return typeof warning === 'number' ? warning : warning();
+  }
+
   /** The incident, from its first sign until the player has dealt with it. */
   private open(kind: string): EventState | undefined {
     const event = this.active(kind);
@@ -57,17 +62,17 @@ export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
   /** True while the incident does its damage. */
   protected striking = (kind: string) => {
     const event = this.open(kind);
-    return event !== undefined && this.time >= event.at + (this.incidents[kind].warning ?? 0);
+    return event !== undefined && this.time >= event.at + this.warning(kind);
   };
   /** Seconds since it struck, or 0. */
   protected strikingFor = (kind: string) =>
-    this.striking(kind) ? this.time - this.event(kind)!.at - (this.incidents[kind].warning ?? 0) : 0;
+    this.striking(kind) ? this.time - this.event(kind)!.at - this.warning(kind) : 0;
 
   get problems(): Problem[] {
     return Object.entries(this.incidents).flatMap(([kind, incident]) => {
       const event = this.open(kind);
       if (!event || !incident.seenBy.some((signal) => this.watching(signal))) return [];
-      const left = Math.ceil(event.at + (incident.warning ?? 0) - this.time);
+      const left = Math.ceil(event.at + this.warning(kind) - this.time);
       return {
         kind,
         on: incident.on,
@@ -95,7 +100,7 @@ export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
       const hurts = incident.hurts?.() ?? false;
       // Once it has hurt, it lasts until the cause is gone and what piled up is done.
       const hurting = this.striking(kind) ? hurt || (incident.hurts?.() ?? true) : hurt && hurts && kind === latest;
-      this.follow(kind, hurting, WATCHED_SECONDS + (incident.warning ?? 0));
+      this.follow(kind, hurting, WATCHED_SECONDS + this.warning(kind));
     }
   }
 }

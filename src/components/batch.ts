@@ -20,7 +20,7 @@ export const dataLake = (extra: Partial<ComponentType> = {}): ComponentType => (
   startSeconds: 8,
   price: () => 0.6,
   priceNote: '$0.60',
-  describe: ({ format, folders }) => `${format === 'columns' ? 'By column' : 'By row'}, ${folders === 'day' ? 'a folder per day' : 'one folder'}`,
+  describe: ({ format, folders }) => `${format === 'columns' ? 'By column' : 'By row'}, ${folders === 'day' ? 'per day' : 'one folder'}`,
   defaults: { format: 'rows', folders: 'one' },
   fields: [
     choice('format', 'Files store the events', { rows: 'Row by row, as they arrive', columns: 'Column by column' }),
@@ -85,7 +85,7 @@ export const scheduler = (extra: Partial<ComponentType> = {}): ComponentType => 
   startSeconds: 5,
   price: () => 0.4,
   priceNote: '$0.40',
-  describe: ({ start }) => (start === 'complete' ? 'When the data is complete' : 'Every night at 00:30'),
+  describe: ({ start }) => (start === 'complete' ? 'When data is complete' : 'At 00:30'),
   defaults: { start: 'clock' },
   fields: [choice('start', 'Start the job', { clock: 'Every night at 00:30', complete: 'When all events of the day are in' })],
   ...extra,

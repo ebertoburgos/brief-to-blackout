@@ -98,6 +98,7 @@ const levels: LevelInfo[] = [
     situation: 'The live counts and the payout report do not match',
     teaches: 'Making data correct, and proving it',
     unlocks: ['Schema registry', 'Data quality checks'],
+    load: () => import('./levels/numbers-disagree/level'),
   },
   {
     id: 'back-to-the-app',

@@ -121,7 +121,7 @@ export const kit: Kit = {
       : design;
   },
   holdsData: (design, id) => ['warehouse', 'database'].includes(id) && design.connections.some((link) => link.to === id),
-  check: (design) => checkWiring(kit, design, [{ link: ['database'], text: 'Your accounts and orders need a database' }]),
+  check: (design) => checkWiring(kit, design, [{ link: ['database'], text: 'Your accounts and orders need a database' }], ['database', 'scheduler']),
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;
