@@ -1,0 +1,111 @@
+.level-map {
+  display: grid;
+  grid-template-columns: 20rem 1fr;
+  gap: 2rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.level-map h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.6rem;
+}
+
+.level-map ol,
+.level-map ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-map nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.9rem;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+}
+
+.level-map nav button:hover,
+.level-map nav button[aria-current] {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.level-map nav button > :last-child:not(.number) {
+  margin-left: auto;
+}
+
+.level-map .number {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.level-map button[aria-current] .number {
+  border-color: var(--accent);
+}
+
+.level-map section {
+  align-self: start;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  line-height: 1.5;
+}
+
+.level-map h2 {
+  margin: 0;
+}
+
+.level-map h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.level-map section p {
+  margin: 0;
+}
+
+.level-map .situation {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.level-map section ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.level-map section li {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+}
+
+.level-map section .primary,
+.level-map section .notice,
+.level-map section .best {
+  margin-top: 1.75rem;
+}
+
+.level-map section .best + .primary {
+  display: block;
+  margin-top: 1rem;
+}
+
+.level-map .notice {
+  color: var(--warning);
+}

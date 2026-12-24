@@ -1,0 +1,87 @@
+import type { ReactNode } from 'react';
+
+const shapes = {
+  viewers: (
+    <>
+      <circle cx="8" cy="6" r="4" />
+      <path d="M1 18c0-5 14-5 14 0M14 3a4 4 0 0 1 0 7M18 18c0-3-1-4-3-5" />
+    </>
+  ),
+  app: (
+    <>
+      <rect x="1" y="2" width="18" height="7" rx="1.5" />
+      <rect x="1" y="11" width="18" height="7" rx="1.5" />
+      <path d="M5 5.5h1M5 14.5h1" />
+    </>
+  ),
+  storage: <path d="M1 4h7l2 3h9v11H1z" />,
+  database: (
+    <>
+      <ellipse cx="10" cy="4" rx="8" ry="3" />
+      <path d="M2 4v12c0 4 16 4 16 0V4M2 10c0 4 16 4 16 0" />
+    </>
+  ),
+  monitoring: (
+    <>
+      <path d="M1 10c4-7 14-7 18 0-4 7-14 7-18 0z" />
+      <circle cx="10" cy="10" r="3" />
+    </>
+  ),
+  undo: <path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8" />,
+  redo: <path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4" />,
+  pause: <path d="M7 4v12M13 4v12" strokeWidth="3" />,
+  play: <path d="M6 4l10 6-10 6z" fill="currentColor" />,
+} satisfies Record<string, ReactNode>;
+
+export function Icon({ name, size = 20 }: { name: keyof typeof shapes; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {shapes[name]}
+    </svg>
+  );
+}
+
+export type Status = 'good' | 'warning' | 'bad' | 'unknown';
+const statusNames: Record<Status, string> = { good: 'Good', warning: 'Warning', bad: 'Broken', unknown: 'Not watched' };
+
+/** Every status has its own shape, so it never depends on colour alone. */
+export function StatusMark({ status }: { status: Status }) {
+  return (
+    <svg className={`status status-${status}`} width="20" height="20" viewBox="0 0 20 20" role="img" aria-label={statusNames[status]}>
+      {status === 'good' && (
+        <>
+          <circle cx="10" cy="10" r="9" />
+          <path d="M6 10l3 3 5-6" />
+        </>
+      )}
+      {status === 'warning' && (
+        <>
+          <path className="body" d="M10 1.5l9 16.5H1z" />
+          <path d="M10 8v4M10 15v.1" />
+        </>
+      )}
+      {status === 'bad' && (
+        <>
+          <rect x="1" y="1" width="18" height="18" rx="3" />
+          <path d="M6 6l8 8M14 6l-8 8" />
+        </>
+      )}
+      {status === 'unknown' && (
+        <>
+          <circle cx="10" cy="10" r="8.5" />
+          <path d="M7.6 8a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.5M10 14.5v.1" />
+        </>
+      )}
+    </svg>
+  );
+}

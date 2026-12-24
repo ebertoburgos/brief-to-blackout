@@ -1,0 +1,139 @@
+.debrief-screen {
+  min-width: 62rem;
+}
+
+.debrief-screen .top-bar {
+  height: 3.6rem;
+}
+
+.debrief {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.debrief > header,
+.debrief .wide {
+  grid-column: 1 / -1;
+}
+
+.debrief > header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.debrief h1 {
+  margin: 0;
+  font-size: 2.8rem;
+}
+
+.debrief h1 small {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.debrief header p {
+  margin: 0 auto 0 0;
+}
+
+.stars {
+  color: var(--warning);
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+}
+
+.run-line {
+  position: relative;
+  height: 6px;
+  margin: 1.5rem 0.5rem;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.run-line .broken {
+  position: absolute;
+  height: 100%;
+  background: var(--danger);
+}
+
+.run-line button {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  translate: -50% -50%;
+}
+
+.run-line button[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+}
+
+.run-scale {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+
+.gain {
+  color: var(--accent);
+}
+
+.loss {
+  color: var(--danger);
+}
+
+.interview {
+  padding: 0.75rem;
+  border-left: 3px solid var(--accent);
+  background: var(--background);
+}
+
+.interview small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.debrief table {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border-collapse: collapse;
+}
+
+.debrief th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.debrief th,
+.debrief td {
+  padding: 0.35rem 0;
+  text-align: right;
+}
+
+.debrief th:first-child,
+.debrief td:first-child {
+  text-align: left;
+}

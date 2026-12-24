@@ -1,0 +1,74 @@
+# Brief to Blackout
+
+A browser game for practising system and data design. You run a video streaming app. Ask the client what they need, build the architecture by drag and drop, then keep it alive while real-time traffic and failures test your choices.
+
+![A live run: traffic flows from viewers to an app server and a database, and a card warns that the database is filling up](docs/screenshots/run.png)
+
+**Level 1 of 11 is playable.** The other levels are listed in the game and still to be built.
+
+## Install and run
+
+You need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org) 22.12 or later (20.19 or later also works). To check your version, run `node --version`.
+
+```bash
+git clone https://github.com/ebertoburgos/brief-to-blackout.git
+cd brief-to-blackout
+npm ci
+npm run dev
+```
+
+The game opens in your browser, usually at http://localhost:5173. Press `Ctrl+C` in the terminal to stop it. There is no account, server or database to set up, and your progress stays in your browser.
+
+It is made for a laptop or larger screen.
+
+## How to play
+
+1. **Understand.** Ask the client a few questions, estimate the traffic and pick the risks you expect. Requirements you never asked about still count.
+2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. Select a component to change its settings.
+3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches.
+4. **Debrief.** You get a score out of 800, see what earned and cost points, and learn one thing. You need 400 to pass.
+
+| Key | Action |
+| --- | --- |
+| `Space` | Pause or continue the run |
+| `Delete` | Remove the selected component or line |
+| `Ctrl+Z` or `Cmd+Z` | Undo while building. Add `Shift` to redo |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the game and reloads it when you change the code |
+| `npm test` | Runs the automatic tests |
+| `npm run typecheck` | Checks the types without building |
+| `npm run build` | Checks the types and builds the game into `dist/` |
+| `npm run preview` | Serves the built game, to check it before publishing |
+
+## Folder structure
+
+```text
+brief-to-blackout/
+├── docs/                 Screenshots and planned screens
+├── src/
+│   ├── components/       What each building block costs, handles and looks like
+│   ├── design/           The player's architecture and the rules for changing it
+│   ├── levels/           Level data: client, questions, targets, risks
+│   ├── simulation/       The traffic engine and the edge cases
+│   ├── scoring/          Points and stars
+│   ├── canvas/           The diagram
+│   ├── screens/          One folder per screen
+│   ├── storage/          Saved progress
+│   ├── styles/           Colours and shared styles
+│   ├── App.tsx           Moves between screens
+│   └── main.tsx          Starts the app
+└── tests/                Automatic tests
+```
+
+The simulation, scoring and design folders never import from the screens, so they can be tested without a browser. The same design, actions and run code always give the same result.
+
+The tests also check that the level is fair: two different good designs must win, typical weak designs must fail for the right reason, and a design that is never touched during the run must not pass.
+
+## Problems installing
+
+- **`npm ci` reports an unsupported engine, or the game does not start:** update Node.js to 22.12 or later.
+- **The address is already in use:** the terminal shows the address the game chose instead. Open that one.

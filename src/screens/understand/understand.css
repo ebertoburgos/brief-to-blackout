@@ -1,0 +1,101 @@
+.understand {
+  grid-column: 2 / -1;
+  grid-row: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  margin: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  overflow: auto;
+}
+
+.understand > :not(.steps) {
+  width: 100%;
+  max-width: 50rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.understand h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.steps {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.steps button {
+  padding: 0.9rem 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.steps button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chat {
+  flex: 1;
+}
+
+.chat p {
+  width: fit-content;
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--background);
+  line-height: 1.45;
+}
+
+.chat .you {
+  margin-left: auto;
+  background: #1d3b3c;
+}
+
+.count {
+  margin-left: 0.5rem;
+  color: var(--warning);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.choices button {
+  border-color: var(--accent);
+  border-radius: 2rem;
+  background: var(--background);
+}
+
+.choices button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 600;
+}
+
+.choices button[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.understand label {
+  display: grid;
+  gap: 0.4rem;
+  width: 14rem;
+}

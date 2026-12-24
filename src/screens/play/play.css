@@ -1,0 +1,402 @@
+.canvas-area {
+  position: relative;
+  min-height: 0;
+}
+
+.canvas-foot {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.canvas-foot > * {
+  pointer-events: auto;
+}
+
+.build-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+}
+
+.build-tools button,
+.timeline button {
+  display: grid;
+  place-items: center;
+  min-width: 2.4rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.timeline progress {
+  flex: 1;
+  height: 6px;
+  margin: 0 0.6rem;
+  accent-color: var(--accent);
+}
+
+.timeline .time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 600;
+}
+
+.toast,
+.hint {
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.hint {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+  max-width: 20rem;
+  border-color: var(--warning);
+}
+
+.guide {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--text);
+  color: var(--background);
+}
+
+.guide .link {
+  color: #0b6b5f;
+}
+
+.over-budget {
+  color: var(--warning);
+}
+
+.run {
+  min-width: 6rem;
+}
+
+.watching {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.watching p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.6rem;
+}
+
+.watching small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.watching .nothing {
+  color: var(--warning);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1rem 1rem 0;
+  overflow: auto;
+}
+
+.panel {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.panel p {
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+}
+
+.panel > label {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+  color: var(--muted);
+}
+
+.panel select {
+  width: 100%;
+}
+
+.panel fieldset {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+}
+
+.panel legend {
+  margin-bottom: 0.3rem;
+  color: var(--muted);
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.sizes button {
+  padding: 0.3rem;
+}
+
+.sizes small {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 400;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.93rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.signals label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2rem;
+}
+
+.signals input {
+  min-height: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
+.problem {
+  border: 2px solid var(--warning);
+}
+
+.problem.failing {
+  border-color: var(--danger);
+}
+
+.fix {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  background: var(--background);
+  text-align: left;
+}
+
+.fix small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.complaints {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.complaints li {
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--background);
+  line-height: 1.4;
+}
+
+.complaints small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.tray {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.tray button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.75rem;
+  width: 9rem;
+  background: var(--background);
+  text-align: left;
+}
+
+.tray button:not(:disabled) {
+  cursor: grab;
+}
+
+.tray button .muted {
+  font-size: 0.87rem;
+  text-align: right;
+}
+
+.tray button[aria-pressed='true'] {
+  background: var(--accent);
+}
+
+.tray button[aria-pressed='true'] .muted {
+  color: inherit;
+}
+
+.tray button strong {
+  grid-column: 1 / -1;
+}
+
+.tray p {
+  max-width: 15rem;
+  margin: 0 0 0 0.5rem;
+}
+
+.chooser {
+  width: min(64rem, 94vw);
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--text);
+}
+
+.chooser::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.chooser h2 {
+  margin: 0 0 1rem;
+}
+
+.chooser-body {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.chooser section,
+.chooser .option {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.chooser .option {
+  display: flex;
+  flex-direction: column;
+}
+
+.chooser .option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.chooser h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.chooser dl,
+.chooser dd {
+  margin: 0;
+}
+
+.chooser dt,
+.chooser .good,
+.chooser .struggles {
+  margin-top: 0.7rem;
+  font-size: 0.87rem;
+}
+
+.chooser dt {
+  color: var(--muted);
+}
+
+.chooser .good {
+  color: var(--accent);
+}
+
+.chooser .struggles {
+  color: var(--warning);
+}
+
+.chooser small {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.chooser footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.chooser footer p {
+  margin: 0 auto 0 0;
+}
