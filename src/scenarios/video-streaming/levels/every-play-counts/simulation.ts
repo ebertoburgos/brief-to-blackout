@@ -129,7 +129,8 @@ export class CountingRun extends IncidentRun<CountingMetrics> {
     const chart = CHART_MS[get<DatabaseType | null>(live, inMain ? 'database' : 'counts', 'type') ?? 'relational'];
 
     let off = 0;
-    if (this.striking('late') && !direct) off += 0.03;
+    // A few phones are always offline, and one day it is a whole train.
+    if (get(live, 'processor', 'late') !== 'moment' && !direct) off += this.striking('late') ? 0.04 : 0.012;
     if (this.striking('restart') && !direct) off += 0.04;
     if (this.strikingFor('stopped') > 20 && !keepsEvents(live)) off += 0.05;
     if (busy > 1) off += 1 - 1 / busy;

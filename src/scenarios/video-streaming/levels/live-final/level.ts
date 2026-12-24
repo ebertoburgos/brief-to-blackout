@@ -22,10 +22,11 @@ export default {
   kit,
   start: build(
     kit,
-    { encoder: {}, cdn: {}, app: {}, cache: {}, database: { type: 'relational', size: 'L' }, monitoring: {} },
-    [['viewers', 'app'], ['app', 'cache'], ['app', 'database'], ['viewers', 'cdn'], ['stadium', 'encoder'], ['encoder', 'cdn']],
+    { encoder: {}, cdn: {}, app: {}, database: { type: 'relational', size: 'M' }, monitoring: {} },
+    [['viewers', 'app'], ['app', 'database'], ['viewers', 'cdn'], ['stadium', 'encoder'], ['encoder', 'cdn']],
   ),
-  budget: 49,
+  budget: 52,
+  pass: 0.8,
   problems: {
     crowd: 'Three million people in one minute',
     feed: 'Pictures from the stadium that stop',
@@ -39,13 +40,15 @@ export default {
     planRun(
       code,
       [
-        { kind: 'crowd', at: 25 },
-        { kind: 'feed', at: 115 },
-        { kind: 'signIn', at: 165 },
+        { kind: 'crowd', at: 20 },
+        { kind: 'feed', at: 95 },
+        { kind: 'newFeature', at: 125 },
+        { kind: 'cdnRegion', at: 155 },
+        { kind: 'signIn', at: 180 },
       ],
-      ['halfTime', 'goal', 'cdnRegion', 'newFeature'],
+      ['halfTime', 'goal'],
     ),
-  trial: { code: 'JUDGE', duration: 110, events: [{ kind: 'crowd', at: 25 }] },
+  trial: { code: 'JUDGE', duration: 110, events: [{ kind: 'crowd', at: 20 }] },
   createRun: (design, plan) => new FinalRun(design, plan),
   wrongParts,
 
@@ -63,6 +66,7 @@ export default {
     { id: 'extras', text: 'Can the app do without something tonight?', answer: 'Comments, previews and suggestions, if we must. They are about 40% of all requests. But never the match.' },
     { id: 'when', text: 'Do you know exactly when people will come?', answer: 'Yes, at 20:00. The minute before that will be madness. After that it gets calmer.' },
     { id: 'pictures', text: 'How do the pictures reach us?', answer: 'Over a cable from the stadium. The broadcaster says it is a very good cable.' },
+    { id: 'code', text: 'Will anybody change the app tonight?', answer: 'I hope not! But last year, somebody had a brilliant idea at half-time, and an AI assistant that could build it in ten minutes.' },
     { id: 'later', text: 'Must people be able to watch it tomorrow?', answer: 'Tomorrow, everybody knows who won. Think about tonight.' },
   ],
   estimate: {
@@ -123,6 +127,7 @@ export default {
   toDo: [
     { text: 'Decide how you get enough servers in time', done: (design) => get(design, 'app', 'scale') !== 'none' },
     { text: 'Decide what goes first when it gets full', done: (design) => has(design, 'shedder') },
+    { text: 'Decide who may change the app tonight', done: (design) => has(design, 'releases') },
     { text: 'Follow the pictures, and look for what exists only once', done: (_, opened) => opened.has('encoder') && opened.has('cdn') },
     { text: 'Choose what to watch, then press Run', done: () => false },
   ],

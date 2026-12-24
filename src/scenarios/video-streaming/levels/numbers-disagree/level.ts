@@ -23,6 +23,7 @@ export default {
     [['stream', 'lake'], ['lake', 'job'], ['scheduler', 'job'], ['job', 'warehouse']],
   ),
   budget: 15,
+  pass: 0.8,
   problems: {
     repeats: 'Phones that send events twice',
     renamed: 'Careless app update that renames a field',
@@ -35,11 +36,12 @@ export default {
     planRun(
       code,
       [
-        { kind: 'repeats', at: 40 },
-        { kind: 'renamed', at: 95 },
-        { kind: 'missing', at: 155 },
+        { kind: 'repeats', at: 35 },
+        { kind: 'twoDays', at: 80 },
+        { kind: 'renamed', at: 125 },
+        { kind: 'missing', at: 170 },
       ],
-      ['sixMonths', 'twoDays', 'robots'],
+      ['sixMonths', 'robots'],
     ),
   trial: { code: 'JUDGE', duration: 90, events: [] },
   createRun: (design, plan) => new TruthRun(design, plan),

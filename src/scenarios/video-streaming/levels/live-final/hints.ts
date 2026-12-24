@@ -1,6 +1,6 @@
 import type { Design } from '../../../../engine/design';
 import type { Run } from '../../../../engine/run';
-import { get, matchServers, shedsExtras, standsApart, usesCache } from './kit';
+import { get, isFrozen, matchServers, shedsExtras, standsApart, usesCache } from './kit';
 
 export function nextHint(design: Design, run: Run | null): string {
   const problem = run?.problems[0]?.kind;
@@ -18,5 +18,6 @@ export function nextHint(design: Design, run: Run | null): string {
   if (!standsApart(design)) return 'Somebody is watching, and the account system breaks. Why should they notice?';
   if (get(design, 'encoder', 'lines') === 'one') return 'How many ways are there from the stadium to you?';
   if (get(design, 'cdn', 'regions') === 'one') return 'All of your video goes out through one company. What if it has a bad evening?';
+  if (!isFrozen(design)) return 'Twelve developers are watching the match as well, with their laptops open. What can they change tonight?';
   return 'If you could save only one thing tonight, it would be the match. What does it still depend on?';
 }

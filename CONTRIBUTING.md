@@ -67,7 +67,9 @@ Only list a problem when `this.watching(signal)` is true. A player without monit
 
 ## Scoring
 
-Every target, every problem and the budget are worth 100 points. A level with four targets and three problems is therefore worth 800. Half of the points pass, and the stars follow from the total.
+Every target, every problem and the budget are worth 100 points. A level with four targets and three problems is therefore worth 800. Half of the points pass, and the stars follow from the total. A hard level can ask for more with `pass`, and can have four or five problems in its plan.
+
+Most levels describe their problems as data, with `IncidentRun` in `src/engine/incidents.ts`. Each one has answers that work. In a hard level it also has a `detour`: something people often try first, which costs time and does not help.
 
 ## Check that it is fair
 

@@ -39,6 +39,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
       detail: '“Too many requests.” You send thousands of calls each second, and it accepts 500. It now refuses nearly all of them.',
       seenBy: ['paid', 'doubled'],
       exposed: () => pays(this.live) && get(this.live, 'partner', 'pace') === 'fast' && this.paid < 1,
+      detour: { name: 'Use ten machines to send the calls', seconds: 12, result: 'The payment company counts all of them together, and refuses even more.' },
       answers: [],
       changes: () => setting(this.target, 'partner', { pace: 'limit' }, 'Send just under 500 calls per second'),
     },
@@ -49,6 +50,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
       seenBy: ['paid', 'doubled'],
       warning: 10,
       exposed: () => pays(this.live) && get(this.live, 'partner', 'id') === 'none',
+      detour: { name: 'Send all of them once more, to be sure', seconds: 12, result: 'Now even more creators have been paid twice.' },
       answers: [{ action: 'askList', name: 'Stop, and compare with their list of payments', seconds: 12 }],
       changes: () => setting(this.target, 'partner', { id: 'order' }, 'Send a payment number, so that they can notice repeats'),
     },
@@ -61,6 +63,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
         }`,
       seenBy: ['published', 'paid', 'speed'],
       warning: () => (this.comparing ? 15 : 0),
+      detour: { name: 'Run the same job again', seconds: 14, result: 'It makes the same mistake, only fresher.' },
       answers: [this.goBack()],
     },
     corrected: {
@@ -70,6 +73,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
       seenBy: ['speed', 'resultsLoad', 'published'],
       warning: 10,
       exposed: () => publishes(this.live) && readsFrom(this.live) === 'results' && get(this.live, 'publisher', 'pace') === 'all',
+      detour: { name: 'Copy faster, so that it is over sooner', seconds: 10, result: 'The database has no room left for pages at all.' },
       answers: [],
       changes: () => setting(this.target, 'publisher', { pace: 'steady' }, 'Write in small groups, with a pause between them', 'and it takes longer'),
     },
@@ -79,6 +83,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
       detail: 'Half of the pages have results of today, and the other half of yesterday. The totals on top belong to neither.',
       seenBy: ['published'],
       exposed: () => publishes(this.live) && get(this.live, 'publisher', 'change') === 'place',
+      detour: { name: 'Start copying from the beginning', seconds: 12, result: 'Pages still mix two days until it is done, and it stops again.' },
       answers: [{ action: 'copyRest', name: 'Find out where it stopped, and copy the rest', seconds: 12 }],
       changes: () => setting(this.target, 'publisher', { change: 'switch' }, 'Copy next to the old results, and switch at the end'),
     },
@@ -89,6 +94,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
       seenBy: ['paid'],
       exposed: () => pays(this.live) && this.paid < 1 && get(this.live, 'partner', 'retry') === 'again',
       hurts: () => this.strikingFor('partnerDown') > AWAY / 4,
+      detour: { name: 'Call them more often, to notice when they are back', seconds: 12, result: 'They have blocked you now.' },
       answers: [],
       changes: () => setting(this.target, 'partner', { retry: 'wait' }, 'Wait longer after each try, and go on where you stopped'),
     },
@@ -124,6 +130,11 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
     if (!event) return false;
     // Whoever keeps calling is blocked, even after the other company is back.
     return this.time < event.at + AWAY || this.striking('partnerDown');
+  }
+
+  /** Calls above the limit fail, and somebody has to find out which ones. */
+  private get refusing() {
+    return pays(this.live) && get(this.live, 'partner', 'pace') === 'fast' && this.time > 10 && this.paid < 1;
   }
 
   protected advance() {
@@ -170,7 +181,7 @@ export class DeliveryRun extends IncidentRun<DeliveryMetrics> {
     return [
       (speedMs > limits.speedMs || errorRate > limits.errorRate) && 'speed',
       ((this.time > deadlines.published && published < 1) || nonsense) && 'fresh',
-      ((this.time > deadlines.paid && this.paid < 1) || this.doubled > 0 || (this.time > 40 && this.time < 60 && !pays(this.live))) && 'paid',
+      ((this.time > deadlines.paid && this.paid < 1) || this.doubled > 0 || this.refusing || (this.time > 40 && this.time < 60 && !pays(this.live))) && 'paid',
       inPlace && ((this.published > 0 && this.published < 1) || this.striking('halfway')) && 'mix',
     ].filter((breach) => breach !== false);
   }

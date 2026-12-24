@@ -27,6 +27,10 @@ import {
 const CLICKS = { live: 0.15, lists: 0.13, popular: 0.06 };
 /** Videos that one machine scores in a second, on all its processors together. */
 const SCORES_PER_SECOND = 200 * SHORT_LIST;
+/** What is left of the clicks if training and the page work out the same facts in their own ways. */
+const OWN_FACTS = 0.65;
+/** The same for a model that has learned nothing for months. */
+const OLD_LESSONS = 0.65;
 const PAGE_MS = 15;
 const GIVE_UP_MS = 50;
 /** A model that starts with a few people stays small for this long. */
@@ -49,6 +53,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
         'An AI assistant rewrote the code that works out “watched lately” for the home page. It now counts days, and the training still counts hours. So the model misunderstands every number.',
       seenBy: ['clicks'],
       exposed: () => adviceFrom(this.live) !== undefined && !sameFacts(this.live),
+      detour: { name: 'Train the model again', seconds: 14, result: 'It learns the same facts as before, and the page still sends others.' },
       answers: [{ action: 'sameCode', name: 'Compare both versions, and repair the difference', seconds: 14 }],
     },
     worseModel: {
@@ -62,6 +67,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
       warning: () => (get(this.live, 'training', 'test') === 'compare' ? 15 : 5),
       exposed: () => adviceFrom(this.live) !== undefined,
       hurts: () => this.metrics.pagesPerClick > limits.pagesPerClick,
+      detour: { name: 'Train it a little longer', seconds: 15, result: 'It has now learned the wrong day by heart.' },
       answers: [this.goBack()],
     },
     slowModel: {
@@ -72,6 +78,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
       warning: 15,
       exposed: () => adviceFrom(this.live) === 'live',
       hurts: () => this.metrics.speedMs > limits.speedMs || this.metrics.modelLoad >= 0.95,
+      detour: { name: 'Give pages more time to wait', seconds: 10, result: 'The model answers, and people have left already.' },
       answers: [{ action: 'smaller', name: 'Use the small version that was made from it', seconds: 8 }],
       changes: () => addMachines(this.target, this.pending, 'model', MACHINES, 'machines', SERVER_PRICE),
     },
@@ -82,6 +89,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
       seenBy: ['clicks'],
       warning: 8,
       exposed: () => adviceFrom(this.live) !== undefined && get(this.live, 'training', 'often') === 'season',
+      detour: { name: 'Show the same videos larger', seconds: 10, result: 'People still do not want them.' },
       answers: [{ action: 'trainNow', name: 'Train a new model now', seconds: 20 }],
       changes: () => setting(this.target, 'training', { often: 'day' }, 'Learn again every night, from now on', '$1.20 more per hour'),
     },
@@ -91,6 +99,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
       detail: 'A campaign brings thousands of new people. The model knows nothing about them, so it has nothing to show.',
       seenBy: ['clicks'],
       warning: 15,
+      detour: { name: 'Wait until they have watched something', seconds: 14, result: 'They have nothing to watch, so they leave.' },
       answers: [{ action: 'startPopular', name: 'Start with what is popular in their country, and learn from each click', seconds: 8 }],
     },
     oldIndex: {
@@ -99,6 +108,7 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
       detail: 'Each model places videos in its own way. The index still has the places of last month’s model, so it finds the wrong neighbours.',
       seenBy: ['clicks'],
       exposed: () => adviceFrom(this.live) !== undefined && usesVectors(this.live) && get(this.live, 'vectors', 'rebuild') === 'month',
+      detour: { name: 'Look at twice as many neighbours', seconds: 12, result: 'They are twice as many wrong ones.' },
       answers: [{ action: 'rebuild', name: 'Build the index again for this model', seconds: 14 }],
       changes: () => setting(this.target, 'vectors', { rebuild: 'model' }, 'Build it together with each new model, from now on'),
     },
@@ -142,7 +152,8 @@ export class AdviceRun extends IncidentRun<AdviceMetrics> {
 
     let clicks = from === undefined || gaveUp ? CLICKS.popular : CLICKS[from];
     if (from !== undefined && !gaveUp) {
-      if (get(live, 'training', 'often') === 'season') clicks -= 0.01;
+      if (!sameFacts(live)) clicks *= OWN_FACTS;
+      if (get(live, 'training', 'often') === 'season') clicks *= OLD_LESSONS;
       if (this.striking('twoVersions')) clicks *= 0.5;
       if (this.striking('worseModel')) clicks *= this.startsSmall && this.strikingFor('worseModel') < FEW_SECONDS ? 0.97 : 0.45;
       if (this.striking('oldModel')) clicks *= 0.6;

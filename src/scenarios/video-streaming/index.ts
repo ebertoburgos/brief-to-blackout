@@ -105,7 +105,7 @@ const levels: LevelInfo[] = [
     number: 10,
     name: 'Back to the app',
     chapter: 'Follow the data',
-    difficulty: 4,
+    difficulty: 3,
     situation: '2 million results must reach the app, and a payment company',
     teaches: 'Bringing results back to users, and working with another company’s API',
     unlocks: ['Publishing job', 'Partner connector'],

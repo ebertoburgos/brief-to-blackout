@@ -26,6 +26,7 @@ export default {
   kit,
   start: build(kit, { monitoring: {} }, []),
   budget: 17,
+  pass: 0.7,
   problems: {
     twoVersions: 'Careless rewrite that confuses the model',
     worseModel: 'New model that is worse',
@@ -38,11 +39,12 @@ export default {
     planRun(
       code,
       [
-        { kind: 'twoVersions', at: 40 },
-        { kind: 'worseModel', at: 95 },
-        { kind: 'slowModel', at: 170 },
+        { kind: 'twoVersions', at: 35 },
+        { kind: 'oldIndex', at: 80 },
+        { kind: 'worseModel', at: 125 },
+        { kind: 'slowModel', at: 175 },
       ],
-      ['oldModel', 'newcomers', 'oldIndex'],
+      ['oldModel', 'newcomers'],
     ),
   trial: { code: 'JUDGE', duration: 90, events: [] },
   createRun: (design, plan) => new AdviceRun(design, plan),

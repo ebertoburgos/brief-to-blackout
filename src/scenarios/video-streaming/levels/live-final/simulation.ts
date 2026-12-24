@@ -1,6 +1,6 @@
 import { databaseSizes, databaseTypes, type DatabaseType } from '../../../../components/database';
 import type { Size } from '../../../../components/server';
-import { configure, type Design } from '../../../../engine/design';
+import { configure, has, type Design } from '../../../../engine/design';
 import { served, slowdown } from '../../../../engine/flow';
 import { IncidentRun, type Incident } from '../../../../engine/incidents';
 import type { RunPlan } from '../../../../engine/plan';
@@ -8,7 +8,7 @@ import type { Fix } from '../../../../engine/run';
 import { TICKS_PER_SECOND } from '../../../../engine/run';
 import { TIMEOUT_MS } from '../../../../engine/signal';
 import { SERVER_REQUESTS, setting } from '../../site';
-import { get, JOINS, kit, limits, matchServers, PEAKS, sheds, shedsExtras, standsApart, usesCache, type FinalMetrics } from './kit';
+import { get, isFrozen, JOINS, kit, limits, matchServers, PEAKS, sheds, shedsExtras, standsApart, usesCache, type FinalMetrics } from './kit';
 
 const BEFORE = 5000;
 const DURING = 12000;
@@ -41,6 +41,7 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       seenBy: ['traffic', 'serverLoad', 'speed', 'errors'],
       warning: CROWD_WARNING,
       hurts: () => this.metrics.serverLoad >= 0.95 || this.metrics.databaseLoad >= 0.95,
+      detour: { name: 'Restart the servers, so that they are fresh', seconds: 12, result: 'While they start, the others get even more.' },
       answers: [{ action: 'extrasOff', name: 'Switch off comments, previews and suggestions', seconds: 8, price: 'and the app is plain for a while' }],
       changes: () => this.moreServers(),
     },
@@ -50,7 +51,8 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       detail: 'A digger went through the cable. Three million people are looking at a wheel that turns.',
       seenBy: ['playing'],
       exposed: () => get(this.live, 'encoder', 'lines') === 'one',
-      answers: [{ action: 'secondFeed', name: 'Call the broadcaster, and take their pictures', seconds: 14 }],
+      detour: { name: 'Restart the encoder', seconds: 12, result: 'It works perfectly. It has no pictures to work with.' },
+      answers: [{ action: 'secondFeed', name: 'Call the broadcaster, and take their pictures', seconds: 30 }],
     },
     signIn: {
       on: 'database',
@@ -61,8 +63,9 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
           : 'The table with accounts is locked. Even people who are watching are asked who they are, and get no answer.',
       seenBy: ['errors', 'playing'],
       warning: () => (standsApart(this.live) ? 15 : 0),
+      detour: { name: 'Add servers', seconds: 12, result: 'More servers now ask the same locked table.' },
       answers: [{ action: 'letIn', name: 'Let everybody in without asking, until it works', seconds: 6, price: 'some people watch without paying' }],
-      changes: () => setting(this.target, 'app', { signIn: 'remember' }, 'Trust the tickets of people who are watching'),
+      changes: () => (standsApart(this.live) ? [] : setting(this.target, 'app', { signIn: 'remember' }, 'Trust the tickets of people who are watching')),
     },
     halfTime: {
       on: 'app',
@@ -72,6 +75,7 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       exposed: () => get(this.live, 'app', 'scale') !== 'ahead',
       warning: 12,
       hurts: () => this.metrics.serverLoad >= 0.95,
+      detour: { name: 'Wait for automatic scaling to notice', seconds: 15, result: 'It has noticed. Its servers need another minute.' },
       answers: [{ action: 'extrasStayOff', name: 'Leave out comments and previews until the servers are back', seconds: 8 }],
       changes: () => this.moreServers(),
     },
@@ -82,6 +86,7 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       seenBy: ['traffic', 'serverLoad', 'speed', 'errors'],
       warning: 15,
       hurts: () => this.metrics.serverLoad >= 0.95,
+      detour: { name: 'Switch off the message for next time', seconds: 10, result: 'This one is already on its way to 10 million phones.' },
       answers: [{ action: 'waves', name: 'Send the message in waves, over a few minutes', seconds: 5 }],
     },
     cdnRegion: {
@@ -90,7 +95,8 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       detail: 'Their engineers are looking into it. A quarter of your viewers have a black screen.',
       seenBy: ['playing'],
       exposed: () => get(this.live, 'cdn', 'regions') === 'one',
-      answers: [{ action: 'otherRegion', name: 'Send these viewers to copies in the next country', seconds: 12 }],
+      detour: { name: 'Empty the copies, and load them again', seconds: 12, result: 'The copies were fine. The machines that hold them are down.' },
+      answers: [{ action: 'otherRegion', name: 'Send these viewers to copies in the next country', seconds: 25 }],
     },
     newFeature: {
       on: 'app',
@@ -98,12 +104,28 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
       detail: 'Live reactions, made in one evening with an AI assistant. Each phone now asks your servers for news every second.',
       seenBy: ['traffic', 'serverLoad', 'speed', 'errors'],
       warning: 15,
-      answers: [{ action: 'featureOff', name: 'Switch the new feature off', seconds: 6 }],
+      exposed: () => !isFrozen(this.live),
+      detour: { name: 'Ask the developer for a quick repair', seconds: 15, result: 'The repair is ready, and it makes a new mistake.' },
+      answers: [this.withoutFeature()],
     },
   };
 
   constructor(design: Design, plan: RunPlan) {
     super(kit, design, plan);
+  }
+
+  /** With the version of this morning at hand, it is a matter of seconds. */
+  private withoutFeature() {
+    const run = this;
+    return {
+      action: 'featureOff',
+      get name() {
+        return has(run.live, 'releases') ? 'Go back to the version of this morning' : 'Find the new code on every server, and remove it';
+      },
+      get seconds() {
+        return has(run.live, 'releases') ? 6 : 40;
+      },
+    };
   }
 
   private moreServers(): Fix[] {

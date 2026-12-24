@@ -62,7 +62,7 @@ export function mainLesson(run: Run, firstDesign: Design, score: Score): Lesson 
       interview: 'How does your system behave while a partner is down, and in the minute after it comes back?',
     };
   return {
-    missed: 'Nothing. You handled all three problems.',
+    missed: 'Nothing. You handled all four problems.',
     explanation:
       'You brought results to where they are needed, switched to them at once, and kept to somebody else’s rules. Next, the results come from a model that learns.',
     interview: 'What do you have to agree on with another company before you connect your systems?',

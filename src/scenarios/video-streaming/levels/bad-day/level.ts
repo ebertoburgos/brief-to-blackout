@@ -27,6 +27,7 @@ export default {
     [['viewers', 'app'], ['app', 'cache'], ['app', 'database']],
   ),
   budget: 67,
+  pass: 0.55,
   problems: {
     zone: 'Zone without power',
     twice: 'Payment message that comes twice',
@@ -40,11 +41,12 @@ export default {
     planRun(
       code,
       [
-        { kind: 'zone', at: 40 },
-        { kind: 'twice', at: 110 },
-        { kind: 'flood', at: 160 },
+        { kind: 'zone', at: 35 },
+        { kind: 'twice', at: 85 },
+        { kind: 'lostMessage', at: 130 },
+        { kind: 'flood', at: 175 },
       ],
-      ['lostMessage', 'slowServer', 'twoLeaders', 'deleted'],
+      ['slowServer', 'twoLeaders', 'deleted'],
     ),
   trial: { code: 'JUDGE', duration: 80, events: [{ kind: 'zone', at: 40 }] },
   createRun: (design, plan) => new BadDayRun(design, plan),

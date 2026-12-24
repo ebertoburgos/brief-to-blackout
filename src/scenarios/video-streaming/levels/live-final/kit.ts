@@ -3,10 +3,11 @@ import { choice } from '../../../../components/choice';
 import { database } from '../../../../components/database';
 import { monitoring } from '../../../../components/monitoring';
 import { cdn } from '../../../../components/regions';
+import { releasePipeline } from '../../../../components/safety';
 import { serverSizes } from '../../../../components/server';
 import { users } from '../../../../components/users';
 import type { ComponentType, Kit } from '../../../../engine/component';
-import { connected, settingsOf, type Design } from '../../../../engine/design';
+import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
 import { checkWiring, errorSignal, putInFront, serverGroup, speedSignal } from '../../site';
 
@@ -131,7 +132,16 @@ export const kit: Kit = {
     },
     cache: cache({ summary: 'Remembers recent answers on several machines.', price: () => 2.8, priceNote: '$2.80', spot: { x: 640, y: 40 } }),
     database: { ...mainDatabase, fields: mainDatabase.fields.filter((field) => field.key !== 'space') },
-    monitoring: monitoring(['playing', 'speed', 'errors'], { spot: { x: 640, y: 360 } }),
+    releases: releasePipeline({
+      summary: 'Brings new code to your servers, and keeps the version before it. It can also refuse to do so for an evening.',
+      price: () => 1,
+      priceNote: '$1.00',
+      describe: ({ tonight }) => (tonight === 'closed' ? 'Closed tonight' : 'Open tonight'),
+      defaults: { tonight: 'open' },
+      fields: [choice('tonight', 'During the match', { open: 'Developers can release', closed: 'Nobody can release anything' })],
+      spot: { x: 640, y: 280 },
+    }),
+    monitoring: monitoring(['playing', 'speed', 'errors'], { spot: { x: 640, y: 380 } }),
   },
   signals,
   connected: (design, { from, to }) => (from === 'viewers' && to === 'shedder' ? putInFront(design, 'shedder', ['cdn']) : design),
@@ -150,6 +160,8 @@ export const get = <T>(design: Design, id: string, key: string) => settingsOf(ki
 export const usesCache = (design: Design) => connected(design, 'app', 'cache');
 export const sheds = (design: Design) => connected(design, 'viewers', 'shedder') && connected(design, 'shedder', 'app');
 export const shedsExtras = (design: Design) => sheds(design) && get(design, 'shedder', 'order') === 'match';
+/** Nothing changes during the match, unless somebody decides that it must. */
+export const isFrozen = (design: Design) => has(design, 'releases') && get(design, 'releases', 'tonight') === 'closed';
 /** The match does not need anything that a crowd can break. */
 export const standsApart = (design: Design) => get(design, 'app', 'signIn') === 'remember';
 export const matchServers = (design: Design) =>

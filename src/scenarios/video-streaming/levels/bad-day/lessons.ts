@@ -64,7 +64,7 @@ export function mainLesson(run: Run, firstDesign: Design, score: Score): Lesson 
       interview: 'What should a health check test, and what happens if it tests too much?',
     };
   return {
-    missed: 'Nothing. You handled all three problems.',
+    missed: 'Nothing. You handled all four problems.',
     explanation: `You planned for what is left after a failure, for messages that repeat, and for people who make mistakes. ${aboutReleases(firstDesign)} From the next level on, you follow the data that all these viewers leave behind.`,
     interview: 'Which single failure would still stop this design, and what would it cost to remove it?',
   };

@@ -23,9 +23,15 @@ export interface Score {
 /** Every target, every problem and the budget earn the same. */
 export const maxScore = ({ targets, plan }: LevelRules) => POINTS * (targets.length + plan(FIRST_RUN).events.length + 1);
 
-/** The points for one, two and three stars. */
-export const starLevels = (level: LevelRules) =>
-  [0.5, 0.6875, 0.875].map((share) => Math.round((share * maxScore(level)) / 10) * 10);
+/**
+ * The points for one, two and three stars. The second star is halfway between the others,
+ * and the third moves up in a level where passing takes nearly as much.
+ */
+export const starLevels = (level: LevelRules) => {
+  const pass = level.pass ?? 0.5;
+  const three = Math.max(0.875, pass + 0.15);
+  return [pass, (pass + three) / 2, three].map((share) => Math.round((share * maxScore(level)) / 10) * 10);
+};
 
 export function scoreRun(level: LevelRules, run: Run, firstDesign: Design, hints: number): Score {
   const lines: ScoreLine[] = [];

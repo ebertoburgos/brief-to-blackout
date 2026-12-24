@@ -13,7 +13,7 @@ export default {
       number: 1,
       name: 'First rides',
       chapter: 'Find a driver',
-      difficulty: 2,
+      difficulty: 1,
       situation: '2,000 drivers, 500 position updates per second',
       teaches: 'Data that changes all the time, positions that get old, and two people who want the same thing',
       unlocks: ['Dispatch server', 'Location index', 'Database', 'Monitoring'],

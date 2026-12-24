@@ -26,7 +26,7 @@ export default {
     { app: { count: 5 }, database: { type: 'relational', size: 'M' }, monitoring: {} },
     [['viewers', 'app'], ['app', 'database']],
   ),
-  budget: 36,
+  budget: 34,
   problems: {
     slowCode: 'Careless release that slows down the counting',
     hotVideo: 'One video with a third of all events',

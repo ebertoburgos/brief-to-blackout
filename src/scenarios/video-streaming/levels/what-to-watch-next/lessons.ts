@@ -62,7 +62,7 @@ export function mainLesson(run: Run, firstDesign: Design, score: Score): Lesson 
       interview: 'What has to change at the same moment when you release a new model?',
     };
   return {
-    missed: 'Nothing. You handled all three problems.',
+    missed: 'Nothing. You handled all four problems.',
     explanation:
       'You chose a few candidates first, used the same facts everywhere, and could always go back. You have now built every part of the platform. In the last level, all of it has to hold at once.',
     interview: 'What do you measure to know that recommendations help people, and not only that they click?',

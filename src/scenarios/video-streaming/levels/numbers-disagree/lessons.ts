@@ -50,7 +50,7 @@ export function mainLesson(run: Run, firstDesign: Design, score: Score): Lesson 
       interview: 'A job says “success”. Which three checks would you do before you believe it?',
     };
   return {
-    missed: 'Nothing. You handled all three problems.',
+    missed: 'Nothing. You handled all four problems.',
     explanation:
       'You gave each event a number, used the same rules everywhere, kept the originals, and checked results before anybody used them. The numbers are right now. In the next level, they have to go to where people need them.',
     interview: 'How would you prove to somebody outside your company that your numbers are right?',

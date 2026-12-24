@@ -11,6 +11,14 @@ export interface Answer {
   price?: string;
 }
 
+/** What people often do first, although it does not help. It keeps everybody busy meanwhile. */
+export interface Detour {
+  name: string;
+  seconds: number;
+  /** Why it did not help. Shown once it is done. */
+  result: string;
+}
+
 /** One thing that can go wrong, described as data. */
 export interface Incident {
   /** The part it happens on. */
@@ -27,9 +35,12 @@ export interface Incident {
   hurts?: () => boolean;
   /** Any one of these ends it. */
   answers: Answer[];
+  detour?: Detour;
   /** Changes to the design that help as well. */
   changes?: () => Fix[];
 }
+
+const detourOf = (kind: string) => `detour ${kind}`;
 
 /** Long enough for an unanswered incident to reach the users. */
 const WATCHED_SECONDS = 58;
@@ -38,13 +49,22 @@ const WATCHED_SECONDS = 58;
 export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
   protected abstract readonly incidents: Record<string, Incident>;
   private readonly doneAt = new Map<string, number>();
+  /** Until when everybody works on something that does not help. */
+  private busyUntil = 0;
 
   act(action: string) {
     if (this.doneAt.has(action)) return;
+    const start = Math.max(this.time, this.busyUntil);
+    const detour = Object.entries(this.incidents).find(([kind, incident]) => incident.detour && detourOf(kind) === action)?.[1].detour;
+    if (detour) {
+      this.busyUntil = start + detour.seconds;
+      this.doneAt.set(action, this.busyUntil);
+      return;
+    }
     const answer = Object.values(this.incidents)
       .flatMap(({ answers }) => answers)
       .find((item) => item.action === action);
-    if (answer) this.doneAt.set(action, this.time + answer.seconds);
+    if (answer) this.doneAt.set(action, start + answer.seconds);
   }
 
   protected solved = (kind: string) => this.incidents[kind].answers.some(({ action }) => this.time >= (this.doneAt.get(action) ?? Infinity));
@@ -80,7 +100,8 @@ export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
         detail: typeof incident.detail === 'string' ? incident.detail : incident.detail(),
         failing: this.striking(kind) && (incident.hurts?.() ?? true),
         secondsLeft: left > 0 ? left : null,
-        fixes: [
+        note: this.note(kind),
+        fixes: this.withDetour(kind, [
           ...incident.answers.map(({ action, name, seconds, price }) => ({
             name,
             cost: `${seconds} s, ${price ?? 'free'}`,
@@ -88,9 +109,22 @@ export abstract class IncidentRun<M extends Metrics = Metrics> extends Run<M> {
             action,
           })),
           ...(incident.changes?.() ?? []),
-        ],
+        ]),
       };
     });
+  }
+
+  /** Adds the detour before or after the answers. Its place is always the same for one problem, but gives nothing away. */
+  private withDetour(kind: string, fixes: Fix[]): Fix[] {
+    const { detour } = this.incidents[kind];
+    if (!detour) return fixes;
+    const action = detourOf(kind);
+    const fix = { name: detour.name, cost: `${detour.seconds} s, free`, used: this.doneAt.has(action), action, wrong: true };
+    return kind.length % 2 === 0 ? [fix, ...fixes] : [...fixes, fix];
+  }
+  private note(kind: string): string | undefined {
+    const { detour } = this.incidents[kind];
+    return detour && this.time >= (this.doneAt.get(detourOf(kind)) ?? Infinity) ? detour.result : undefined;
   }
 
   protected judge() {

@@ -33,6 +33,8 @@ export interface LevelRules {
   /** The most the design may cost per hour. */
   budget: number;
   targets: Target[];
+  /** The share of all points that passes, from 0 to 1. Half of them if left out, and more in a hard level. */
+  pass?: number;
   /** The name of each problem that can happen. A replay can have other ones than the first run, but as many. */
   problems: Record<string, string>;
   plan(code: string): RunPlan;

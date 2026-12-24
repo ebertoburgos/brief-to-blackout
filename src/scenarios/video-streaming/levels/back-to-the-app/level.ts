@@ -22,6 +22,7 @@ export default {
   kit,
   start: build(kit, { monitoring: {} }, [['viewers', 'warehouse']]),
   budget: 6.5,
+  pass: 0.75,
   problems: {
     refused: 'Payment company that refuses your calls',
     noAnswer: 'Payments without an answer',
@@ -34,11 +35,12 @@ export default {
     planRun(
       code,
       [
-        { kind: 'refused', at: 35 },
-        { kind: 'noAnswer', at: 90 },
-        { kind: 'nonsense', at: 155 },
+        { kind: 'refused', at: 30 },
+        { kind: 'noAnswer', at: 70 },
+        { kind: 'partnerDown', at: 115 },
+        { kind: 'nonsense', at: 165 },
       ],
-      ['corrected', 'halfway', 'partnerDown'],
+      ['corrected', 'halfway'],
     ),
   trial: { code: 'JUDGE', duration: 240, events: [{ kind: 'noAnswer', at: 90 }] },
   createRun: (design, plan) => new DeliveryRun(design, plan),
