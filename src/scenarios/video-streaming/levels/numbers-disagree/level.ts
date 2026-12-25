@@ -147,7 +147,7 @@ export default {
   guide: [],
   toDo: [
     { text: 'Decide what happens to events that come twice', done: (design) => get(design, 'job', 'repeats') !== 'count' },
-    { text: 'Open the settings of the live counts', done: (_, opened) => opened.has('live') },
+    { text: 'Open the settings of the live counts', on: 'live', done: (_, opened) => opened.has('live') },
     { text: 'Decide who looks at results before they are paid', done: usesChecks },
     { text: 'Decide how you hear about changes to the app', done: (design) => has(design, 'registry') },
     { text: 'Choose what to watch, then press Run', done: () => false },

@@ -124,7 +124,7 @@ export default {
     { text: 'Decide who learns from the data', done: (design) => connected(design, 'lake', 'training') },
     { text: 'Decide how a new model gets into use', done: (design) => connected(design, 'training', 'models') || connected(design, 'training', 'model') },
     { text: 'Decide how a page gets its list', done: (design) => adviceFrom(design) !== undefined },
-    { text: 'Open the settings of the model server', done: (_, opened) => opened.has('model') },
+    { text: 'Open the settings of the model server', on: 'model', done: (_, opened) => opened.has('model') },
     { text: 'Choose what to watch, then press Run', done: () => false },
   ],
   needs: () => [

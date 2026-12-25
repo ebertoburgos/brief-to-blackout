@@ -19,6 +19,7 @@ import type { Level } from '../../engine/level';
 import { checkDesign, gaps, refusal } from '../../engine/wiring';
 import { TICKS_PER_SECOND, type Run } from '../../engine/run';
 import { Canvas } from '../../ui/canvas/Canvas';
+import { Backdrop } from '../../ui/Backdrop';
 import { Icon, StatusMark } from '../../ui/Icon';
 import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
@@ -29,11 +30,10 @@ import { saveDraft } from '../../storage/draft';
 import { TopBar } from '../TopBar';
 import { knownTargets, type Brief } from '../understand/Understand';
 import { CompareDialog } from './CompareDialog';
-import { Guide } from './Guide';
 import { Inspector } from './Inspector';
 import { readTarget, viewDesign, visibleEffects } from './readings';
 import { ToDo } from './ToDo';
-import { useClock, Complaints, EffectCard, NoticeCard, ProblemCard } from './RunPanel';
+import { useClock, Complaints, EffectCard, NoticeCard, PausedCard, ProblemCard } from './RunPanel';
 import { Tray } from './Tray';
 import './play.css';
 
@@ -74,6 +74,8 @@ export interface FinishedRun {
   run: Run;
   firstDesign: Design;
   hints: number;
+  /** The kinds of component whose settings the player has looked at. */
+  opened: string[];
 }
 
 /** Moves down until the place is empty, for a second component of the same kind. */
@@ -88,6 +90,8 @@ interface Props {
   code: string;
   /** Hints that were used before the page was reloaded. */
   usedHints: string[];
+  /** The kinds of component whose settings the player looked at before. */
+  seen: string[];
   /** Something to know about the design that the level opens with. */
   notice?: string;
   showGuide: boolean;
@@ -96,9 +100,10 @@ interface Props {
   onFinish: (run: FinishedRun) => void;
   leaveRequests: number;
   onGo: (place: Place) => void;
+  onRestart: () => void;
 }
 
-export function Play({ startDesign, brief, code, usedHints, notice, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo }: Props) {
+export function Play({ startDesign, brief, code, usedHints, seen, notice, showGuide, pauseOnProblem, onGuideDone, onFinish, leaveRequests, onGo, onRestart }: Props) {
   const { scenario, info, level } = useOpenLevel();
   const timeOf = useClock();
   const { kit } = level;
@@ -117,7 +122,7 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
   /** The part whose types are compared in a dialog. */
   const [comparing, setComparing] = useState<string | null>(null);
   /** The kinds of component whose settings the player has looked at. */
-  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(seen));
   const [hints, setHints] = useState(usedHints);
   const [hintOpen, setHintOpen] = useState(false);
   /** Why the last line could not be drawn. */
@@ -158,7 +163,7 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
   };
   const setUp = (id: string, settings: Settings) => change(configure(design, id, settings));
 
-  useEffect(() => saveDraft({ scenario: scenario.id, level: info.id, code, brief, design, hints }), [scenario, info, code, brief, design, hints]);
+  useEffect(() => saveDraft({ scenario: scenario.id, level: info.id, code, brief, design, hints, opened: [...opened] }), [scenario, info, code, brief, design, hints, opened]);
 
   // The run advances by whole steps, so a slow computer changes how smooth it looks but never the result.
   const finish = useRef(onFinish);
@@ -185,12 +190,12 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
         }
       }
       if (steps > 0) redraw();
-      if (run.finished) finish.current({ run, firstDesign, hints: hints.length });
+      if (run.finished) finish.current({ run, firstDesign, hints: hints.length, opened: [...opened] });
       else request = requestAnimationFrame(loop);
     };
     request = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(request);
-  }, [level, run, paused, menuOpen, comparing, speed, firstDesign, hints.length, pauseOnProblem]);
+  }, [level, run, paused, menuOpen, comparing, speed, firstDesign, hints.length, opened, pauseOnProblem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -210,8 +215,14 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
     return () => window.removeEventListener('keydown', onKey);
   }, [running]);
 
-  const message = showGuide && !running ? (level.guide.find((step) => !step.done(design, opened))?.text ?? null) : null;
-  const guideFinished = showGuide && !running && message === null;
+  const tip = showGuide && !running ? level.guide.find((step) => !step.done(design, opened)) : undefined;
+  const steps = level.toDo.map((step) => ({ ...step, finished: step.done(design, opened) }));
+  const current = tip ?? steps.find((step) => !step.finished);
+  const pointAt = running ? undefined : current?.on;
+  /** The last step is pressing Run, so it is never done before a run. */
+  const openSteps = steps.slice(0, -1).filter((step) => !step.finished).length;
+  // A level without tips leaves them on for the levels that have some.
+  const guideFinished = showGuide && !running && level.guide.length > 0 && !tip;
   useEffect(() => {
     if (guideFinished) onGuideDone();
   }, [guideFinished, onGuideDone]);
@@ -233,6 +244,13 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
     .reduce((most, field) => (field.type === 'signals' ? field.slots : most), 0);
   const compared = comparing && has(design, comparing) ? typeOf(kit, design, comparing).fields.find((field) => field.type === 'compare') : undefined;
   const blind = running && watched.length === 0;
+  const monitoring = Object.keys(kit.components).find((kind) => kit.components[kind].fields.some((field) => field.type === 'signals'));
+  const side = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // The reason for the pause is at the top.
+    if (pauseReason) side.current?.scrollTo({ top: 0 });
+  }, [pauseReason]);
+  const ready = check.fine && openSteps === 0;
 
   const start = () => {
     setFirstDesign(design);
@@ -259,7 +277,8 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
         if (running && detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
       }}
     >
-      <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onMenu={setMenuOpen} leaveRequests={leaveRequests}>
+      <Backdrop mood="calm" />
+      <TopBar stage={running ? 'Run' : 'Build'} onGo={onGo} onRestart={onRestart} onMenu={setMenuOpen} leaveRequests={leaveRequests}>
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>
@@ -268,7 +287,7 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
           {cost > level.budget && ', over budget'}
         </span>
         {!running && (
-          <button type="button" className="primary run" disabled={check.blocking} title={check.text} onClick={start}>
+          <button type="button" className={ready ? 'primary run' : 'run'} disabled={check.blocking} title={check.text} onClick={start}>
             Run
           </button>
         )}
@@ -283,7 +302,7 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
           setReadingBrief(true);
         }}
       >
-        {!running && <ToDo design={design} opened={opened} />}
+        {!running && <ToDo steps={steps} tip={tip?.text ?? null} onHideTips={onGuideDone} />}
       </Targets>
 
       <main className="canvas-area">
@@ -295,6 +314,7 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
           paused={paused}
           selected={selected}
           armed={armed}
+          pointAt={pointAt}
           onSelect={select}
           onPlace={add}
           onMove={(id, position) => change(move(design, id, position))}
@@ -306,7 +326,6 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
           canRemove={canRemove}
           onRemove={removePart}
         />
-        {message && <Guide message={message} onSkip={onGuideDone} />}
         {hintOpen && (
           <p className="hint" role="status">
             Hint: {hints.at(-1)}{' '}
@@ -334,11 +353,6 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
           )}
           {running ? (
             <>
-              {paused && pauseReason && (
-                <p className="toast">
-                  <strong>Paused.</strong> {pauseReason} Take your time, then press play.
-                </p>
-              )}
               <Dashboard run={run} watched={watched} slots={slots} onChooseSignals={() => watcher && setSelected(watcher)} />
               <div className="timeline">
                 <button
@@ -371,14 +385,31 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
               <button type="button" aria-label="Redo" disabled={future.length === 0} onClick={() => dispatch({ type: 'redo' })}>
                 <Icon name="redo" />
               </button>
-              <StatusMark status={check.fine ? 'good' : 'warning'} />
-              <span>{check.text}</span>
+              {check.fine && openSteps > 0 ? (
+                <span>
+                  You can run this. {openSteps === 1 ? '1 step is' : `${openSteps} steps are`} still open.
+                </span>
+              ) : (
+                <>
+                  <StatusMark status={check.fine ? 'good' : 'warning'} />
+                  <span>{check.text}</span>
+                </>
+              )}
             </div>
           )}
         </div>
       </main>
 
-      <aside className="side" aria-label="Details">
+      <aside className="side" aria-label="Details" ref={side}>
+        {paused && pauseReason && (
+          <PausedCard
+            reason={pauseReason}
+            onContinue={() => {
+              setPauseReason(null);
+              setPaused(false);
+            }}
+          />
+        )}
         {problems.map((problem) => (
           <ProblemCard
             key={problem.kind}
@@ -417,11 +448,21 @@ export function Play({ startDesign, brief, code, usedHints, notice, showGuide, p
             onRemove={removePart}
           />
         )}
-        {run && <Complaints complaints={run.complaints} time={run.time} />}
-        {!running && !selected && <p className="muted">Select a component to see its settings. Point at a component or a line to remove it.</p>}
+        {run && (
+          <Complaints
+            complaints={run.complaints}
+            time={run.time}
+            onAddMonitoring={
+              blind && monitoring && canPlace(kit, design, monitoring)
+                ? () => add(monitoring, freeSpot(design, kit.components[monitoring].spot))
+                : undefined
+            }
+          />
+        )}
+        {!running && !selected && <p className="muted">Select a component to see its settings.</p>}
       </aside>
 
-      <Tray kit={kit} design={design} armed={armed} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
+      <Tray kit={kit} design={design} armed={armed} pointAt={pointAt} explain={!running && !tip && Object.values(parts).every(({ kind }) => kit.components[kind].fixed)} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
 
       {readingBrief && <BriefDialog brief={brief} onClose={() => setReadingBrief(false)} />}
       {comparing && compared?.type === 'compare' && (

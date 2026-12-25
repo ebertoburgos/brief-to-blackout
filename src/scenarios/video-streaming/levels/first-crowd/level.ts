@@ -150,7 +150,7 @@ export default {
     { text: 'Give viewers a path to a server', done: (design) => reachable(design).length > 0 },
     { text: 'Connect the servers to a database and to file storage', done: storesConnected },
     { text: 'Make sure that one crash does not stop the site', done: (design) => reachable(design).length > 1 },
-    { text: 'Add monitoring, so you can see what happens', done: (design) => has(design, 'monitoring') },
+    { text: 'Add monitoring, so you can see what happens', on: 'monitoring', done: (design) => has(design, 'monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: (_, asked) => [

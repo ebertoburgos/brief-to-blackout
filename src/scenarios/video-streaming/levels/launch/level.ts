@@ -142,14 +142,14 @@ export default {
   ],
   users: { one: 'viewer', many: 'viewers' },
   guide: [
-    { text: 'Drag the app server next to your viewers', done: (design) => has(design, 'app') },
-    { text: 'Pull a line from viewers to the server', done: (design) => connected(design, 'viewers', 'app') },
-    { text: 'Click the app server to see its settings', done: (_, opened) => opened.has('app') },
+    { text: 'Drag the app server next to your viewers', on: 'app', done: (design) => has(design, 'app') },
+    { text: 'Pull a line from viewers to the server', on: 'viewers', done: (design) => connected(design, 'viewers', 'app') },
+    { text: 'Click the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
   ],
   toDo: [
-    { text: 'Connect the viewers to an app server', done: (design) => connected(design, 'viewers', 'app') },
-    { text: 'Open the server and decide where videos and accounts are kept', done: (_, opened) => opened.has('app') },
-    { text: 'Add monitoring, so you can see what happens', done: (design) => has(design, 'monitoring') },
+    { text: 'Connect the viewers to an app server', on: 'app', done: (design) => connected(design, 'viewers', 'app') },
+    { text: 'Open the server and decide where videos and accounts are kept', on: 'app', done: (design, opened) => opened.has('app') || connected(design, 'app', 'storage') || connected(design, 'app', 'database') },
+    { text: 'Add monitoring, so you can see what happens', on: 'monitoring', done: (design) => has(design, 'monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: (_, asked) => [

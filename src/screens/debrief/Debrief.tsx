@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { FIRST_RUN } from '../../engine/plan';
 import type { Moment } from '../../engine/run';
-import { maxScore, starLevels, type Score } from '../../engine/score';
+import { POINTS, maxScore, starLevels, type Score } from '../../engine/score';
 import type { Status } from '../../engine/signal';
+import { Backdrop } from '../../ui/Backdrop';
 import { StatusMark } from '../../ui/Icon';
 import { Moves, type Move } from '../../ui/Moves';
 import type { Attempt } from '../../storage/progress';
@@ -41,6 +43,8 @@ export function Stars({ count }: { count: number }) {
   );
 }
 
+const runName = (code: string) => (code === FIRST_RUN ? 'Standard run' : `Surprise run ${code}`);
+
 function summary({ total, stars }: Score, starLevels: number[]) {
   if (stars === 3) return 'Passed with all three stars.';
   const missing = starLevels[stars] - total;
@@ -56,6 +60,8 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
   const [open, setOpen] = useState<Moment | null>(null);
   const [explained, setExplained] = useState(false);
   const passed = score.stars > 0;
+  /** New problems only help a player who has passed the level with the standard ones. */
+  const canSurprise = passed || attempts.some((attempt) => attempt.stars > 0);
   const lesson = level.lesson(run, firstDesign, score);
   const real = level.risks.filter((risk) => risk.problem);
   const foreseen = real.filter((risk) => brief.risks.includes(risk.id)).length;
@@ -65,11 +71,15 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
   const levelMap: Move = { icon: 'levels', name: 'Levels', onClick: () => onGo('map') };
   const improve: Move = { icon: 'retry', name: 'Play again', onClick: onAgain };
   const moves = {
-    main: passed ? (onNext ? { name: 'Next level', onClick: onNext } : { ...levelMap, name: 'Choose next level' }) : { ...improve, name: 'Fix it and try again' },
+    main: passed
+      ? onNext
+        ? { name: 'Next level', onClick: onNext }
+        : { ...levelMap, name: 'Choose next level' }
+      : { ...improve, name: 'Fix it and try again' },
     others: [
       ...(passed ? [improve] : []),
       ...(passed && !onNext ? [] : [levelMap]),
-      { icon: 'shuffle', name: 'Surprise run', onClick: onReplay },
+      ...(canSurprise ? [{ icon: 'shuffle', name: 'Surprise run', onClick: onReplay } as const] : []),
       { icon: 'scenarios', name: 'Scenarios', onClick: () => onGo('scenarios') },
       { icon: 'home', name: 'Main menu', onClick: () => onGo('title') },
     ] satisfies Move[],
@@ -92,10 +102,14 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
         {lines.map((line) => (
           <li key={line.text}>
             <span>{line.text}</span>
-            <strong className={line.points > 0 ? 'gain' : 'loss'}>
-              {line.points > 0 ? '+' : line.points < 0 ? '−' : ''}
-              {Math.abs(line.points)}
-            </strong>
+            {line.points === 0 ? (
+              <span className="muted zero">0 of {POINTS}</span>
+            ) : (
+              <strong className={line.points > 0 ? 'gain' : 'loss'}>
+                {line.points > 0 ? '+' : '−'}
+                {Math.abs(line.points)}
+              </strong>
+            )}
           </li>
         ))}
       </ul>
@@ -104,6 +118,7 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
 
   return (
     <div className="debrief-screen">
+      <Backdrop mood="calm" />
       <TopBar stage="Debrief" onGo={onGo} />
       <main className="debrief">
         <header>
@@ -114,18 +129,42 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
             </h1>
             <p>{summary(score, starLevels(level))}</p>
           </div>
-          <Moves {...moves} />
+          <Moves {...moves} quiet={!passed && !explained} />
         </header>
+
+        <section className="panel wide lesson">
+          <h2>What to learn from this run</h2>
+          {!brief.skipped && (
+            <p>
+              {brief.risks.length > 0 ? `You foresaw ${foreseen} of the ${real.length} problems.` : 'You did not name any risks before you built.'}
+            </p>
+          )}
+          {unasked.length > 0 && <p>You never asked: “{unasked.map((question) => question.text).join('” or “')}”</p>}
+          {explained || passed ? (
+            <>
+              <p>
+                <strong>{lesson.missed}</strong> {lesson.explanation}
+              </p>
+              <p className="interview">
+                <small>An interviewer would ask</small>
+                {lesson.interview}
+              </p>
+            </>
+          ) : (
+            <>
+              <p>Do you want to find the cause yourself first? Your run and your points below have the clues.</p>
+              <button type="button" className="primary" onClick={() => setExplained(true)}>
+                Show me the cause
+              </button>
+            </>
+          )}
+        </section>
 
         <section className="panel wide">
           <h2>Your run</h2>
           <div className="run-line">
             {broken.map(({ from, to }) => (
-              <span
-                key={from}
-                className="broken"
-                style={{ left: `${(from / duration) * 100}%`, width: `${((to - from) / duration) * 100}%` }}
-              />
+              <span key={from} className="broken" style={{ left: `${(from / duration) * 100}%`, width: `${((to - from) / duration) * 100}%` }} />
             ))}
             {run.moments.map((moment) => (
               <button
@@ -155,45 +194,21 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
           )}
         </section>
 
-        {group('What earned points', score.lines.filter((line) => line.points > 0))}
-        {group('What cost points', score.lines.filter((line) => line.points <= 0))}
-
-        <section className="panel">
-          <h2>What to learn from this run</h2>
-          {!brief.skipped && (
-            <p>
-              {brief.risks.length > 0
-                ? `You foresaw ${foreseen} of the ${real.length} problems.`
-                : 'You did not name any risks before you built.'}
-            </p>
-          )}
-          {unasked.length > 0 && <p>You never asked: “{unasked.map((question) => question.text).join('” or “')}”</p>}
-          {explained || passed ? (
-            <>
-              <p>
-                <strong>{lesson.missed}</strong> {lesson.explanation}
-              </p>
-              <p className="interview">
-                <small>An interviewer would ask</small>
-                {lesson.interview}
-              </p>
-            </>
-          ) : (
-            <p>
-              Try to find the cause yourself first, or{' '}
-              <button type="button" className="link" onClick={() => setExplained(true)}>
-                explain it
-              </button>
-            </p>
-          )}
-        </section>
+        {group(
+          'What earned points',
+          score.lines.filter((line) => line.points > 0),
+        )}
+        {group(
+          'What you missed',
+          score.lines.filter((line) => line.points <= 0),
+        )}
 
         <section className="panel">
           <h2>Your attempts</h2>
           <table>
             <thead>
               <tr>
-                <th>Run code</th>
+                <th>Run</th>
                 <th>Score</th>
                 <th>Cost per hour</th>
                 <th>Slowest second</th>
@@ -206,7 +221,7 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
                 .map((attempt, index) => (
                   <tr key={attempts.length - index}>
                     <td>
-                      {attempt.code}
+                      {runName(attempt.code)}
                       {index === 0 && ' (this run)'}
                     </td>
                     <td>{attempt.score}</td>
@@ -217,7 +232,8 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
             </tbody>
           </table>
           <p className="muted">
-            {passed ? '“Play again”' : '“Fix it and try again”'} repeats run {code} exactly. “Surprise run” changes the order and timing.
+            {passed ? '“Play again”' : '“Fix it and try again”'} repeats {code === FIRST_RUN ? 'the standard run' : `run ${code}`} exactly.
+            {canSurprise && ' “Surprise run” changes the order and timing.'}
           </p>
         </section>
       </main>

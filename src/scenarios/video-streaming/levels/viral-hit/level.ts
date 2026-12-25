@@ -126,7 +126,7 @@ export default {
     { text: 'Make room for 16,000 requests per second on your servers', done: (design) => get<number>(design, 'app', 'count') * serverSizes.requestsPerSecond.L > 16000 },
     { text: 'Decide who tells the followers', done: (design) => notifiedBy(design) !== 'servers' },
     { text: 'Decide where the watch history goes', done: usesHistory },
-    { text: 'Open the settings of your cache', done: (_, opened) => opened.has('cache') },
+    { text: 'Open the settings of your cache', on: 'cache', done: (_, opened) => opened.has('cache') },
     { text: 'Choose what to watch, then press Run', done: () => false },
   ],
   needs: (kind) =>

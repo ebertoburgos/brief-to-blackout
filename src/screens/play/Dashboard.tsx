@@ -57,7 +57,7 @@ export function Dashboard({ run, watched, slots, onChooseSignals }: Props) {
     return (
       <section className="dashboard empty" aria-label="Monitoring dashboard">
         <strong>No dashboard</strong>
-        <span>You cannot see what happens inside. Add monitoring from the tray below, and choose what it watches.</span>
+        <span>You cannot see what happens inside until monitoring runs.</span>
       </section>
     );
   }

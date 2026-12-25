@@ -1,24 +1,31 @@
 import { useState } from 'react';
+import { Backdrop } from '../../ui/Backdrop';
 import { Dialog } from '../../ui/Dialog';
 import { Icon } from '../../ui/Icon';
+import { isSurprise, type NextUp } from './next-up';
 import { countAttempts, type Progress, type Settings } from '../../storage/progress';
 import { Skyline } from './Skyline';
 import './title.css';
 
 interface Props {
   progress: Progress;
+  /** The level that Continue opens, if the player has started something. */
+  next?: NextUp;
+  /** Whether a level has been passed, so that there is something to replay. */
+  canSurprise: boolean;
+  onContinue: (next: NextUp) => void;
   onStart: () => void;
   onSurprise: () => void;
   onChange: (change: Partial<Settings>) => void;
   onClear: () => void;
 }
 
-export function Title({ progress, onStart, onSurprise, onChange, onClear }: Props) {
+export function Title({ progress, next, canSurprise, onContinue, onStart, onSurprise, onChange, onClear }: Props) {
   const [open, setOpen] = useState<'how' | 'options' | null>(null);
-  const started = countAttempts(progress) > 0;
 
   return (
     <main className="title-screen">
+      <Backdrop mood="calm" />
       <div className="title-menu">
         <h1>
           Brief <span>to</span> Blackout
@@ -27,14 +34,25 @@ export function Title({ progress, onStart, onSurprise, onChange, onClear }: Prop
           Every client needs a different system. Find out what they need, design the architecture, then keep it alive when real traffic hits.
         </p>
         <nav aria-label="Main menu">
-          <button type="button" className="primary" onClick={onStart}>
-            <strong>{started ? 'Continue' : 'Start game'}</strong>
-            <small>Choose a scenario, then grow the client’s system level by level</small>
+          {next && (
+            <button type="button" className="primary" onClick={() => onContinue(next)}>
+              <strong>Continue</strong>
+              <small>
+                {next.scenario.name}, level {next.info.number}: {next.info.name}
+                {isSurprise(next) && ' (surprise run)'}
+              </small>
+            </button>
+          )}
+          <button type="button" className={next ? '' : 'primary'} onClick={onStart}>
+            <strong>{next ? 'Choose a scenario' : 'Start game'}</strong>
+            <small>{next ? 'Go to any client and any level' : 'Choose a client, then grow their system level by level'}</small>
           </button>
-          <button type="button" onClick={onSurprise}>
-            <strong>Surprise run</strong>
-            <small>Play a level without the client, with problems in a random order</small>
-          </button>
+          {canSurprise && (
+            <button type="button" onClick={onSurprise}>
+              <strong>Surprise run</strong>
+              <small>Replay a level you passed, with problems in a new order</small>
+            </button>
+          )}
           <button type="button" className="small" onClick={() => setOpen('how')}>
             How to play
           </button>
@@ -42,6 +60,7 @@ export function Title({ progress, onStart, onSurprise, onChange, onClear }: Prop
             Options
           </button>
         </nav>
+        <p className="needs-room">You design on a wide board, so please play on a laptop or a larger screen.</p>
       </div>
       <Skyline />
       {open === 'how' && <HowToPlay onClose={() => setOpen(null)} />}

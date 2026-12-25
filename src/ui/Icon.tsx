@@ -135,6 +135,8 @@ const shapes = {
     </>
   ),
   menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
+  next: <path d="M3 10h13M11 5l5 5-5 5" />,
+  debrief: <path d="M4 2h12v16H4zM7 6h6M7 10h6M7 14h3" />,
   retry: <path d="M4 3v4h4M4.5 7a7 7 0 1 1-1.3 5" />,
   shuffle: <path d="M2 5h3l8 10h5M2 15h3l2.5-3M10.5 8l2.5-3h5M15.5 2.5L18 5l-2.5 2.5M15.5 12.5L18 15l-2.5 2.5" />,
   levels: (

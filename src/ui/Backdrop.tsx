@@ -1,3 +1,4 @@
+import { memo, type CSSProperties } from 'react';
 import './backdrop.css';
 
 const WIDTH = 1600;
@@ -53,27 +54,34 @@ function Lights({ rack, seed }: { rack: Rack; seed: number }) {
   });
 }
 
-/** The room behind the menus: a skyline of servers with traffic between them. */
-export function Backdrop() {
+interface Props {
+  /** After a run, the lights of the city go out or come back on. Behind the board, they stay dim and still. */
+  mood?: 'lit' | 'dark' | 'calm';
+}
+
+/** The room behind the screens: a skyline of servers with traffic between them. */
+export const Backdrop = memo(function Backdrop({ mood }: Props) {
   return (
-    <div className="backdrop" aria-hidden="true">
+    <div className={mood ? `backdrop ${mood}` : 'backdrop'} aria-hidden="true">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice">
-        <g className="links">
-          {links.map((path, index) => (
-            <g key={path}>
-              <path d={path} />
-              {[0, 1].map((dot) => (
-                <circle key={dot} r="3.5">
-                  <animateMotion dur="7s" begin={`${-index * 1.3 - dot * 3.5}s`} repeatCount="indefinite" path={path} />
-                </circle>
-              ))}
-            </g>
-          ))}
-        </g>
+        {!mood && (
+          <g className="links">
+            {links.map((path, index) => (
+              <g key={path}>
+                <path d={path} />
+                {[0, 1].map((dot) => (
+                  <circle key={dot} r="3.5">
+                    <animateMotion dur="7s" begin={`${-index * 1.3 - dot * 3.5}s`} repeatCount="indefinite" path={path} />
+                  </circle>
+                ))}
+              </g>
+            ))}
+          </g>
+        )}
         {[far, near].map((racks, layer) => (
           <g key={layer} className={layer === 0 ? 'far' : 'near'}>
             {racks.map((rack, index) => (
-              <g key={index}>
+              <g key={index} className="tower" style={{ '--turn': spread(index * 5 + layer) } as CSSProperties}>
                 <rect className="rack" x={rack.x} y={HEIGHT - rack.height} width={rack.width} height={rack.height + 10} rx="6" />
                 <Lights rack={rack} seed={index + layer * 40} />
               </g>
@@ -83,4 +91,4 @@ export function Backdrop() {
       </svg>
     </div>
   );
-}
+});

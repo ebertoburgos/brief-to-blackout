@@ -81,7 +81,7 @@ export default {
   guide: [],
   toDo: [
     { text: 'Connect the visitors to a server', done: (design) => connected(design, 'visitors', 'app') },
-    { text: 'Add monitoring, so you can see what happens', done: (design) => has(design, 'monitoring') },
+    { text: 'Add monitoring, so you can see what happens', on: 'monitoring', done: (design) => has(design, 'monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   // Only used by components with types to compare, such as a database.

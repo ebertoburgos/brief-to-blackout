@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { Backdrop } from '../../ui/Backdrop';
 import { StatusMark } from '../../ui/Icon';
 import { Moves, type Move } from '../../ui/Moves';
 import { maxScore, starLevels, type Score } from '../../engine/score';
@@ -32,6 +33,8 @@ interface Props {
   earlier: Attempt[];
   onDebrief: () => void;
   onRetry: () => void;
+  /** Opens the next level. Missing when there is none. */
+  onNext?: () => void;
   onGo: (place: Place) => void;
 }
 
@@ -70,6 +73,7 @@ export function Finale(props: Props) {
   const Ending = props.score.stars > 0 ? Win : Loss;
   return (
     <div className="finale-screen" onClick={done ? undefined : skip}>
+      <Backdrop mood={props.score.stars > 0 ? 'lit' : 'dark'} />
       <Ending {...props} shownScore={shownScore} done={done} />
       {!done && <p className="skip muted">Click or press Space to skip</p>}
     </div>
@@ -169,10 +173,14 @@ function Loss(props: EndingProps) {
   );
 }
 
-function endingMoves({ onDebrief, onRetry, onGo }: Props, main: string, retry: string) {
+function endingMoves({ score, onDebrief, onRetry, onNext, onGo }: Props, debrief: string, retry: string) {
+  // With all three stars there is little left to learn here. Otherwise the debrief comes first.
+  const goOn = score.stars === 3 && onNext;
   return {
-    main: { name: main, onClick: onDebrief },
+    main: goOn ? { name: 'Next level', onClick: goOn } : { name: debrief, onClick: onDebrief },
     others: [
+      ...(goOn ? [{ icon: 'debrief', name: 'Debrief', onClick: onDebrief } as const] : []),
+      ...(!goOn && score.stars > 0 && onNext ? [{ icon: 'next', name: 'Next level', onClick: onNext } as const] : []),
       { icon: 'retry', name: retry, onClick: onRetry },
       { icon: 'levels', name: 'Levels', onClick: () => onGo('map') },
       { icon: 'scenarios', name: 'Scenarios', onClick: () => onGo('scenarios') },

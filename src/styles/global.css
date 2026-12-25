@@ -4,9 +4,21 @@
   --line: #2b3c4e;
   --text: #e8eef4;
   --muted: #93a5b8;
+  /* The next step, and anything healthy. Nothing else uses it, so it always means one of the two. */
   --accent: #35d0ba;
+  /* Things that are chosen, and things to pull a line from. */
+  --chosen: #e8eef4;
+  --edge: #8ba3b8;
   --warning: #ffb84d;
   --danger: #ff7272;
+
+  /* The only text sizes. */
+  --text-small: 0.94rem;
+  --text-base: 1rem;
+  --text-large: 1.2rem;
+  --text-title: 1.6rem;
+  --text-display: 2.4rem;
+  --text-hero: clamp(3rem, 6vw, 5rem);
 
   color-scheme: dark;
   font-family: Inter, system-ui, sans-serif;
@@ -24,7 +36,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
@@ -45,7 +57,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--edge);
 }
 
 button:disabled {
@@ -65,8 +77,15 @@ button:disabled {
   padding: 0.2rem 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--text);
   font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
 .link.danger {
@@ -104,22 +123,51 @@ button:disabled {
 
 .stages {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
   margin: 0 0 0 1rem;
   padding: 0;
   color: var(--muted);
   list-style: none;
 }
 
+/* A line of steps, and not a row of tabs: the player moves along it by playing. */
 .stages li {
-  padding: 0.3rem 0.8rem;
-  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.stages li + li::before {
+  content: '';
+  width: 1.6rem;
+  margin: 0 0.25rem;
+  border-top: 2px solid var(--line);
+}
+
+.stages span {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.stages .done span {
+  border-color: transparent;
+  color: var(--text);
+  font-size: var(--text-small);
 }
 
 .stages [aria-current] {
-  background: var(--accent);
-  color: var(--background);
+  color: var(--text);
   font-weight: 600;
+}
+
+.stages [aria-current] span {
+  border-color: var(--text);
+  background: var(--text);
 }
 
 .targets {
@@ -132,7 +180,7 @@ button:disabled {
 
 .targets h2 {
   margin: 0 0 0.75rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .targets dl {
@@ -141,30 +189,33 @@ button:disabled {
 
 .targets dl > div {
   position: relative;
-  margin-bottom: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+  margin-bottom: 0.55rem;
   padding-right: 1.75rem;
 }
 
 .targets dt {
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--text-small);
 }
 
 .targets dd {
-  margin: 0.15rem 0 0;
+  margin: 0;
   font-weight: 500;
 }
 
 .targets dd small {
   display: block;
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 
 .targets dl .status {
   position: absolute;
-  top: 1.2rem;
+  top: 0.1rem;
   right: 0;
 }
 
@@ -198,10 +249,6 @@ button:disabled {
   stroke-width: 1.5;
 }
 
-.chat {
-  flex: 1;
-}
-
 .chat p {
   width: fit-content;
   max-width: 34rem;
@@ -219,10 +266,8 @@ button:disabled {
 
 .mission {
   margin-bottom: 1rem;
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--background);
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .mission h2 {
@@ -230,8 +275,8 @@ button:disabled {
 }
 
 .mission p {
-  margin: 0 0 0.5rem;
-  line-height: 1.4;
+  margin: 0 0 0.2rem;
+  line-height: 1.35;
 }
 
 .dialog {
@@ -255,7 +300,7 @@ button:disabled {
 
 .dialog h3 {
   margin: 1.25rem 0 0.5rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .dialog footer {
@@ -305,6 +350,11 @@ button:disabled {
   margin-top: 0.6rem;
 }
 
+.game-menu .danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .game-menu p {
   margin: 1.2rem 0 0.4rem;
 }
@@ -324,7 +374,7 @@ button:disabled {
 .main-move {
   width: 100%;
   min-height: 3.2rem;
-  font-size: 1.15rem;
+  font-size: var(--text-large);
   font-weight: 700;
 }
 
@@ -336,7 +386,7 @@ button:disabled {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 0.93rem;
+  font-size: var(--text-small);
 }
 
 .round-move span {
@@ -347,12 +397,12 @@ button:disabled {
   border: 2px solid var(--line);
   border-radius: 50%;
   background: var(--background);
-  color: var(--accent);
+  color: var(--text);
   transition: transform 0.15s;
 }
 
 .round-move:hover span {
-  border-color: var(--accent);
+  border-color: var(--text);
   transform: scale(1.1);
 }
 
@@ -360,4 +410,16 @@ button:disabled {
   max-width: 36rem;
   margin: 20vh auto 0;
   padding: 0 1rem;
+}
+
+/* Behind a level, the city stays in the background. */
+.backdrop.calm svg {
+  opacity: 0.4;
+}
+
+/* What the current step is about, on the board and in the tray. */
+.point-at.point-at .card,
+.tray .point-at.point-at {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(53 208 186 / 30%);
 }

@@ -176,7 +176,7 @@ export default {
     { text: 'Bring videos closer to the viewers', done: usesCdn },
     { text: 'Find a home for searches by title', done: usesIndex },
     { text: 'Decide how pages get fast in Asia and South America', done: (design) => usesRouter(design) || design.parts.cdn?.settings.keeps === 'pages' },
-    { text: 'Choose what to watch, and think of the copies too', done: (_, opened) => opened.has('monitoring') },
+    { text: 'Choose what to watch, and think of the copies too', on: 'monitoring', done: (_, opened) => opened.has('monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: () => [

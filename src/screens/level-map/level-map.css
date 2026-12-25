@@ -19,7 +19,7 @@
 
 .level-map h1 {
   margin: 0.5rem 0 0;
-  font-size: 1.6rem;
+  font-size: var(--text-title);
 }
 
 .level-map .total {
@@ -112,14 +112,34 @@
   border-radius: 50%;
   background: var(--panel);
   color: var(--muted);
-  font-size: 1.5rem;
+  font-size: var(--text-title);
   font-weight: 700;
 }
 
 .level-map .live .node {
+  border-color: var(--edge);
+  color: var(--text);
+}
+
+.level-map .passed .node {
+  border-color: var(--accent);
+}
+
+.level-map .next .node {
   border-color: var(--accent);
   background: var(--accent);
+  box-shadow: 0 0 1.6rem rgb(53 208 186 / 55%);
   color: var(--background);
+}
+
+.level-map svg + ol .up-next {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.level-map .start-over {
+  width: 100%;
+  margin-top: 0.6rem;
 }
 
 .level-map svg + ol button:hover .node,
@@ -138,7 +158,7 @@
 
 .level-map svg + ol small {
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--text-small);
 }
 
 .difficulty {
@@ -146,7 +166,7 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: var(--text-small);
 }
 
 .bars {
@@ -181,18 +201,18 @@
 
 .level-map section .chapter {
   margin: 0;
-  color: var(--accent);
+  color: var(--muted);
   font-weight: 600;
 }
 
 .level-map h2 {
   margin: 0 0 0.4rem;
-  font-size: 1.4rem;
+  font-size: var(--text-title);
 }
 
 .level-map h3 {
   margin: 1.1rem 0 0;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .level-map h3 + p {

@@ -6,12 +6,11 @@
   gap: 4rem;
   min-height: 100vh;
   padding: 2rem;
-  background: radial-gradient(circle at 75% 50%, #14283a, var(--background) 60%);
 }
 
 .title-screen h1 {
   margin: 0;
-  font-size: clamp(3rem, 5.5vw, 4.6rem);
+  font-size: var(--text-hero);
   font-weight: 800;
   line-height: 1;
 }
@@ -22,7 +21,7 @@
 
 .pitch {
   margin: 1.25rem 0 2rem;
-  font-size: 1.15rem;
+  font-size: var(--text-large);
   line-height: 1.5;
 }
 
@@ -45,11 +44,11 @@
 
 .title-menu nav strong {
   display: block;
-  font-size: 1.2rem;
+  font-size: var(--text-large);
 }
 
 .title-menu nav small {
-  font-size: 0.93rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 
@@ -125,6 +124,19 @@
   }
 }
 
+.needs-room {
+  display: none;
+  margin: 1rem 0 0;
+  color: var(--warning);
+}
+
+/* The narrowest window that a level fits in. */
+@media (max-width: 61.99rem) {
+  .needs-room {
+    display: block;
+  }
+}
+
 .how {
   display: grid;
   gap: 1rem;
@@ -160,7 +172,7 @@
 .option-row small {
   display: block;
   color: var(--muted);
-  font-size: 0.93rem;
+  font-size: var(--text-small);
 }
 
 .option-row input {

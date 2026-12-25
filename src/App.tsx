@@ -15,10 +15,12 @@ import { LoadingLevel } from './screens/LoadingLevel';
 import { OpenLevelContext, type OpenLevel } from './screens/open-level';
 import { Play, type FinishedRun } from './screens/play/Play';
 import { Scenarios } from './screens/scenarios/Scenarios';
+import { standing } from './screens/scenarios/standing';
+import { nextUp } from './screens/title/next-up';
 import { Title } from './screens/title/Title';
 import { emptyBrief, Understand, type Brief } from './screens/understand/Understand';
-import { clearDraft, loadDraft, saveDraft } from './storage/draft';
-import { addAttempt, attemptsOn, changeSettings, clearAttempts, designFrom, loadProgress, type Attempt, type Settings } from './storage/progress';
+import { clearDraft, hasDraft, lastDraft, loadDraft, saveDraft } from './storage/draft';
+import { addAttempt, attemptsOn, changeSettings, clearAttempts, designFrom, loadProgress, starsOn, type Attempt, type Progress, type Settings } from './storage/progress';
 
 type Screen =
   | { name: 'title' }
@@ -26,11 +28,11 @@ type Screen =
   | { name: 'map'; scenario: Scenario; info: LevelInfo }
   | { name: 'loading'; scenario: Scenario; info: LevelInfo; code: string; failed?: boolean }
   | { name: 'understand'; open: OpenLevel }
-  | { name: 'play'; open: OpenLevel; design: Design; code: string; hints?: string[]; notice?: string }
+  | { name: 'play'; open: OpenLevel; design: Design; code: string; hints?: string[]; opened?: string[]; notice?: string }
   | { name: 'finale'; open: OpenLevel; run: FinishedRun; score: Score; earlier: Attempt[] }
   | { name: 'debrief'; open: OpenLevel; run: FinishedRun; score: Score };
 
-const noHints: string[] = [];
+const none: string[] = [];
 
 /** A surprise run skips the client, so the player starts with every answer. */
 const fullBrief = (level: Level): Brief => ({
@@ -96,11 +98,11 @@ function useAddress(screen: Screen, onOpen: (screen: Screen) => void): number {
   return leaveRequests;
 }
 
-/** A level to play without its client: one the player knows, or else the first one. */
-function surpriseLevel(played: (scenario: string, level: string) => boolean): { scenario: Scenario; info: LevelInfo } | undefined {
-  const ready = scenarios.flatMap((scenario) => scenario.levels.filter((info) => info.load).map((info) => ({ scenario, info })));
-  const known = ready.filter(({ scenario, info }) => played(scenario.id, info.id));
-  return known[Math.floor(Math.random() * known.length)] ?? ready[0];
+/** The levels that can be replayed without their client, because the player has passed them. */
+function passedLevels(progress: Progress): { scenario: Scenario; info: LevelInfo }[] {
+  return scenarios.flatMap((scenario) =>
+    scenario.levels.filter(({ id, load }) => load && starsOn(progress, scenario.id, [id]) > 0).map((info) => ({ scenario, info })),
+  );
 }
 
 /** The design a level opens with, which can be the one the player passed the level before with. */
@@ -127,7 +129,7 @@ export function App() {
         const open = { scenario, info, level };
         const draft = loadDraft({ scenario: scenario.id, level: info.id, code }, level);
         setBrief(draft?.brief ?? (code === FIRST_RUN ? emptyBrief : fullBrief(level)));
-        if (draft?.design) setScreen({ name: 'play', open, design: draft.design, code, hints: draft.hints, notice: 'Your design is back as you left it.' });
+        if (draft?.design) setScreen({ name: 'play', open, design: draft.design, code, hints: draft.hints, opened: draft.opened, notice: 'Your design is back as you left it.' });
         else setScreen(code === FIRST_RUN ? { name: 'understand', open } : { name: 'play', open, ...firstDesignFor(open), code });
       },
       () => !left && setScreen({ ...screen, failed: true }),
@@ -138,24 +140,35 @@ export function App() {
   }, [screen]);
 
   useEffect(() => {
-    if (screen.name !== 'understand') return;
+    // Only looking at a level does not start it.
+    if (screen.name !== 'understand' || (brief.asked.length === 0 && brief.estimate === null && brief.risks.length === 0)) return;
     const { scenario, info } = screen.open;
     saveDraft({ scenario: scenario.id, level: info.id, code: FIRST_RUN, brief, hints: [] });
   }, [screen, brief]);
 
   const change = useCallback((part: Partial<Settings>) => setProgress(changeSettings(part)), []);
   const finishGuide = useCallback(() => change({ guideDone: true }), [change]);
-  const showMap = (scenario: Scenario, info = firstPlayable(scenario) ?? scenario.levels[0]) => setScreen({ name: 'map', scenario, info });
+  const showMap = (scenario: Scenario, info = standing(progress, scenario).next ?? firstPlayable(scenario) ?? scenario.levels[0]) =>
+    setScreen({ name: 'map', scenario, info });
+  /** Opens a level where the player left it, or from the beginning. */
+  const openLevel = (scenario: Scenario, info: LevelInfo, code = FIRST_RUN, again = false) => {
+    if (again) clearDraft({ scenario: scenario.id, level: info.id, code });
+    setScreen({ name: 'loading', scenario, info, code });
+  };
 
   switch (screen.name) {
-    case 'title':
+    case 'title': {
+      const passed = passedLevels(progress);
       return (
         <Title
           progress={progress}
+          next={nextUp(progress, scenarios, lastDraft())}
+          canSurprise={passed.length > 0}
+          onContinue={({ scenario, info, code }) => openLevel(scenario, info, code)}
           onStart={() => setScreen({ name: 'scenarios' })}
           onSurprise={() => {
-            const found = surpriseLevel((scenario, level) => attemptsOn(progress, scenario, level).length > 0);
-            if (found) setScreen({ name: 'loading', ...found, code: newRunCode() });
+            const { scenario, info } = passed[Math.floor(Math.random() * passed.length)];
+            openLevel(scenario, info, newRunCode());
           }}
           onChange={change}
           onClear={() => {
@@ -164,18 +177,22 @@ export function App() {
           }}
         />
       );
+    }
     case 'scenarios':
-      return <Scenarios progress={progress} onChoose={showMap} onLeave={() => setScreen({ name: 'title' })} />;
+      return <Scenarios progress={progress} onChoose={(scenario) => showMap(scenario)} onLeave={() => setScreen({ name: 'title' })} />;
     case 'map':
       return (
         <LevelMap
           scenario={screen.scenario}
           selected={screen.info}
+          next={standing(progress, screen.scenario).next}
+          started={hasDraft({ scenario: screen.scenario.id, level: screen.info.id, code: FIRST_RUN })}
           progress={progress}
           onShow={(info) => showMap(screen.scenario, info)}
           onScenarios={() => setScreen({ name: 'scenarios' })}
           onMenu={() => setScreen({ name: 'title' })}
-          onPlay={() => setScreen({ name: 'loading', scenario: screen.scenario, info: screen.info, code: FIRST_RUN })}
+          onPlay={() => openLevel(screen.scenario, screen.info)}
+          onStartOver={() => openLevel(screen.scenario, screen.info, FIRST_RUN, true)}
         />
       );
     case 'loading':
@@ -192,13 +209,11 @@ export function App() {
   const { scenario, info, level } = open;
   const attempts = attemptsOn(progress, scenario.id, info.id);
   const go = (place: Place) => {
-    // The game menu says that leaving gives up this design.
-    clearDraft();
     if (place === 'map') showMap(scenario, info);
     else setScreen(screenFor({ page: place }));
   };
   const finishRun = (finished: FinishedRun) => {
-    const { run, firstDesign, hints } = finished;
+    const { run, firstDesign, hints, opened } = finished;
     const score = scoreRun(level, run, firstDesign, hints);
     const attempt = {
       code: run.plan.code,
@@ -207,13 +222,17 @@ export function App() {
       cost: run.averageCost,
       slowestMs: Math.round(Math.max(...run.seconds.map((second) => second.metrics.speedMs))),
     };
-    clearDraft();
+    const place = { scenario: scenario.id, level: info.id, code: run.plan.code };
+    // After a loss the design waits, so that the player can improve it later.
+    if (score.stars > 0) clearDraft(place);
+    else saveDraft({ ...place, brief, design: run.target, hints: [], opened });
     setProgress(addAttempt(scenario.id, info.id, attempt, run.target));
     setScreen({ name: 'finale', open, run: finished, score, earlier: attempts });
   };
-  const playAgain = ({ run }: FinishedRun, code: string) => setScreen({ name: 'play', open, design: run.target, code });
+  const playAgain = ({ run, opened }: FinishedRun, code: string) => setScreen({ name: 'play', open, design: run.target, code, opened });
 
   const next = scenario.levels[scenario.levels.indexOf(info) + 1];
+  const onNext = next?.load && (() => openLevel(scenario, next));
 
   const inside = () => {
     switch (screen.name) {
@@ -224,6 +243,7 @@ export function App() {
             onChange={setBrief}
             onDone={() => setScreen({ name: 'play', open, ...firstDesignFor(open), code: FIRST_RUN })}
             onGo={go}
+            onRestart={() => openLevel(scenario, info, FIRST_RUN, true)}
           />
         );
       case 'play':
@@ -232,7 +252,8 @@ export function App() {
             startDesign={screen.design}
             brief={brief}
             code={screen.code}
-            usedHints={screen.hints ?? noHints}
+            usedHints={screen.hints ?? none}
+            seen={screen.opened ?? none}
             notice={screen.notice}
             showGuide={!progress.settings.guideDone}
             pauseOnProblem={progress.settings.pauseOnProblem}
@@ -240,6 +261,7 @@ export function App() {
             onFinish={finishRun}
             leaveRequests={leaveRequests}
             onGo={go}
+            onRestart={() => openLevel(scenario, info, screen.code, true)}
           />
         );
       case 'finale': {
@@ -251,6 +273,7 @@ export function App() {
             earlier={earlier}
             onDebrief={() => setScreen({ name: 'debrief', open, run, score })}
             onRetry={() => playAgain(run, run.run.plan.code)}
+            onNext={onNext}
             onGo={go}
           />
         );
@@ -265,7 +288,7 @@ export function App() {
             attempts={attempts}
             onAgain={() => playAgain(run, run.run.plan.code)}
             onReplay={() => playAgain(run, newRunCode())}
-            onNext={next?.load && (() => setScreen({ name: 'loading', scenario, info: next, code: FIRST_RUN }))}
+            onNext={onNext}
             onGo={go}
           />
         );

@@ -137,10 +137,10 @@ export default {
   users: { one: 'rider', many: 'riders' },
   guide: [],
   toDo: [
-    { text: 'Connect riders and drivers to a dispatch server', done: (design) => ['riders', 'drivers'].every((from) => connected(design, from, 'app')) },
+    { text: 'Connect riders and drivers to a dispatch server', on: 'app', done: (design) => ['riders', 'drivers'].every((from) => connected(design, from, 'app')) },
     { text: 'Give the server a place for rides, and one for positions', done: (design) => !kit.check(design).blocking },
-    { text: 'Open the server and decide how it books a driver', done: (_, opened) => opened.has('app') },
-    { text: 'Add monitoring, so you can see what happens', done: (design) => has(design, 'monitoring') },
+    { text: 'Open the server and decide how it books a driver', on: 'app', done: (_, opened) => opened.has('app') },
+    { text: 'Add monitoring, so you can see what happens', on: 'monitoring', done: (design) => has(design, 'monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: (_, asked) => [

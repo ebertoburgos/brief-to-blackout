@@ -13,7 +13,7 @@
 
 .finale h1 {
   margin: 0;
-  font-size: clamp(3rem, 7vw, 5rem);
+  font-size: var(--text-hero);
   font-weight: 800;
   line-height: 1.1;
 }
@@ -35,7 +35,7 @@
 
 .finale h2 {
   margin: 1.5rem 0 0.6rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .finale ul {
@@ -71,7 +71,7 @@
 .big-stars {
   margin-top: 1rem;
   color: var(--line);
-  font-size: 6.5rem;
+  font-size: var(--text-hero);
   line-height: 1;
 }
 
@@ -93,12 +93,12 @@
 .points {
   margin: 0.5rem 0 0;
   color: var(--muted);
-  font-size: 1.1rem;
+  font-size: var(--text-large);
 }
 
 .points strong {
   color: var(--text);
-  font-size: 2.6rem;
+  font-size: var(--text-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -113,7 +113,7 @@
 
 .quote {
   margin: 0.8rem 0 1.2rem;
-  font-size: 1.2rem;
+  font-size: var(--text-large);
 }
 
 @keyframes land {
@@ -145,26 +145,10 @@
   }
 }
 
-/* The lights go out once, slowly enough to be safe for people who are sensitive to flashing. */
-.lost {
-  animation: lights-out 1.6s ease-in-out backwards;
-}
-
 .lost h1 i {
   color: var(--line);
   font-style: normal;
   animation: letter-out 1.8s ease-in 0.5s backwards;
-}
-
-@keyframes lights-out {
-  0% {
-    filter: brightness(1.8);
-  }
-
-  45%,
-  60% {
-    filter: brightness(0.05);
-  }
 }
 
 @keyframes letter-out {
@@ -175,7 +159,7 @@
 
 .lead {
   margin: 1rem 0 2rem;
-  font-size: 1.2rem;
+  font-size: var(--text-large);
 }
 
 .to-pass .bar {
@@ -200,7 +184,7 @@
 
 .to-pass strong {
   color: var(--text);
-  font-size: 1.3rem;
+  font-size: var(--text-large);
   font-variant-numeric: tabular-nums;
 }
 
@@ -220,4 +204,11 @@
 .finale .moves {
   width: max-content;
   margin: 1.8rem auto 0;
+}
+
+/* The names stay readable in front of the lit windows. */
+.finale .moves > div {
+  padding: 0.6rem;
+  border-radius: 0.9rem;
+  background: rgb(12 20 32 / 88%);
 }

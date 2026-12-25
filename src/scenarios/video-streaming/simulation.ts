@@ -60,6 +60,13 @@ export class VideoRun extends Run<VideoMetrics> {
         status: 'warning',
         excused: true,
       });
+    } else if (this.time <= this.excusedUntil) {
+      notices.push({
+        title: 'The server has just restarted',
+        text: 'Some requests still fail while viewers connect again. Errors stop in a moment, and this is not held against you.',
+        status: 'warning',
+        excused: true,
+      });
     }
     if (this.restoring) {
       notices.push({

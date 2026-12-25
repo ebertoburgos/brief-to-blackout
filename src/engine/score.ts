@@ -4,7 +4,7 @@ import type { LevelRules } from './level';
 import { FIRST_RUN } from './plan';
 import type { Run } from './run';
 
-const POINTS = 100;
+export const POINTS = 100;
 const MAX_FAILURE_POINTS = 300;
 
 export interface ScoreLine {

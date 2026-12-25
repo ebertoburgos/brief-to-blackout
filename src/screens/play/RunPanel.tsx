@@ -136,7 +136,28 @@ export function EffectCard({ design, gap, effects, canWatchMore, onWatch, onSele
 
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 
-export function Complaints({ complaints, time }: { complaints: Complaint[]; time: number }) {
+/** Sits right above the problem, so that the player reads one thing in one place. */
+export function PausedCard({ reason, onContinue }: { reason: string; onContinue: () => void }) {
+  return (
+    <section className="paused-card" role="status">
+      <p>
+        <strong>Paused.</strong> {reason}
+      </p>
+      <button type="button" className="primary" onClick={onContinue}>
+        Continue
+      </button>
+    </section>
+  );
+}
+
+interface ComplaintsProps {
+  complaints: Complaint[];
+  time: number;
+  /** Places monitoring. Missing when the player has it already. */
+  onAddMonitoring?: () => void;
+}
+
+export function Complaints({ complaints, time, onAddMonitoring }: ComplaintsProps) {
   const { users } = useLevel();
   const timeOf = useClock();
   const open = complaints.filter((complaint) => complaint.solvedAt === null);
@@ -145,6 +166,14 @@ export function Complaints({ complaints, time }: { complaints: Complaint[]; time
     <section className="panel" aria-label="User complaints">
       <h2>User complaints</h2>
       <p className="muted">{capital(users.many)} notice trouble, and fixes, about 15 seconds late.</p>
+      {onAddMonitoring && (
+        <div className="no-monitoring">
+          <p>Without monitoring, complaints are all you have.</p>
+          <button type="button" onClick={onAddMonitoring}>
+            Add monitoring
+          </button>
+        </div>
+      )}
       <ul className="complaints" aria-live="polite">
         {open.length === 0 && <li>{complaints.length === 0 ? 'None so far.' : 'Nobody is complaining now.'}</li>}
         {open

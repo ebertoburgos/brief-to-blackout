@@ -2,23 +2,45 @@
   grid-column: 2 / -1;
   grid-row: 2 / -1;
   display: flex;
+  min-height: 0;
+  padding: 1.5rem;
+}
+
+/* It keeps its height from step to step, so the button to go on never moves. */
+.understand-panel {
+  display: flex;
   flex-direction: column;
-  margin: 1rem;
+  width: min(58rem, 100%);
+  height: min(42rem, 100%);
+  margin: 0 auto;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--panel);
+  overflow: hidden;
+}
+
+.step-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.25rem 1.5rem;
   overflow: auto;
 }
 
-.understand > :not(.steps) {
-  width: 100%;
-  max-width: 50rem;
-  padding: 1.25rem 1.5rem;
+.understand footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.ask {
+  margin-top: 1.25rem;
 }
 
 .understand h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  font-size: var(--text-large);
 }
 
 .steps {
@@ -40,15 +62,15 @@
 }
 
 .steps button[aria-current] {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--text);
+  color: var(--text);
   font-weight: 600;
 }
 
 .count {
   margin-left: 0.5rem;
   color: var(--warning);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 500;
 }
 
@@ -60,13 +82,13 @@
 }
 
 .choices button {
-  border-color: var(--accent);
+  border-color: var(--edge);
   border-radius: 2rem;
   background: var(--background);
 }
 
 .choices button[aria-pressed='true'] {
-  background: var(--accent);
+  background: var(--chosen);
   color: var(--background);
   font-weight: 600;
 }
@@ -92,11 +114,11 @@
 
 .sum strong {
   display: block;
-  font-size: 1.6rem;
+  font-size: var(--text-title);
 }
 
 .sum .answer {
-  border-color: var(--accent);
+  border-color: var(--text);
 }
 
 .feedback {

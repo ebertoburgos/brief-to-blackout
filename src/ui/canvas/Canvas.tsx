@@ -8,6 +8,7 @@ import {
   Position as Side,
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
   useNodesState,
   useReactFlow,
   type Edge,
@@ -16,7 +17,7 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, Kit } from '../../engine/component';
 import { nameOf, typeOf, type Design, type Position } from '../../engine/design';
 import type { Status } from '../../engine/signal';
@@ -114,6 +115,8 @@ interface Props {
   paused: boolean;
   selected: string | null;
   armed: string | null;
+  /** The kind of component that the current step is about. */
+  pointAt?: string;
   onSelect: (kind: string | null) => void;
   onPlace: (kind: string, position: Position) => void;
   onMove: (id: string, position: Position) => void;
@@ -125,7 +128,7 @@ interface Props {
 }
 
 function Diagram(props: Props) {
-  const { kit, design, views, running, selected, canRemove, onSelect, onDisconnect, onRemove } = props;
+  const { kit, design, views, running, selected, pointAt, canRemove, onSelect, onDisconnect, onRemove } = props;
   const { screenToFlowPosition, fitView } = useReactFlow();
   // A new level starts at the left, with room to build. An existing design is shown whole.
   const [showWhole] = useState(Object.values(design.parts).some(({ kind }) => !kit.components[kind].fixed));
@@ -134,6 +137,15 @@ function Diagram(props: Props) {
   /** The part where the player is drawing a line from. */
   const [drawingFrom, setDrawingFrom] = useState<string | null>(null);
   const [pointedLine, setPointedLine] = useState<string | null>(null);
+
+  // The size of the cards is only known once they are drawn.
+  const measured = useNodesInitialized();
+  const fitted = useRef(false);
+  useEffect(() => {
+    if (!measured || !showWhole || fitted.current) return;
+    fitted.current = true;
+    void fitView({ maxZoom: 1, padding: { top: '40px', left: '32px', right: '32px', bottom: '70px' } });
+  }, [measured, showWhole, fitView]);
 
   // The dashboard and the timeline cover the bottom of the canvas during a run, so the whole design moves above them.
   useEffect(() => {
@@ -149,7 +161,7 @@ function Diagram(props: Props) {
           ...old,
           id,
           type: 'card',
-          className: !drawingFrom || drawingFrom === id ? undefined : fits(kit, design, drawingFrom, id) ? 'fits' : 'does-not-fit',
+          className: !drawingFrom ? (design.parts[id].kind === pointAt ? 'point-at' : undefined) : drawingFrom === id ? undefined : fits(kit, design, drawingFrom, id) ? 'fits' : 'does-not-fit',
           position: old?.dragging ? old.position : design.parts[id].position,
           selected: selected === id,
           deletable: canRemove(id),
@@ -158,7 +170,7 @@ function Diagram(props: Props) {
         };
       }),
     );
-  }, [kit, design, views, running, selected, canRemove, onRemove, drawingFrom, setNodes]);
+  }, [kit, design, views, running, selected, canRemove, onRemove, drawingFrom, pointAt, setNodes]);
 
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -199,8 +211,6 @@ function Diagram(props: Props) {
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       defaultViewport={{ x: 40, y: 60, zoom: 1 }}
-      fitView={showWhole}
-      fitViewOptions={{ maxZoom: 1, padding: 0.12 }}
       minZoom={0.5}
       maxZoom={1.5}
       snapToGrid

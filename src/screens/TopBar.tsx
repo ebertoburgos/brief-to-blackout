@@ -9,14 +9,16 @@ export type Stage = (typeof stages)[number];
 interface Props {
   stage: Stage;
   onGo: (place: Place) => void;
+  /** Starts the level from the beginning. Missing when it is already over. */
+  onRestart?: () => void;
   /** Called when the game menu opens or closes, so a run can wait. */
   onMenu?: (open: boolean) => void;
-  /** Goes up by one each time the player presses Back, so the menu can ask before a design is lost. */
+  /** Goes up by one each time the player presses Back, so the menu can say what happens to the run. */
   leaveRequests?: number;
   children?: ReactNode;
 }
 
-export function TopBar({ stage, onGo, onMenu, leaveRequests = 0, children }: Props) {
+export function TopBar({ stage, onGo, onRestart, onMenu, leaveRequests = 0, children }: Props) {
   const { info } = useOpenLevel();
   const [menuOpen, setMenuOpen] = useState(false);
   const showMenu = (open: boolean) => {
@@ -40,14 +42,15 @@ export function TopBar({ stage, onGo, onMenu, leaveRequests = 0, children }: Pro
         Level {info.number}: {info.name}
       </strong>
       <ol className="stages" aria-label="Stages">
-        {stages.map((name) => (
-          <li key={name} aria-current={name === stage ? 'step' : undefined}>
+        {stages.map((name, index) => (
+          <li key={name} className={index < stages.indexOf(stage) ? 'done' : ''} aria-current={name === stage ? 'step' : undefined}>
+            <span aria-hidden="true">{index < stages.indexOf(stage) ? '✓' : ''}</span>
             {name}
           </li>
         ))}
       </ol>
       <div className="top-bar-end">{children}</div>
-      {menuOpen && <GameMenu stage={stage} onGo={onGo} onClose={() => showMenu(false)} />}
+      {menuOpen && <GameMenu stage={stage} onGo={onGo} onRestart={onRestart} onClose={() => showMenu(false)} />}
     </header>
   );
 }

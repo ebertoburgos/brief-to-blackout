@@ -7,6 +7,10 @@ interface Props {
   design: Design;
   /** The kind that the next click on the canvas places. */
   armed: string | null;
+  /** The kind that the current step is about. */
+  pointAt?: string;
+  /** Explains how to place a component, until the player has done it once. */
+  explain: boolean;
   onArm: (kind: string | null) => void;
   onPlaceNow: (kind: string) => void;
 }
@@ -14,7 +18,7 @@ interface Props {
 /** With more components than this, the cards get narrower and the explanation gets its own line. */
 const MANY = 5;
 
-export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
+export function Tray({ kit, design, armed, pointAt, explain, onArm, onPlaceNow }: Props) {
   const types = Object.entries(kit.components).filter(([, type]) => !type.fixed);
   return (
     <section className={types.length > MANY ? 'tray many' : 'tray'} aria-label="Components">
@@ -28,6 +32,7 @@ export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
             type="button"
             draggable={!placed}
             disabled={placed}
+            className={kind === pointAt && used === 0 ? 'point-at' : undefined}
             aria-pressed={armed === kind}
             title={placed ? `This level uses ${limit === 1 ? 'one of each' : `up to ${limit}`}` : type.summary}
             onDragStart={(event) => {
@@ -44,7 +49,7 @@ export function Tray({ kit, design, armed, onArm, onPlaceNow }: Props) {
           </button>
         );
       })}
-      {types.some(([kind]) => canPlace(kit, design, kind)) && (
+      {(armed || explain) && (
         <p className="muted">{armed ? 'Now click a spot on the canvas.' : 'Drag onto the canvas, or click one and then click a spot.'}</p>
       )}
     </section>

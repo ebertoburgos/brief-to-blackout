@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Dialog } from '../ui/Dialog';
 import type { Stage } from './TopBar';
 
@@ -5,13 +6,14 @@ import type { Stage } from './TopBar';
 export type Place = 'title' | 'scenarios' | 'map';
 
 const cost: Record<Stage, string> = {
-  Understand: 'If you leave now, this level starts from the beginning next time.',
-  Build: 'If you leave now, you lose this design.',
-  Run: 'The run is paused. If you leave now, it does not count and you lose this design.',
+  Understand: 'You can leave now and go on from here later.',
+  Build: 'Your design is saved, so you can go on with it later.',
+  Run: 'The run is paused. If you leave now, this run does not count, but your design is saved.',
   Debrief: 'Your score is saved, so you can leave whenever you like.',
 };
 
-export function GameMenu({ stage, onGo, onClose }: { stage: Stage; onGo: (place: Place) => void; onClose: () => void }) {
+export function GameMenu({ stage, onGo, onRestart, onClose }: { stage: Stage; onGo: (place: Place) => void; onRestart?: () => void; onClose: () => void }) {
+  const [confirming, setConfirming] = useState(false);
   return (
     <Dialog title="Game menu" className="game-menu" onClose={onClose}>
       <button type="button" className="primary" onClick={onClose}>
@@ -27,6 +29,14 @@ export function GameMenu({ stage, onGo, onClose }: { stage: Stage; onGo: (place:
       <button type="button" onClick={() => onGo('title')}>
         Quit to main menu
       </button>
+      {onRestart && (
+        <>
+          <p className="muted">{confirming ? 'This deletes your answers and your design for this level.' : 'Or begin with an empty page:'}</p>
+          <button type="button" className={confirming ? 'danger' : ''} onClick={() => (confirming ? onRestart() : setConfirming(true))}>
+            {confirming ? 'Yes, start again' : 'Start this level again'}
+          </button>
+        </>
+      )}
     </Dialog>
   );
 }

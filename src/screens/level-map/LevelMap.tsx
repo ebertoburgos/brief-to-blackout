@@ -42,14 +42,19 @@ interface Props {
   scenario: Scenario;
   /** The level whose details are shown. */
   selected: LevelInfo;
+  /** The first level that is not passed yet. */
+  next?: LevelInfo;
+  /** The selected level is waiting where the player left it. */
+  started: boolean;
   progress: Progress;
   onShow: (level: LevelInfo) => void;
   onPlay: () => void;
+  onStartOver: () => void;
   onScenarios: () => void;
   onMenu: () => void;
 }
 
-export function LevelMap({ scenario, selected, progress, onShow, onPlay, onScenarios, onMenu }: Props) {
+export function LevelMap({ scenario, selected, next, started, progress, onShow, onPlay, onStartOver, onScenarios, onMenu }: Props) {
   const { levels } = scenario;
   const best = bestAttempt(attemptsOn(progress, scenario.id, selected.id));
   const allEarned = starsOn(progress, scenario.id, levels.map((level) => level.id));
@@ -87,11 +92,13 @@ export function LevelMap({ scenario, selected, progress, onShow, onPlay, onScena
             const live = level.load !== undefined;
             const stars = starsOn(progress, scenario.id, [level.id]);
             const passed = live && stars > 0;
+            const look = !live ? '' : passed ? 'live passed' : level === next ? 'live next' : 'live';
+            const tried = attemptsOn(progress, scenario.id, level.id).length > 0;
             return (
               <li key={level.number} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
                 <button
                   type="button"
-                  className={live ? 'live' : ''}
+                  className={look}
                   aria-current={level === selected ? 'true' : undefined}
                   onClick={() => onShow(level)}
                 >
@@ -101,7 +108,7 @@ export function LevelMap({ scenario, selected, progress, onShow, onPlay, onScena
                   </span>
                   <strong>{level.name}</strong>
                   <Difficulty level={level.difficulty} />
-                  {live ? <Stars count={stars} /> : <small>Being built</small>}
+                  {tried ? <Stars count={stars} /> : level === next ? <small className="up-next">Play this next</small> : !live && <small>Being built</small>}
                 </button>
               </li>
             );
@@ -124,12 +131,17 @@ export function LevelMap({ scenario, selected, progress, onShow, onPlay, onScena
           <>
             {best && (
               <p className="best">
-                Your best score is {best.score}.
+                Your best score is {best.score < 0 ? `−${-best.score}` : best.score}.
               </p>
             )}
             <button type="button" className="primary" onClick={onPlay}>
-              {best ? 'Play again' : `Play level ${selected.number}`}
+              {started ? `Continue level ${selected.number}` : best ? 'Play again' : `Play level ${selected.number}`}
             </button>
+            {started && (
+              <button type="button" className="start-over" onClick={onStartOver}>
+                Start it again
+              </button>
+            )}
           </>
         ) : (
           <p className="notice">This level is still being built. When it is ready, you can play it without finishing the ones before it.</p>

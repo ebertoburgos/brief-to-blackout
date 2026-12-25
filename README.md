@@ -36,14 +36,14 @@ It is made for a laptop or larger screen.
 
 ## How to play
 
-**Start game** asks you to choose a scenario, then opens its level map, where every level shows its difficulty and your stars. **Surprise run** skips the client and changes the order of the problems. **Options** has the automatic pause and the guide.
+**Start game** asks you to choose a scenario, then opens its level map, where every level shows its difficulty and your stars. Later, **Continue** opens the level you left, or else the next one. After your first passed level, **Surprise run** replays one you passed, without the client and with the problems in a new order. **Options** has the automatic pause and the guide.
 
 1. **Understand.** Ask the client what the system must do and how well it must do it, work out the load and pick the risks you expect. Requirements you never asked about still count.
 2. **Build.** Drag components onto the canvas, or click one and then click a spot. Pull a line from the dot on one component to another. To remove a component or a line, point at it and press the ×. Select a component to change its settings.
-3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem.
+3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem, and **Continue** starts it again.
 4. **Debrief.** You get a score, see what earned and cost points, and learn one thing. You need half of the points to pass, and more in the hardest levels. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
 
-**Menu** in the top left corner pauses a run and lets you leave at any time. If you reload the page, the level you are building is still there.
+**Menu** in the top left corner pauses a run and lets you leave at any time. Your design is saved when you leave, reload the page or lose, so you can go on with it later. **Start this level again** begins with an empty page. The game needs a window at least 992 pixels wide.
 
 Every scenario and level has its own address, such as `#/video-streaming/launch`, and the browser's Back button works. A surprise run adds its code, as in `#/video-streaming/launch/run-K3M7P`, so two people can face the same problems in the same order.
 

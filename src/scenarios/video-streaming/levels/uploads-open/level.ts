@@ -168,7 +168,7 @@ export default {
     { text: `Make room for ${PEAK_REQUESTS.toLocaleString('en')} requests per second`, done: (design) => partsOf(design, 'app').length > 2 },
     { text: 'Decide where videos are encoded', done: workersWork },
     { text: 'Open the settings of what you added', done: (_, opened) => opened.has('worker') || opened.has('queue') || opened.has('gateway') },
-    { text: 'Choose what to watch, so you see uploads piling up', done: (_, opened) => opened.has('monitoring') },
+    { text: 'Choose what to watch, so you see uploads piling up', on: 'monitoring', done: (_, opened) => opened.has('monitoring') },
     { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: () => [

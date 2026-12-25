@@ -1,5 +1,5 @@
 .react-flow.react-flow {
-  --xy-background-color: var(--background);
+  --xy-background-color: transparent;
   --xy-edge-stroke: #6d859c;
   --xy-edge-stroke-selected: var(--text);
   --xy-attribution-background-color: transparent;
@@ -34,7 +34,7 @@
 
 .card-detail {
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--text-small);
   white-space: nowrap;
 }
 
@@ -79,14 +79,14 @@
   border-radius: 50%;
   background: var(--background);
   color: var(--text);
-  font-size: 0.87rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
 .react-flow .react-flow__handle {
   width: 14px;
   height: 14px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--edge);
   background: var(--background);
 }
 
@@ -98,13 +98,13 @@
 }
 
 .react-flow .react-flow__handle:hover {
-  background: var(--accent);
+  background: var(--text);
 }
 
 /* While a line is drawn, the cards where it can go stand out. */
 .fits .card {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
 }
 
 .does-not-fit .card {
@@ -156,7 +156,7 @@
   border-radius: 50%;
   background: var(--background);
   color: var(--text);
-  font-size: 1.1rem;
+  font-size: var(--text-large);
   line-height: 1;
   opacity: 0;
   pointer-events: all;

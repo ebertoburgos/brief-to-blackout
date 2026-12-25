@@ -77,3 +77,41 @@
     animation: none;
   }
 }
+
+/* The lights change once, tower by tower, slowly enough to be safe for people who are sensitive to flashing. */
+.backdrop.lit .tower rect:not(.rack) {
+  fill: #d9a04e;
+  animation: lights-on 0.9s ease-out calc(0.3s + var(--turn) * 2s) backwards;
+}
+
+.backdrop.lit .tower rect.busy:not(.rack) {
+  fill: #ffcf87;
+}
+
+.backdrop.dark .tower rect:not(.rack) {
+  fill: #101c28;
+  animation: lights-off 0.9s ease-in calc(0.5s + var(--turn) * 2s) backwards;
+}
+
+.backdrop.calm .tower rect:not(.rack) {
+  animation: none;
+}
+
+@keyframes lights-on {
+  from {
+    fill: #17303f;
+  }
+}
+
+@keyframes lights-off {
+  from {
+    fill: #b9853a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop.lit .tower rect:not(.rack),
+  .backdrop.dark .tower rect:not(.rack) {
+    animation: none;
+  }
+}
