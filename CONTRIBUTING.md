@@ -88,6 +88,18 @@ Every target, every problem and the budget are worth 100 points. A level with fo
 
 Most levels describe their problems as data, with `IncidentRun` in `src/engine/incidents.ts`. Each one has answers that work. In a hard level it also has a `detour`: something people often try first, which costs time and does not help.
 
+An incident can also have a `stopgap`: it stops the damage for a while, and then the problem comes back. Attacks work that way.
+
+## Attacks
+
+`src/components/attacks.ts` has attacks that any service can suffer, such as stolen passwords, a leaked key or a flood of robots. Each one returns an incident. You say where it happens, which signals show it, and which design is safe:
+
+```ts
+passwords: stolenPasswords({ on: 'app', seenBy: ['signIns'], exposed: () => !asksForSecondProof(this.live) }),
+```
+
+`src/components/security.ts` has the components that help against them: a web firewall, a sign-in service, a secret vault and an access log. Describe attacks from the side of the people who defend, and never explain how to carry one out.
+
 ## Check that it is fair
 
 ```bash

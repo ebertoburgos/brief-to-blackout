@@ -34,6 +34,8 @@ export interface Fix {
   action?: string;
   /** Sounds right, but does not help. The player finds out by trying it. */
   wrong?: boolean;
+  /** What became of it, once that is known. */
+  status?: string;
   change?: (design: Design) => Design;
 }
 export interface Problem {

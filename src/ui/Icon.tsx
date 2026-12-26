@@ -134,6 +134,32 @@ const shapes = {
       <circle cx="14" cy="14.5" r="1.8" />
     </>
   ),
+  social: (
+    <>
+      <path d="M2 3h11v8H7l-3 3v-3H2z" />
+      <path d="M15.5 7H18v7h-2v3l-3-3H9.5" />
+    </>
+  ),
+  firewall: <path d="M2 3h16v14H2zM2 7.7h16M2 12.3h16M8 3v4.7M13 7.7v4.6M7 12.3V17M12 12.3V17" />,
+  signIn: (
+    <>
+      <circle cx="7" cy="10" r="4" />
+      <path d="M11 10h7.5M15 10v3.5M18 10v2.5" />
+    </>
+  ),
+  vault: (
+    <>
+      <path d="M2 3h16v13H2zM5 16v2M15 16v2" />
+      <circle cx="10" cy="9.5" r="3" />
+      <path d="M10 5v1.5M10 12.5V14M5.5 9.5H7M13 9.5h1.5" />
+    </>
+  ),
+  accessLog: (
+    <>
+      <path d="M12 18H3V2h12v6M6 6h6M6 9.5h4" />
+      <path d="M8.5 14.5c2.5-4 7.5-4 10 0-2.5 4-7.5 4-10 0zM13.5 14.5h.1" />
+    </>
+  ),
   menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
   next: <path d="M3 10h13M11 5l5 5-5 5" />,
   debrief: <path d="M4 2h12v16H4zM7 6h6M7 10h6M7 14h3" />,

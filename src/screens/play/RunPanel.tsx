@@ -32,7 +32,7 @@ export function ProblemCard({ problem, design, onAct, onChange, onSelect }: Prop
       {problem.fixes.map((fix) => (
         <button key={fix.name} type="button" className="fix" disabled={fix.used} onClick={() => apply(fix)}>
           <strong>{fix.name}</strong>
-          <small>{!fix.used ? fix.cost : fix.wrong && problem.note ? 'Did not help' : 'On its way'}</small>
+          <small>{!fix.used ? fix.cost : fix.status ?? (fix.wrong && problem.note ? 'Did not help' : 'On its way')}</small>
         </button>
       ))}
       {problem.note && <p className="muted">{problem.note}</p>}
