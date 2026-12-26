@@ -18,7 +18,7 @@ function wrongParts(design: Design): string[] {
 export default {
   kit,
   budget: 5,
-  pass: 0.75,
+  pass: 0.8,
   problems: {
     shopDown: 'Shop that does not answer',
     release: 'Careless release that makes each message huge',

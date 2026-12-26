@@ -67,6 +67,28 @@ const levels: LevelInfo[] = [
     unlocks: ['Scheduler', 'File storage', 'Matching job', 'Data quality checks', 'Report database'],
     load: () => import('./levels/match-the-bank/level'),
   },
+  {
+    id: 'payday',
+    number: 7,
+    name: 'Payday',
+    chapter: 'Keep the books',
+    difficulty: 4,
+    situation: '50,000 shops, paid before the bank closes at 16:00',
+    teaches: 'Sending money out, which is hard to get back',
+    unlocks: ['Payout job', 'Payout approval', 'Bank link'],
+    load: () => import('./levels/payday/level'),
+  },
+  {
+    id: 'spot-the-thief',
+    number: 8,
+    name: 'Spot the thief',
+    chapter: 'Trust and borders',
+    difficulty: 4,
+    situation: '1 in 1,000 payments is stolen, and there are 100 ms to decide',
+    teaches: 'Rules and models, and the price of a false alarm',
+    unlocks: ['Fraud rules', 'Model server', 'Event stream', 'Stream processor', 'Feature store'],
+    load: () => import('./levels/spot-the-thief/level'),
+  },
 ];
 
 export default {
