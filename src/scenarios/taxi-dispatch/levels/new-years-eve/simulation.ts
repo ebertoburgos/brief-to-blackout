@@ -118,6 +118,7 @@ export class NightRun extends IncidentRun<NightMetrics> {
   }
 
   private moreServers(): Fix[] {
+    if (!has(this.target, 'app')) return [];
     const { scale, peak } = this.target.parts.app.settings;
     const next = scale === 'ahead' ? PEAKS.find((value) => value > (peak as number)) : (peak as number);
     if (this.pending.some(({ key }) => key === 'app.peak' || key === 'app.scale')) return [{ name: 'More servers for tonight', cost: '', used: true }];
