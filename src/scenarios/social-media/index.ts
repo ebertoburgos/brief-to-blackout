@@ -23,6 +23,17 @@ const levels: LevelInfo[] = [
     unlocks: ['App servers', 'Feed store', 'Queue', 'Feed builders'],
     load: () => import('./levels/home-feed/level'),
   },
+  {
+    id: 'the-star',
+    number: 3,
+    name: 'The star',
+    chapter: 'Share with friends',
+    difficulty: 3,
+    situation: 'One singer with 10 million followers, among people with 200',
+    teaches: 'Treating a few very large accounts differently, and fair queues',
+    unlocks: ['CDN', 'Cache'],
+    load: () => import('./levels/the-star/level'),
+  },
 ];
 
 export default {
