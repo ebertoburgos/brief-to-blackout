@@ -63,6 +63,18 @@ const signals: Record<string, Signal<PayMetrics>> = {
 };
 
 const checks = qualityChecks();
+const ledger = withoutSpace(
+  database({
+    name: 'Ledger',
+    summary: 'The book with everything that drivers earned and got.',
+    chooserTitle: 'Choose a database for the ledger',
+    types: ['relational', 'document', 'keyValue', 'wideColumn', 'timeSeries', 'columnar'],
+    icon: 'ledger',
+    rank: 45,
+    sends: true,
+    spot: { x: 630, y: 60 },
+  }),
+);
 
 export const kit: Kit = {
   components: {
@@ -98,18 +110,11 @@ export const kit: Kit = {
       ],
       spot: { x: 420, y: 60 },
     },
-    ledger: withoutSpace(
-      database({
-        name: 'Ledger',
-        summary: 'The book with everything that drivers earned and got.',
-        chooserTitle: 'Choose a database for the ledger',
-        types: ['relational', 'document', 'keyValue', 'wideColumn', 'timeSeries', 'columnar'],
-        icon: 'ledger',
-        rank: 45,
-        sends: true,
-        spot: { x: 630, y: 60 },
-      }),
-    ),
+    ledger: {
+      ...ledger,
+      defaults: { ...ledger.defaults, entries: 'change' },
+      fields: [...ledger.fields, choice('entries', 'When an amount changes', { change: 'Replace the old amount', append: 'Add a line, and never change an old one' })],
+    },
     partner: partnerConnector({
       summary: 'Calls the payment company, one driver at a time, and remembers how far it got.',
       rank: 50,
@@ -129,21 +134,13 @@ export const kit: Kit = {
   ],
   holdsData: (design, id) => id === 'ledger' && design.connections.some((link) => link.to === id),
   check(design) {
-    const check = checkWiring(kit, design, [], ['scheduler']);
+    const check = checkWiring(kit, design, [{ link: ['ledger'], text: 'Drivers need a ledger with what they earned' }], ['scheduler']);
     if (check.blocking) return check;
     if (!pays(design)) return { blocking: false, text: 'For now, no driver gets any money' };
     if (has(design, 'quality') && connected(design, 'job', 'ledger')) return { blocking: false, text: 'Amounts can go around your data quality checks' };
     return check;
   },
 };
-/** The ledger decides how it writes, whatever type of database it is. */
-const ledger = kit.components.ledger;
-kit.components.ledger = {
-  ...ledger,
-  defaults: { ...ledger.defaults, entries: 'change' },
-  fields: [...ledger.fields, choice('entries', 'When an amount changes', { change: 'Replace the old amount', append: 'Add a line, and never change an old one' })],
-};
-
 export const get = reader(kit);
 /** Whether amounts reach the ledger, and only through the checks if there are any. */
 export const checked = (design: Design) =>

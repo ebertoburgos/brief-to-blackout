@@ -45,6 +45,28 @@ const levels: LevelInfo[] = [
     unlocks: ['Trip coordinator', 'Queue', 'Partner connector'],
     load: () => import('./levels/whole-trip/level'),
   },
+  {
+    id: 'rain-prices',
+    number: 5,
+    name: 'A price for rain',
+    chapter: 'Follow the money',
+    difficulty: 4,
+    situation: '40,000 events per second become 20,000 prices',
+    teaches: 'Counting a stream in time windows, prices that change what they measure, and limits for a formula',
+    unlocks: ['Event stream', 'Price calculator', 'Price store'],
+    load: () => import('./levels/rain-prices/level'),
+  },
+  {
+    id: 'driver-pay',
+    number: 6,
+    name: 'Right to the cent',
+    chapter: 'Follow the money',
+    difficulty: 4,
+    situation: '100,000 drivers are paid for 1.5 million rides, by 05:30',
+    teaches: 'Ledgers, comparing totals, rounding, and days that do not end at the same time',
+    unlocks: ['Ledger', 'Scheduler', 'Distributed batch job', 'Data quality checks'],
+    load: () => import('./levels/driver-pay/level'),
+  },
 ];
 
 export default {

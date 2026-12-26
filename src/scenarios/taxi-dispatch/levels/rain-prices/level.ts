@@ -10,6 +10,7 @@ import { PriceRun } from './simulation';
 function wrongParts(design: Design): string[] {
   const wrong: string[] = [];
   const place = pricesIn(design);
+  if (!place) wrong.push('Prices: nobody works them out');
   if (has(design, 'stream') && !place) wrong.push('Event stream: its events do not become prices');
   if (has(design, 'prices') && place !== 'prices') wrong.push('Price store: not used');
   if (place === 'database') wrong.push('Database: used for prices that change every 10 seconds');

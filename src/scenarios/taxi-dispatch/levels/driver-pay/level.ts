@@ -1,4 +1,3 @@
-import { build } from '../../../../engine/building';
 import { has, type Design } from '../../../../engine/design';
 import type { Level } from '../../../../engine/level';
 import { planRun } from '../../../../engine/plan';
@@ -17,7 +16,6 @@ function wrongParts(design: Design): string[] {
 
 export default {
   kit,
-  start: build(kit, { ledger: { type: 'relational', size: 'M' }, monitoring: {} }, []),
   budget: 11.5,
   pass: 0.55,
   problems: {
@@ -131,7 +129,8 @@ export default {
     { text: 'Decide who looks at the amounts before they are paid', done: checked },
     { text: 'Decide how the money leaves', done: pays },
     { text: 'Open the ledger, and decide how it changes', on: 'ledger', done: (_, opened) => opened.has('ledger') },
-    { text: 'Choose what to watch, then press Run', done: () => false },
+    { text: 'Add monitoring, and choose what to watch', on: 'monitoring', done: (design) => has(design, 'monitoring') },
+    { text: 'Check your design against the targets, then press Run', done: () => false },
   ],
   needs: () => [
     { name: 'Writes', text: 'What a driver earned and what was paid belong together: both are saved, or neither, 300 times a second' },
