@@ -92,7 +92,7 @@ export const kit: Kit = {
   signals,
   ways: [
     way('riders', 'app', 'the question how long it takes'),
-    way('app', 'roads', 'the question for a route'),
+    way('app', 'roads', 'the question for a route', 'taken'),
     way('app', 'model', 'the time to correct', 'taken'),
     way('trips', 'features', 'what past trips looked like'),
     way('trips', 'training', 'how long past trips took'),

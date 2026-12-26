@@ -1,6 +1,5 @@
 import { preparedAnswer } from '../../../../components/attacks';
 import { SERVER_PRICE } from '../../../../components/learning';
-import { ROUTE_PRICE } from '../../../../components/route-engine';
 import { addMachines, SERVER_REQUESTS } from '../../../../components/server-group';
 import { setting } from '../../../../engine/building';
 import type { Design } from '../../../../engine/design';
@@ -8,7 +7,7 @@ import { served, slowdown } from '../../../../engine/flow';
 import { IncidentRun, type Incident } from '../../../../engine/incidents';
 import type { RunPlan } from '../../../../engine/plan';
 import { TIMEOUT_MS } from '../../../../engine/signal';
-import { corrects, get, kit, limits, MODELS, PER_MODEL, PER_ROADS, REQUESTS, ROADS, routes, sameFacts, usesRegistry, usesRoads, type ArrivalMetrics } from './kit';
+import { corrects, get, kit, limits, MODELS, PER_MODEL, PER_ROADS, REQUESTS, routes, sameFacts, usesRegistry, usesRoads, type ArrivalMetrics } from './kit';
 
 /** Minutes that a promise is off, for each way of making it. */
 const OFF = { line: 6, limits: 3.8, live: 2.5, corrected: 1.3 };
@@ -28,7 +27,7 @@ export class ArrivalRun extends IncidentRun<ArrivalMetrics> {
 
   protected readonly incidents: Record<string, Incident> = {
     bridge: {
-      on: usesRoadsPart,
+      on: 'roads',
       title: 'The main bridge is closed',
       detail: () =>
         get(this.live, 'roads', 'traffic') === 'live'
@@ -135,7 +134,7 @@ export class ArrivalRun extends IncidentRun<ArrivalMetrics> {
 
     return {
       requests: REQUESTS * busyness,
-      speedMs: Math.min(TIMEOUT_MS, 20 * slowdown(serverLoad) + (roads ? 40 * slowdown(roadsLoad) : 0) + waits),
+      speedMs: Math.min(TIMEOUT_MS, 20 * slowdown(serverLoad) + (roads ? 25 * slowdown(roadsLoad) : 0) + waits),
       errorRate: 1 - served(serverLoad) * served(roadsLoad) * (leftOut ? 1 : served(modelLoad)),
       off,
       wait,
@@ -158,5 +157,3 @@ export class ArrivalRun extends IncidentRun<ArrivalMetrics> {
     return breaches;
   }
 }
-void ROADS;
-void ROUTE_PRICE;

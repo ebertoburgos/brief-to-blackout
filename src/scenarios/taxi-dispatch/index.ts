@@ -67,6 +67,28 @@ const levels: LevelInfo[] = [
     unlocks: ['Ledger', 'Scheduler', 'Distributed batch job', 'Data quality checks'],
     load: () => import('./levels/driver-pay/level'),
   },
+  {
+    id: 'arrival-times',
+    number: 7,
+    name: 'How long until it is here?',
+    chapter: 'Teach the machine',
+    difficulty: 4,
+    situation: '500 riders per second ask for a time, and want it to be true',
+    teaches: 'Routes, choosing in two steps, a model that corrects a map, and days that no model has seen',
+    unlocks: ['Route engine', 'Feature store', 'Training job', 'Model registry', 'Model server'],
+    load: () => import('./levels/arrival-times/level'),
+  },
+  {
+    id: 'unwanted-guests',
+    number: 8,
+    name: 'Unwanted guests',
+    chapter: 'Everything at once',
+    difficulty: 4,
+    situation: 'Stolen passwords, a leaked key, and taxis that do not exist',
+    teaches: 'Who may see what, more proof than a password, and acting fast when somebody is inside',
+    unlocks: ['Web firewall', 'API gateway', 'Sign-in service', 'Secret vault', 'Access log', 'Backups'],
+    load: () => import('./levels/unwanted-guests/level'),
+  },
 ];
 
 export default {
