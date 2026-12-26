@@ -34,6 +34,17 @@ const levels: LevelInfo[] = [
     unlocks: ['CDN', 'Cache'],
     load: () => import('./levels/the-star/level'),
   },
+  {
+    id: 'only-for-friends',
+    number: 4,
+    name: 'Only for friends',
+    chapter: 'Trust and safety',
+    difficulty: 3,
+    situation: 'Private posts, blocked people, and copies in five places',
+    teaches: 'Checking who may see what, and deleting something everywhere',
+    unlocks: ['Search index', 'Change feed'],
+    load: () => import('./levels/only-for-friends/level'),
+  },
 ];
 
 export default {
