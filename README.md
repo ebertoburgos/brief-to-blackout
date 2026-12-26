@@ -80,7 +80,7 @@ Every scenario and level has its own address, such as `#/video-streaming/launch`
 ```text
 brief-to-blackout/
 ├── docs/                 Screenshots and planned screens
-├── public/               The icon for the browser tab
+├── public/               The icon for the browser tab, and the picture for shared links
 ├── src/
 │   ├── engine/           Clock, delayed changes, complaints, scoring, and what a level consists of
 │   ├── components/       Building blocks for any scenario, such as a server, a database and a cache
