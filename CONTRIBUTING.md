@@ -41,7 +41,7 @@ app: server({ name: 'Kitchen server', limit: 3 }),
 
 `limit` is how many the player can place. The first one has the id `app`, and the next one `app-2`.
 
-Levels where one component stands for a whole group of servers use `serverGroup` from `src/components/server-group.ts`. `src/engine/building.ts` has helpers that most levels need, such as `build` for a ready-made design, `checkWiring` for the lines, and `setting` for a fix that changes one setting. `src/engine/service.ts` has the usual signals and targets for page speed and errors.
+Levels where one component stands for a whole group of servers use `serverGroup` from `src/components/server-group.ts`. For a crowd that everybody knows will come, `scalingGroup` in the same file can add servers before it, or automatically and too late. `Scaling` counts them during a run, and `startServers` offers more of them. `releaseGate` in `safety.ts` stops releases for that time. `src/engine/building.ts` has helpers that most levels need, such as `build` for a ready-made design, `checkWiring` for the lines, and `setting` for a fix that changes one setting. `src/engine/service.ts` has the usual signals and targets for page speed and errors.
 
 To add a component, describe it with a `ComponentType` from `src/engine/component.ts`: its price, how long it takes to start, and its settings. The settings panel is drawn from that description. Put it in `src/components/` if another scenario could use it, and otherwise in your own `kit.ts`. New icons go in `src/ui/Icon.tsx`.
 

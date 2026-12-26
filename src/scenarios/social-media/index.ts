@@ -104,10 +104,10 @@ const levels: LevelInfo[] = [
 
 export default {
   id: 'social-media',
-  order: 5,
+  order: 3,
   icon: 'social',
   name: 'Social media',
   need: 'Give everybody a feed of what their friends do, from one small town to the whole world.',
-  challenge: 'One post for millions of feeds, private things that must stay private, and people who do not play fair',
+  challenge: 'One post for millions of feeds, and people who do not play fair',
   levels,
 } satisfies Scenario;

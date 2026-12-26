@@ -15,7 +15,7 @@ Brief to Blackout is a browser game that puts your system design and data design
 - **Think under pressure.** Fix problems while the system is running. Every fix takes time, and some cost money.
 - **Learn from the result.** A debrief shows what earned points, what cost points, and what an interviewer would ask next.
 
-Every scenario is a different client with a different problem. Keep a video streaming app running when a crowd arrives, or match taxis and riders while both keep moving. You can start as a beginner: the first level shows you the controls step by step, and the levels get harder from there.
+Every scenario is a different client with a different problem. Keep a video streaming app running when a crowd arrives, match taxis and riders while both keep moving, or build a social network and defend it when somebody breaks in. You can start as a beginner: the first level shows you the controls step by step, and the levels get harder from there.
 
 ![The start menu](docs/screenshots/title.png)
 
