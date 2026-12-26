@@ -1,4 +1,5 @@
-import type { ComponentType, Settings } from '../engine/component';
+import type { ComponentType, Kit, Settings } from '../engine/component';
+import { settingsOf, type Design } from '../engine/design';
 import { sizeField, type Size } from './server';
 
 export type DatabaseType = 'relational' | 'document' | 'keyValue' | 'columnar' | 'wideColumn' | 'timeSeries';
@@ -144,3 +145,23 @@ export const database = (extra: Partial<ComponentType> & { chooserTitle: string;
     ...rest,
   };
 };
+
+/** A database whose space does not matter in a level, so there is no setting for it. */
+export function records(extra: Parameters<typeof database>[0]): ComponentType {
+  const type = database(extra);
+  return { ...type, fields: type.fields.filter((field) => field.key !== 'space') };
+}
+
+interface Work {
+  /** Fetching or changing one record, per second. */
+  reads?: number;
+  writes?: number;
+  /** Questions that do not start from the key, per second. */
+  searches?: number;
+}
+/** How full a database is with this work, from 0 to 1 and beyond. */
+export function databaseLoad(kit: Kit, design: Design, id: string, { reads = 0, writes = 0, searches = 0 }: Work): number {
+  const { type, size } = settingsOf<{ type: DatabaseType | null; size: Size }>(kit, design, id);
+  const { readCost, writeCost, searchCost } = databaseTypes[type ?? 'relational'];
+  return (reads * readCost + writes * writeCost + searches * searchCost) / databaseSizes.operationsPerSecond[size];
+}

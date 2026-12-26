@@ -197,6 +197,24 @@ const shapes = {
       <path d="M8.5 14.5c2.5-4 7.5-4 10 0-2.5 4-7.5 4-10 0zM13.5 14.5h.1" />
     </>
   ),
+  card: <path d="M2 4h16v12H2zM2 8h16M5 12.5h4" />,
+  payments: (
+    <>
+      <path d="M2 6h16v11H2zM4 3h12" />
+      <circle cx="10" cy="11.5" r="2.5" />
+    </>
+  ),
+  cardVault: <path d="M2 3h16v10H2zM2 6.5h16M7 13v-1.5a3 3 0 0 1 6 0V13M6 13h8v5H6z" />,
+  webhook: <path d="M2 4h11v8H7l-3 3v-3H2zM15.5 8l3 3-3 3M9 17h9M18.5 11H15" />,
+  approval: <path d="M4 2h12v16H4zM7 6h6M7 13.5l2 2 4-5" />,
+  rules: <path d="M9 4h9M9 10h9M9 16h9M2 4l1.5 1.5L6 2.5M2 10l1.5 1.5L6 8.5M2.5 14l3.5 4M6 14l-3.5 4" />,
+  screening: (
+    <>
+      <path d="M2 2h10v6M2 2v14h6M5 6h4M5 9.5h2" />
+      <circle cx="13" cy="13" r="3.5" />
+      <path d="M15.5 15.5l3 3" />
+    </>
+  ),
   menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
   next: <path d="M3 10h13M11 5l5 5-5 5" />,
   debrief: <path d="M4 2h12v16H4zM7 6h6M7 10h6M7 14h3" />,

@@ -1,17 +1,12 @@
 import { serverGroup } from '../../components/server-group';
-import type { ComponentType, Kit, Settings } from '../../engine/component';
-import { settingsOf, type Design } from '../../engine/design';
+import type { ComponentType } from '../../engine/component';
 import type { Target } from '../../engine/level';
 import { percent, TIMEOUT_MS, type Metrics, type Signal } from '../../engine/signal';
 import { seconds } from './kit';
 
-/** Shared by the levels after the first one, where the service has several servers. */
+export { reader } from '../../engine/building';
 
-/** Reads one setting of a part, or its default when the part is not in the design. */
-export const reader =
-  (kit: Kit) =>
-  <T>(design: Design, id: string, key: string) =>
-    settingsOf<Settings>(kit, design, id)[key] as T;
+/** Shared by the levels after the first one, where the service has several servers. */
 
 export const DISPATCH = {
   name: 'Dispatch servers',

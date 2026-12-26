@@ -1,8 +1,14 @@
 import type { Check, Kit, Settings } from './component';
-import { configure, connect, connected, has, isComplete, place, startDesign, type Design } from './design';
+import { configure, connect, connected, has, isComplete, place, settingsOf, startDesign, type Design } from './design';
 import type { Fix, Run } from './run';
 
 /** Helpers for the kits, the ready-made designs and the simulations of any scenario. */
+
+/** Reads one setting. A part that is missing has its defaults. */
+export const reader =
+  (kit: Kit) =>
+  <T>(design: Design, id: string, key: string) =>
+    settingsOf(kit, design, id)[key] as T;
 
 /** Puts a new part in front of whatever its `users` reached before. `keep` are the kinds that they still reach directly. */
 export function putInFront(design: Design, users: string, front: string, keep: string[] = []): Design {
