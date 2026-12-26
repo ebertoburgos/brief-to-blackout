@@ -4,14 +4,14 @@ import { database } from '../../../../components/database';
 import { loadShedder } from '../../../../components/load-shedder';
 import { monitoring } from '../../../../components/monitoring';
 import { cdn } from '../../../../components/regions';
-import { releasePipeline } from '../../../../components/safety';
-import { serverSizes } from '../../../../components/server';
+import { releaseGate } from '../../../../components/safety';
+import { scalingGroup } from '../../../../components/server-group';
 import { users } from '../../../../components/users';
 import type { ComponentType, Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
 import { way } from '../../../../engine/wiring';
-import { checkWiring, errorSignal, putInFront, serverGroup, speedSignal } from '../../site';
+import { checkWiring, errorSignal, putInFront, speedSignal } from '../../site';
 
 export interface FinalMetrics extends Metrics {
   /** The share of viewers who can see the match. */
@@ -25,9 +25,6 @@ export const JOINS = 50_000;
 export const limits = { speedMs: 500, errorRate: 0.01, stopped: 0.005 };
 export const SERVERS = [4, 6, 8, 10];
 export const PEAKS = [12, 16, 20, 24, 28];
-/** Servers that only run during the match cost less, because you pay for them by the minute. */
-const EXTRA_PRICE = { none: 0, auto: 0.8, ahead: 1.2 };
-type Scale = keyof typeof EXTRA_PRICE;
 
 const signals: Record<string, Signal<FinalMetrics>> = {
   playing: {
@@ -45,7 +42,6 @@ const signals: Record<string, Signal<FinalMetrics>> = {
   traffic: { name: 'Requests per second', short: 'Requests', on: 'viewers', value: (m) => m.requests, text: (m) => Math.round(m.requests).toLocaleString('en') },
 };
 
-const app = serverGroup(SERVERS);
 const encoder: ComponentType = {
   name: 'Live encoder',
   summary: 'Takes the pictures from the stadium, and turns them into video for every kind of screen.',
@@ -83,52 +79,16 @@ export const kit: Kit = {
       fields: [choice('regions', 'Video goes out through', { one: 'One company', two: 'Two companies, who can replace each other, $2.00 more per hour' }, 10)],
     }),
     shedder: loadShedder({ first: 'match', extras: 'Comments, previews and suggestions, and never the match' }),
-    app: {
-      ...app,
-      startSeconds: 20,
-      price: (settings) => app.price(settings) + Math.max(0, (settings.peak as number) - (settings.count as number)) * EXTRA_PRICE[settings.scale as Scale],
-      describe: ({ count, peak, scale }) => (scale === 'none' ? `${count} servers` : `${count} to ${peak} servers`),
-      defaults: { count: 6, scale: 'none', peak: PEAKS[0], signIn: 'always' },
+    app: scalingGroup(SERVERS, PEAKS, 'the match', {
+      defaults: { count: 6, signIn: 'always' },
       fields: [
-        { ...app.fields[0], seconds: 45 } as (typeof app.fields)[number],
-        choice(
-          'scale',
-          'When it gets busy',
-          { none: 'Nothing changes', auto: 'Add servers when the load is above 70%', ahead: 'Add servers an hour before the match' },
-          10,
-        ),
-        {
-          type: 'select',
-          key: 'peak',
-          label: 'Up to',
-          changing: 'Starting servers',
-          seconds: 15,
-          shown: ({ scale }) => scale !== 'none',
-          choices: ({ count, scale }) =>
-            PEAKS.map((value) => ({
-              value,
-              name: `${value} servers, $${((value - (count as number)) * EXTRA_PRICE[scale as Scale]).toFixed(2)} more per hour`,
-            })),
-        },
         choice('signIn', 'Ask who somebody is', { always: 'With every request, so also during the match', remember: 'Once, and trust their ticket until the match is over' }),
       ],
-      facts: () => [
-        { name: 'One server', value: `${serverSizes.requestsPerSecond.L.toLocaleString('en')} requests per second` },
-        { name: 'A new server', value: 'Needs about 45 seconds to start' },
-      ],
       spot: { x: 420, y: 120 },
-    },
+    }),
     cache: cache({ summary: 'Remembers recent answers on several machines.', price: () => 2.8, priceNote: '$2.80', spot: { x: 640, y: 40 } }),
     database: { ...mainDatabase, fields: mainDatabase.fields.filter((field) => field.key !== 'space') },
-    releases: releasePipeline({
-      summary: 'Brings new code to your servers, and keeps the version before it. It can also refuse to do so for an evening.',
-      price: () => 1,
-      priceNote: '$1.00',
-      describe: ({ tonight }) => (tonight === 'closed' ? 'Closed tonight' : 'Open tonight'),
-      defaults: { tonight: 'open' },
-      fields: [choice('tonight', 'During the match', { open: 'Developers can release', closed: 'Nobody can release anything' })],
-      spot: { x: 640, y: 280 },
-    }),
+    releases: releaseGate('During the match', { spot: { x: 640, y: 280 } }),
     monitoring: monitoring(['playing', 'speed', 'errors'], { spot: { x: 640, y: 380 } }),
   },
   signals,

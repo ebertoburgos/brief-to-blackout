@@ -1,10 +1,10 @@
 import { databaseSizes, databaseTypes, type DatabaseType } from '../../../../components/database';
 import type { Size } from '../../../../components/server';
-import { configure, has, type Design } from '../../../../engine/design';
+import { START_SECONDS, startServers } from '../../../../components/server-group';
+import { has, type Design } from '../../../../engine/design';
 import { served, slowdown } from '../../../../engine/flow';
 import { IncidentRun, type Incident } from '../../../../engine/incidents';
 import type { RunPlan } from '../../../../engine/plan';
-import type { Fix } from '../../../../engine/run';
 import { TICKS_PER_SECOND } from '../../../../engine/run';
 import { TIMEOUT_MS } from '../../../../engine/signal';
 import { SERVER_REQUESTS, setting } from '../../site';
@@ -17,8 +17,6 @@ const CROWD_SECONDS = 55;
 const CACHE_HITS = 0.97;
 /** What is left when comments, previews and suggestions are gone. */
 const ONLY_THE_MATCH = 0.6;
-/** A server that is asked for now starts to help after this long. */
-const START_SECONDS = 45;
 
 /** Everything from the levels before, in four minutes. */
 export class FinalRun extends IncidentRun<FinalMetrics> {
@@ -128,20 +126,8 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
     };
   }
 
-  private moreServers(): Fix[] {
-    const { scale, peak } = this.target.parts.app.settings;
-    const next = scale === 'ahead' ? PEAKS.find((value) => value > (peak as number)) : (peak as number);
-    if (this.pending.some(({ key }) => key === 'app.peak' || key === 'app.scale')) return [{ name: 'More servers for the match', cost: '', used: true }];
-    return next
-      ? [
-          {
-            name: `Start servers now, up to ${next}`,
-            cost: '15 s, $1.20 per hour for each',
-            used: false,
-            change: (design) => configure(design, 'app', { scale: 'ahead', peak: next }),
-          },
-        ]
-      : [];
+  private moreServers() {
+    return startServers(this.target, this.pending, PEAKS, 'the match');
   }
 
   /** Requests per second at this moment. */

@@ -1,4 +1,5 @@
 import type { ComponentType } from '../engine/component';
+import { choice } from './choice';
 
 /** Keeps what the data was. A copy of a database does not, because it copies mistakes as well. */
 export const backups = (extra: Partial<ComponentType> = {}): ComponentType => ({
@@ -68,3 +69,15 @@ export const releasePipeline = (extra: Partial<ComponentType> = {}): ComponentTy
   ],
   ...extra,
 });
+
+/** A release pipeline for one special evening. `during` is a phrase such as "During the match". */
+export const releaseGate = (during: string, extra: Partial<ComponentType> = {}): ComponentType =>
+  releasePipeline({
+    summary: 'Brings new code to your servers, and keeps the version before it. It can also refuse to do so for an evening.',
+    price: () => 1,
+    priceNote: '$1.00',
+    describe: ({ tonight }) => (tonight === 'closed' ? 'Closed tonight' : 'Open tonight'),
+    defaults: { tonight: 'open' },
+    fields: [choice('tonight', during, { open: 'Developers can release', closed: 'Nobody can release anything' })],
+    ...extra,
+  });
