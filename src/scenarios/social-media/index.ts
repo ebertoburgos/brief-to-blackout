@@ -56,6 +56,17 @@ const levels: LevelInfo[] = [
     unlocks: ['Connection servers', 'Phone directory', 'Message database', 'Notification workers'],
     load: () => import('./levels/direct-messages/level'),
   },
+  {
+    id: 'break-in',
+    number: 6,
+    name: 'Break-in',
+    chapter: 'Trust and safety',
+    difficulty: 4,
+    situation: 'Stolen passwords, a leaked key and a flood of robots, all in one day',
+    teaches: 'Several guards behind each other, and what to do when one of them fails',
+    unlocks: ['Web firewall', 'API gateway', 'Sign-in service', 'Secret vault', 'Access log', 'Backups'],
+    load: () => import('./levels/break-in/level'),
+  },
 ];
 
 export default {

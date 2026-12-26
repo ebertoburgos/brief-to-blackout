@@ -16,7 +16,7 @@ export const firewall = (extra: Partial<ComponentType> = {}): ComponentType => (
   defaults: { mode: 'watch', flood: 'pass' },
   fields: [
     choice('mode', 'When a request looks like an attack', { watch: 'Write it down, and let it in', block: 'Refuse it' }),
-    choice('flood', 'When robots send millions of requests', { pass: 'Pass them on', absorb: 'Take them in on many machines around the world, $1.20 more per hour' }, 5),
+    choice('flood', 'When robots send millions of requests', { pass: 'Pass them on', absorb: 'Take them in on many machines around the world, $1.20 more per hour' }),
   ],
   ...extra,
 });
