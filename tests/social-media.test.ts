@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { connect, disconnect, place, type Design } from '../src/engine/design';
+import type { Settings } from '../src/engine/component';
+import { connect, disconnect, place, startDesign, type Design } from '../src/engine/design';
 import type { Level } from '../src/engine/level';
 import { checkDesign } from '../src/engine/wiring';
 import liveFinal from '../src/scenarios/video-streaming/levels/live-final/level';
 import finals from '../src/scenarios/video-streaming/levels/live-final/examples';
+import scenario from '../src/scenarios/social-media';
 import breakIn from '../src/scenarios/social-media/levels/break-in/level';
 import guarded from '../src/scenarios/social-media/levels/break-in/examples';
 import friends from '../src/scenarios/social-media/levels/only-for-friends/level';
@@ -37,5 +39,27 @@ test('a copy that does not hear about deleted posts is pointed out', () => {
     const { fine, text } = checkDesign(friends.kit, disconnect(friends.kit, design, 'changes', copy));
     expect(fine).toBe(false);
     expect(text).toContain(name);
+  }
+});
+
+test('every text on a card fits on it', async () => {
+  for (const info of scenario.levels) {
+    const { kit, start }: Level = (await info.load!()).default;
+    for (const [id, type] of Object.entries(kit.components)) {
+      const settings = type.fields.reduce<Settings[]>(
+        (all, field) => {
+          if (field.type === 'signals') return all;
+          return all.flatMap((chosen) => {
+            const choices = typeof field.choices === 'function' ? field.choices(chosen, start ?? startDesign(kit), id) : field.choices;
+            return choices.map(({ value }) => ({ ...chosen, [field.key]: value }));
+          });
+        },
+        [type.defaults],
+      );
+      for (const chosen of settings) {
+        const text = type.describe(chosen, start ?? startDesign(kit), id);
+        expect(text.length, `${info.id}: ${text}`).toBeLessThanOrEqual(22);
+      }
+    }
   }
 });

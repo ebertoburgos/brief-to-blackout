@@ -12,7 +12,7 @@ export const contentFilter = (extra: Partial<ComponentType> = {}): ComponentType
   startSeconds: 8,
   price: () => 2,
   priceNote: '$2.00',
-  describe: ({ when, doubt }) => `${when === 'before' ? 'Before' : 'After'} publishing, ${doubt === 'remove' ? 'removes in doubt' : 'asks in doubt'}`,
+  describe: ({ when }) => (when === 'before' ? 'Before publishing' : 'After publishing'),
   defaults: { when: 'after', doubt: 'remove', down: 'publish' },
   fields: [
     choice('when', 'Look at a post', { after: 'After it is published', before: 'Before anybody can see it' }),
@@ -35,7 +35,7 @@ export const reviewDesk = (extra: Partial<ComponentType> & { counts: number[]; p
     startSeconds: 10,
     price: ({ count }) => (count as number) * REVIEWER_PRICE,
     priceNote: `$${REVIEWER_PRICE.toFixed(2)} each`,
-    describe: ({ count, first }) => `${count} people, ${first === 'harm' ? 'worst first' : 'oldest first'}`,
+    describe: ({ count }) => `${count} people`,
     facts: ({ count }) => [{ name: 'Look at', value: `${((count as number) * perDay).toLocaleString('en')} posts a day` }],
     defaults: { count: counts[0], first: 'oldest', objections: 'none' },
     fields: [

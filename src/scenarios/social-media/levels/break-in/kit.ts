@@ -50,7 +50,7 @@ const signals: Record<string, Signal<BreakInMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'Millions of honest people, and among them a few who are here for your data.', '9,000 requests per second'),
+    people: users('People', 'Millions of honest people, and among them a few who are here for your data.', '9,000 per second'),
     firewall: firewall({ spot: { x: 200, y: 0 } }),
     gateway: apiGateway({ limitName: '100 pages a minute', spot: { x: 200, y: 260 } }),
     app: serverGroup(SERVERS, {

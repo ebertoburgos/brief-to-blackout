@@ -11,7 +11,7 @@ export const backups = (extra: Partial<ComponentType> = {}): ComponentType => ({
   startSeconds: 8,
   price: ({ keep }) => (keep === 'month' ? 1 : 0.6),
   priceNote: 'from $0.60',
-  describe: ({ keep }) => (keep === 'month' ? 'Every hour, for 30 days' : 'The last hour only'),
+  describe: ({ keep }) => (keep === 'month' ? 'Hourly, for 30 days' : 'The last hour only'),
   defaults: { keep: 'last' },
   fields: [
     {

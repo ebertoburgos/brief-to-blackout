@@ -65,7 +65,7 @@ const app: ComponentType = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'Five million of them will look at their phone when the year ends.', '8,000 requests per second now'),
+    people: users('People', 'Five million of them will look at their phone when the year ends.', '8,000 per second'),
     shedder: loadShedder({ first: 'feeds', extras: 'Suggestions, counters and profiles, and never feeds or wishes' }),
     cdn: cdn({
       summary: 'Keeps copies of photos in hundreds of places, close to people. It fetches what it does not have yet.',

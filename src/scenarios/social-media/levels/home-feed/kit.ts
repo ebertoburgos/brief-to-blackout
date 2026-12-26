@@ -57,11 +57,11 @@ const signals: Record<string, Signal<FeedMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'They open their feed many times a day, and hardly ever post.', '5,000 feeds per second'),
+    people: users('People', 'They open their feed many times a day, and hardly ever post.', '5,000 per second'),
     app: serverGroup(SERVERS, {
       defaults: { count: 3, own: 'wait' },
       fields: [choice('own', 'Somebody’s own new post', { wait: 'Appears when their feed has it', add: 'Is added to their feed right away' })],
-      spot: { x: 220, y: 120 },
+      spot: { x: 220, y: 80 },
     }),
     database: records({
       summary: 'Holds accounts, posts, likes, and who follows whom.',
@@ -69,18 +69,20 @@ export const kit: Kit = {
       types: ['relational', 'document', 'keyValue', 'columnar'],
       spot: { x: 440, y: 0 },
     }),
-    storage: fileStorage({ summary: 'Holds the photos and sends them straight to phones.', describe: () => 'Photos', spot: { x: 440, y: 120 } }),
+    storage: fileStorage({ summary: 'Holds the photos and sends them straight to phones.', describe: () => 'Photos', spot: { x: 440, y: 140 } }),
     feeds: feedStore({
       price: ({ keep }) => (keep === 'all' ? 3 : 1.5),
       priceNote: 'from $1.50',
-      describe: ({ keep }) => (keep === 'all' ? 'A feed for everybody' : 'Feeds of active people'),
+      describe: ({ keep }) => (keep === 'all' ? 'For everybody' : 'For active people'),
       defaults: { keep: 'all' },
       fields: [choice('keep', 'Keep a finished feed for', { all: 'Everybody with an account', active: 'People who came this month, $1.50 less per hour' }, 5)],
+      spot: { x: 860, y: 40 },
     }),
     queue: queue({ summary: 'Holds new posts until a feed builder is free, so nobody has to wait after posting.', describe: () => 'New posts', turns: 'One post per person in turn', spot: { x: 440, y: 260 } }),
     builders: feedBuilders(BUILDERS, {
       defaults: { repeats: 'add' },
       fields: [choice('repeats', 'When the same post comes twice', { add: 'Add it again', skip: 'Skip it if the feed has it already' })],
+      spot: { x: 640, y: 260 },
     }),
     monitoring: monitoring(['speed', 'errors', 'feedDelay'], { spot: { x: 0, y: 300 } }),
   },

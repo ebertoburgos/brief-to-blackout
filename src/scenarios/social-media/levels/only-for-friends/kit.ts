@@ -56,10 +56,10 @@ const signals: Record<string, Signal<PrivateMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'Some of their posts are for everybody, and most are only for friends.', '12,000 feeds per second'),
+    people: users('People', 'Some of their posts are for everybody, and most are only for friends.', '12,000 per second'),
     cdn: cdn({
       summary: 'Keeps copies of photos in hundreds of places, close to people. It fetches what it does not have yet.',
-      describe: ({ address }) => (address === 'signed' ? 'Addresses for one person' : 'Addresses for everybody'),
+      describe: ({ address }) => (address === 'signed' ? 'Personal addresses' : 'Open addresses'),
       defaults: { address: 'open', remove: 'expire' },
       fields: [
         choice('address', 'The address of a private photo', { open: 'Works for everybody who has it', signed: 'Is made for one person, and works for a minute' }),
@@ -72,7 +72,7 @@ export const kit: Kit = {
       fields: [
         choice('check', 'Check who may see a post', { posting: 'Once, when it is added to the feeds of friends', reading: 'Each time somebody opens their feed' }),
       ],
-      spot: { x: 220, y: 120 },
+      spot: { x: 220, y: 160 },
     }),
     cache: cache({
       summary: 'Remembers who is friends with whom. A change replaces the old answer at once.',
@@ -86,14 +86,14 @@ export const kit: Kit = {
       chooserTitle: 'Choose a database for posts, friends and blocked people',
       types: ['relational', 'document', 'keyValue', 'columnar'],
       sends: true,
-      spot: { x: 430, y: 130 },
+      spot: { x: 430, y: 110 },
     }),
     storage: fileStorage({ summary: 'Holds the photos.', describe: () => 'Photos', spot: { x: 430, y: 380 } }),
-    changes: changeFeed({ spot: { x: 640, y: 130 } }),
+    changes: changeFeed({ spot: { x: 640, y: 110 } }),
     feeds: feedStore({ spot: { x: 850, y: 20 } }),
     search: searchIndex({
       summary: 'Finds posts by their words. It holds a copy, so something has to tell it what was changed or deleted.',
-      describe: () => 'Posts, by their words',
+      describe: () => 'Words in posts',
       spot: { x: 850, y: 220 },
     }),
     monitoring: monitoring(['speed', 'gone'], { spot: { x: 0, y: 380 } }),

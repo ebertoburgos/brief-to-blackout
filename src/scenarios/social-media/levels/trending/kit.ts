@@ -64,18 +64,18 @@ const TYPES = ['relational', 'document', 'keyValue', 'wideColumn', 'timeSeries',
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'They write about everything that happens, often before the news does.', '40,000 words per second'),
-    app: serverGroup([4, 6, 8], { defaults: { count: 4 }, spot: { x: 200, y: 120 } }),
+    people: users('People', 'They write about everything that happens, often before the news does.', '40,000 per second'),
+    app: serverGroup([4, 6, 8], { defaults: { count: 4 }, spot: { x: 220, y: 120 } }),
     database: records({
       summary: 'Holds accounts and posts.',
       chooserTitle: 'Choose a database for accounts and posts',
       types: [...TYPES],
-      spot: { x: 410, y: 0 },
+      spot: { x: 440, y: 0 },
     }),
     stream: eventStream({
       summary: 'Keeps a list of all words that people write, in order. Many readers can follow it, each at its own speed.',
       keys: { subject: 'The same subject', person: 'The same person' },
-      spot: { x: 410, y: 130 },
+      spot: { x: 430, y: 170 },
     }),
     processor: streamProcessor({
       counts: MACHINES,
@@ -91,7 +91,7 @@ export const kit: Kit = {
         choice('memory', 'Count', { exact: 'Every subject exactly, however rare', estimate: 'Popular ones exactly, and rare ones roughly' }, 3),
         choice('place', 'Make', { one: 'One list for the whole world', each: 'A list for each country' }, 3),
       ],
-      spot: { x: 620, y: 130 },
+      spot: { x: 640, y: 60 },
     }),
     lists: records({
       name: 'Lists database',
@@ -100,7 +100,7 @@ export const kit: Kit = {
       types: [...TYPES],
       icon: 'chart',
       rank: 45,
-      spot: { x: 830, y: 130 },
+      spot: { x: 860, y: 120 },
     }),
     monitoring: monitoring(['listAge', 'processorLoad'], { spot: { x: 0, y: 340 } }),
   },

@@ -58,36 +58,36 @@ const signals: Record<string, Signal<StarMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'Ten million of them follow the same singer. Most of the others follow their friends.', '12,000 feeds per second'),
+    people: users('People', 'Ten million of them follow the same singer. Most of the others follow their friends.', '12,000 per second'),
     cdn: cdn({
       summary: 'Keeps copies of photos in hundreds of places, close to people. It fetches what it does not have yet.',
       describe: () => 'Photos',
       defaults: {},
       fields: [],
-      spot: { x: 220, y: 300 },
+      spot: { x: 220, y: 320 },
     }),
     app: serverGroup(SERVERS, {
       defaults: { count: 8, holds: 'copies' },
       fields: [
         choice('holds', 'A feed keeps of each post', { copies: 'Everything: the text, and the name and photo of the author', numbers: 'Only its number, and the rest is looked up' }),
       ],
-      spot: { x: 220, y: 120 },
+      spot: { x: 220, y: 100 },
     }),
     cache: cache({
       summary: 'Several machines that remember recent posts, so the database is not asked for the same ones again.',
       price: () => 2.8,
       priceNote: '$2.80',
       describe: () => 'Recent posts',
-      spot: { x: 640, y: 0 },
+      spot: { x: 640, y: 60 },
     }),
     database: records({
       summary: 'Holds accounts, posts, comments, and who follows whom.',
       chooserTitle: 'Choose a database for posts and who follows whom',
       types: ['relational', 'document', 'keyValue', 'columnar'],
-      spot: { x: 430, y: 0 },
+      spot: { x: 440, y: 0 },
     }),
     storage: fileStorage({ summary: 'Holds the photos.', describe: () => 'Photos', spot: { x: 430, y: 380 } }),
-    feeds: feedStore({ spot: { x: 830, y: 100 } }),
+    feeds: feedStore({ spot: { x: 860, y: 140 } }),
     queue: queue({ summary: 'Holds new posts until a feed builder is free.', describe: ({ order }) => (order === 'fair' ? 'Authors take turns' : 'Oldest post first'), turns: 'A little of each author’s work in turn', spot: { x: 430, y: 240 } }),
     builders: feedBuilders(BUILDERS, {
       defaults: { stars: 'push' },

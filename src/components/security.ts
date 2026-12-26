@@ -12,7 +12,7 @@ export const firewall = (extra: Partial<ComponentType> = {}): ComponentType => (
   startSeconds: 6,
   price: ({ flood }) => (flood === 'absorb' ? 2.2 : 1),
   priceNote: 'from $1.00',
-  describe: ({ mode, flood }) => `${mode === 'block' ? 'Blocks' : 'Only watches'}${flood === 'absorb' ? ', takes in floods' : ''}`,
+  describe: ({ mode, flood }) => (flood === 'absorb' ? (mode === 'block' ? 'Blocks, stops floods' : 'Only stops floods') : mode === 'block' ? 'Blocks attacks' : 'Only watches'),
   defaults: { mode: 'watch', flood: 'pass' },
   fields: [
     choice('mode', 'When a request looks like an attack', { watch: 'Write it down, and let it in', block: 'Refuse it' }),
@@ -31,7 +31,7 @@ export const signInService = (extra: Partial<ComponentType> = {}): ComponentType
   startSeconds: 6,
   price: ({ proof }) => (proof === 'second' ? 1.2 : 0.8),
   priceNote: 'from $0.80',
-  describe: ({ proof, tries }) => `${proof === 'second' ? 'Asks for a second proof' : 'Password only'}, ${tries === 'five' ? '5 tries' : 'no limit'}`,
+  describe: ({ proof }) => (proof === 'second' ? 'Password and code' : 'Password only'),
   defaults: { proof: 'password', tries: 'any', ticket: 'month' },
   fields: [
     choice('proof', 'To sign in on a new device', { password: 'A password is enough', second: 'A password, and a code on the phone, $0.40 more per hour' }),
@@ -51,7 +51,7 @@ export const secretVault = (extra: Partial<ComponentType> = {}): ComponentType =
   startSeconds: 5,
   price: () => 0.6,
   priceNote: '$0.60',
-  describe: ({ change }) => (change === 'day' ? 'New keys every day' : 'Keys that stay the same'),
+  describe: ({ change }) => (change === 'day' ? 'New keys every day' : 'Same keys forever'),
   defaults: { change: 'never' },
   fields: [choice('change', 'Replace each key', { never: 'Only when somebody asks for it', day: 'Every day, by itself' })],
   ...extra,
