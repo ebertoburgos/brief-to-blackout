@@ -12,6 +12,17 @@ const levels: LevelInfo[] = [
     unlocks: ['App server', 'File storage', 'Database', 'Monitoring'],
     load: () => import('./levels/first-posts/level'),
   },
+  {
+    id: 'home-feed',
+    number: 2,
+    name: 'Home feed',
+    chapter: 'Share with friends',
+    difficulty: 2,
+    situation: '5,000 feeds per second, and 250 new posts',
+    teaches: 'Doing the work when somebody posts instead of when somebody reads',
+    unlocks: ['App servers', 'Feed store', 'Queue', 'Feed builders'],
+    load: () => import('./levels/home-feed/level'),
+  },
 ];
 
 export default {
