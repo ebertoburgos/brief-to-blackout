@@ -95,7 +95,7 @@ export class PaydayRun extends IncidentRun<PaydayMetrics> {
       hurts: () => this.metrics.finish > EARLY,
       detour: { name: 'Ask the bank to stay open', seconds: 12, result: 'You are number 14 in the queue. You like the music.' },
       answers: [{ action: 'urgent', name: 'Send the rest as urgent payouts, which go out until 17:00', seconds: 9, price: '$0.10 for each payout' }],
-      changes: () => addMachines(this.target, this.pending, 'payout', MACHINES, 'machines', WORKER_PRICE),
+      changes: () => this.faster(),
     },
     desk: {
       on: 'approval',
@@ -113,6 +113,12 @@ export class PaydayRun extends IncidentRun<PaydayMetrics> {
     super(kit, design, plan);
   }
 
+  /** More machines only help until the bank has enough. */
+  private faster() {
+    const prepared = get<number>(this.target, 'payout', 'count') * PER_MACHINE;
+    if (prepared < BANK_LIMIT) return addMachines(this.target, this.pending, 'payout', MACHINES, 'machines', WORKER_PRICE);
+    return get(this.live, 'bankLink', 'pace') === 'fast' ? setting(this.target, 'bankLink', { pace: 'limit' }, 'Stay just below the limit of the bank, so that it stops refusing') : [];
+  }
   private get inRuns() {
     return get(this.live, 'scheduler', 'start') === 'runs';
   }

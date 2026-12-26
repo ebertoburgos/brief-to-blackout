@@ -36,7 +36,7 @@ const signals: Record<string, Signal<PaymentMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('5 payments per second'),
+    shoppers: shoppers('5 payments a second'),
     app: server({
       summary: 'Runs your code: it shows the payment page, and answers when somebody presses Pay.',
       defaults: { press: 'each', order: 'charge' },

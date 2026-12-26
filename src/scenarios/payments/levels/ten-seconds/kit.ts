@@ -81,7 +81,7 @@ const ledger: ComponentType = {
 
 export const kit: Kit = {
   components: {
-    people: users('People', 'They send money to each other in Europe, Asia and South America. Somebody is always awake.', '500 transfers per second', { spot: { x: 0, y: 130 } }),
+    people: users('People', 'They send money to each other in Europe, Asia and South America. Somebody is always awake.', '500 transfers a second', { spot: { x: 0, y: 130 } }),
     router: globalRouter({ summary: 'Sends each person to the nearest region, and to another one if that region does not answer.', spot: { x: 200, y: 0 } }),
     app: serverGroup(SERVERS, {
       summary: 'Large servers, shared out over three regions.',

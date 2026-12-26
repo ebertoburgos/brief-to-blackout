@@ -122,6 +122,7 @@ export const kit: Kit = {
     }),
     job: { ...job, fields: job.fields.filter(({ key }) => key !== 'memory' && key !== 'write') },
     quality: qualityChecks({
+      describe: ({ test, then }) => `${test === 'compare' ? 'Totals' : 'Empty fields'}, ${then === 'hold' ? 'can stop' : 'warns'}`,
       summary: 'Look at the result before the finance team gets it.',
       fields: [
         choice('test', 'Test', { empty: 'Are there empty fields?', compare: 'Empty fields, and if the total of the bank is close to ours' }),

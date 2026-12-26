@@ -72,9 +72,18 @@ const signals: Record<string, Signal<ThiefMetrics>> = {
   streamLoad: load('Load of the event stream', 'Load', 'stream', (m) => m.streamLoad),
 };
 
+/** How long it keeps payments plays no part here, because they are counted at once. */
+const stream = eventStream({
+  summary: 'Keeps a list of every payment, in order. Others can follow it at their own speed.',
+  keys: { shop: 'The same shop', card: 'The same card' },
+  facts: ({ partitions }) => [{ name: 'Together', value: `${((partitions as number) * PER_PARTITION).toLocaleString('en')} payments per second` }],
+  describe: ({ partitions }) => `${partitions} partitions`,
+  spot: { x: 210, y: 290 },
+});
+
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('500 payments per second', { summary: 'Nearly all of them are honest. In 1,000 payments, one is made with a stolen card.', spot: { x: 0, y: 120 } }),
+    shoppers: shoppers('500 payments a second', { summary: 'Nearly all of them are honest. In 1,000 payments, one is made with a stolen card.', spot: { x: 0, y: 120 } }),
     app: serverGroup(SERVERS, { spot: { x: 210, y: 120 } }),
     rules: fraudRules({ spot: { x: 420, y: 0 } }),
     database: records({
@@ -83,12 +92,7 @@ export const kit: Kit = {
       types: ['relational', 'document', 'keyValue', 'columnar'],
       spot: { x: 420, y: 130 },
     }),
-    stream: eventStream({
-      summary: 'Keeps a list of every payment, in order. Others can follow it at their own speed.',
-      keys: { shop: 'The same shop', card: 'The same card' },
-      facts: ({ partitions }) => [{ name: 'Together', value: `${((partitions as number) * PER_PARTITION).toLocaleString('en')} payments per second` }],
-      spot: { x: 210, y: 290 },
-    }),
+    stream: { ...stream, fields: stream.fields.filter(({ key }) => key !== 'keep') },
     processor: streamProcessor({
       counts: PROCESSORS,
       summary: 'Counts payments as they arrive, such as “this card, in the last ten minutes”. Each partition is read by one machine.',

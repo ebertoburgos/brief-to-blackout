@@ -56,7 +56,7 @@ const signals: Record<string, Signal<SaleMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('100 payments per second'),
+    shoppers: shoppers('100 payments a second'),
     app: serverGroup(SERVERS, {
       summary: 'Large servers that take payments. A load balancer in front of them shares the work, and skips a server that stops.',
       defaults: { wait: 'all', limit: 'wait' },

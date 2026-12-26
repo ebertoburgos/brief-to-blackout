@@ -14,7 +14,8 @@ import { databaseLoad } from '../../company';
 const TRIED = 0.004;
 /** The share of the thieves that each check finds. */
 const RULES_FIND = { refuse: 0.6, ask: 0.6, pass: 0.25 };
-const MODEL_FINDS = { fresh: 0.85, old: 0.6 };
+/** Old facts that look new are worse than none: a stolen card seems to be quiet. */
+const MODEL_FINDS = { fresh: 0.85, none: 0.6, misleading: 0.2 };
 /** The share of honest people that each check refuses. */
 const RULES_REFUSE = { refuse: 0.012, ask: 0.003, pass: 0 };
 const MODEL_REFUSES = 0.003;
@@ -136,7 +137,7 @@ export class ThiefRun extends IncidentRun<ThiefMetrics> {
     const arriving = PAYMENTS * busy;
     const rules = usesRules(live) ? get<'refuse' | 'ask' | 'pass'>(live, 'rules', 'doubt') : null;
     const factAge = hasFacts(live) ? (this.behind / 100) * 2 : A_DAY;
-    const isFresh = hasFacts(live) && factAge <= limits.factAge && get(live, 'stream', 'key') === 'card';
+    const facts = !hasFacts(live) || get(live, 'stream', 'key') === 'shop' ? 'none' : factAge > limits.factAge ? 'misleading' : 'fresh';
 
     const modelLoad = usesModel(live) ? (arriving * (this.striking('slowModel') ? 8 : 1)) / (get<number>(live, 'model', 'count') * PER_MODEL) : 0;
     const waits = get(live, 'model', 'late') === 'wait';
@@ -144,7 +145,7 @@ export class ThiefRun extends IncidentRun<ThiefMetrics> {
     // A model that nobody waits for does not decide anything.
     const modelWorks = usesModel(live) && (waits || modelMs <= PATIENCE_MS);
 
-    const misses = (rules ? 1 - RULES_FIND[rules] : 1) * (modelWorks ? 1 - MODEL_FINDS[isFresh ? 'fresh' : 'old'] : 1);
+    const misses = (rules ? 1 - RULES_FIND[rules] : 1) * (modelWorks ? 1 - MODEL_FINDS[facts] : 1);
     const servers = (REQUESTS * busy) / (get<number>(live, 'app', 'count') * SERVER_REQUESTS);
     const full = databaseLoad(kit, live, 'database', { reads: 250 * busy, writes: 100 * busy, searches: 10 });
 

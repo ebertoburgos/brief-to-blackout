@@ -63,7 +63,7 @@ const signals: Record<string, Signal<BalanceMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('200 payments per second', { spot: { x: 0, y: 30 } }),
+    shoppers: shoppers('200 payments a second', { spot: { x: 0, y: 30 } }),
     shops: users('Shops', 'Look at their balance all day, and take money out when they need it.', '5,000 shops', { spot: { x: 0, y: 220 } }),
     app: serverGroup(SERVERS, {
       defaults: { balance: 'page' },
@@ -72,7 +72,7 @@ export const kit: Kit = {
       spot: { x: 220, y: 120 },
     }),
     cache: cache({
-      describe: ({ fresh }) => (fresh === 'change' ? 'Until something changes' : 'For a minute'),
+      describe: ({ fresh }) => (fresh === 'change' ? 'Until it changes' : 'For a minute'),
       defaults: { fresh: 'minute' },
       fields: [choice('fresh', 'Keep each balance', { minute: 'For a minute', change: 'Until a new line changes it' })],
       spot: { x: 440, y: 310 },

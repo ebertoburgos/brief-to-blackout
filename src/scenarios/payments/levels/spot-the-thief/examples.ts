@@ -13,7 +13,7 @@ const checks = (change: Parts = {}): Design => {
     database: { type: 'relational', size: 'M' },
     rules: { doubt: 'ask', reason: 'save' },
     model: { count: 8, late: 'rules' },
-    stream: { partitions: 10, key: 'card', keep: 'hour' },
+    stream: { partitions: 10, key: 'card' },
     processor: { count: 8 },
     features: {},
     monitoring: { signals: ['stolen', 'refused', 'decide', 'factAge'] },

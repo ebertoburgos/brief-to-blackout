@@ -118,7 +118,7 @@ export const kit: Kit = {
       ],
       name: 'Payout job',
       summary: 'Works out what each shop gets today, and prepares one payout after the other.',
-      describe: ({ count, reserve }) => `${count} machines${reserve === 'part' ? ', keeps a part' : ''}`,
+      describe: ({ count, reserve }) => `${count} machines${reserve === 'part' ? ', reserve' : ''}`,
       facts: ({ count }) => [{ name: 'Together', value: `${((count as number) * PER_MACHINE).toLocaleString('en')} payouts a minute` }],
       defaults: { count: MACHINES[0], reserve: 'none', again: 'start' },
       spot: { x: 220, y: 200 },

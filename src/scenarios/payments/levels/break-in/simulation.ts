@@ -8,9 +8,10 @@ import type { RunPlan } from '../../../../engine/plan';
 import { databaseLoad, GIVE_UP_MS } from '../../company';
 import {
   blocks,
+  canRestore,
   cannotBeFooled,
+  changesKeys,
   get,
-  hasBackups,
   hasLog,
   hasVault,
   keepsLog,
@@ -56,7 +57,7 @@ export class BreakInRun extends IncidentRun<BreakInMetrics> {
       detail: () =>
         `The attacker has found the key of the card company${hasVault(this.live) ? ' on the screen of a colleague' : ' in your code'}. With it, they can send money back from anywhere. They no longer need your system for that.`,
       seenBy: ['toThief'],
-      warning: () => this.pace(14),
+      warning: () => this.pace(changesKeys(this.live) ? 20 : 14),
       detour: { name: 'Delete the key from the code', seconds: 10, result: 'It is no longer in the code. It still works, and the attacker has it.' },
       answers: [preparedAnswer('newKey', () => hasVault(this.live), ['Replace the key in the vault, for every server at once', 6], ['Ask for a new key, and change it by hand on every server', 32])],
     },
@@ -102,7 +103,10 @@ export class BreakInRun extends IncidentRun<BreakInMetrics> {
       exposed: () => !blocks(this.live),
       changes: () => (has(this.live, 'firewall') ? setting(this.target, 'firewall', { mode: 'block' }, 'Let the web firewall refuse them') : []),
     }),
-    locked: ransom({ on: 'database', seenBy: ['errors', 'databaseLoad'], warning: 6, hasBackups: () => hasBackups(this.live) }),
+    locked: ransom({
+      on: 'database',
+      detail: 'Somebody has been inside for two weeks. Tonight they scrambled the database, and the newest backup with it. They ask for money to undo it.',
+      seenBy: ['errors', 'databaseLoad'], warning: 6, hasBackups: () => canRestore(this.live) }),
   };
 
   constructor(design: Design, plan: RunPlan) {

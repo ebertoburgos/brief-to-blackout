@@ -1,6 +1,6 @@
 import { has, type Design } from '../../../../engine/design';
 import type { Run } from '../../../../engine/run';
-import { blocks, cannotBeFooled, hasBackups, hasLog, hasVault, keepsLog, limitsRefunds, smallRights, usesSignIn } from './kit';
+import { blocks, canRestore, cannotBeFooled, hasLog, hasVault, keepsLog, limitsRefunds, smallRights, usesSignIn } from './kit';
 
 export function nextHint(design: Design, run: Run | null): string {
   const problem = run?.problems[0]?.kind;
@@ -20,7 +20,7 @@ export function nextHint(design: Design, run: Run | null): string {
   if (!limitsRefunds(design)) return 'Send yourself a refund of $90, in your mind. Then a thousand of them. When does somebody ask you why?';
   if (!hasVault(design)) return 'The key is in the code. If you have to replace it tonight, how long does that take?';
   if (!hasLog(design) || !keepsLog(design)) return 'Ask the client who has to know, when it is over. What would you tell them?';
-  if (!hasBackups(design)) return 'What if they do not steal your data, but take away your way to read it?';
+  if (!canRestore(design)) return 'They have been inside for weeks, and now they lock your data. Is there a copy from before that?';
   if (!blocks(design)) return 'Shops have passwords as well. What happens when somebody tries a million of them?';
   return 'Your design covers what I would check. Imagine that you are the thief. Where would you try next?';
 }

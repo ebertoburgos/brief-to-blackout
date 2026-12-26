@@ -47,7 +47,6 @@ export class MessageRun extends IncidentRun<MessageMetrics> {
       hurts: () => this.metrics.delay > limits.delay,
       detour: { name: 'Ask shops to read faster', seconds: 10, result: 'They have asked you to write less.' },
       answers: [{ action: 'smallAgain', name: 'Go back a version, and add only the name', seconds: 7 }],
-      changes: () => addMachines(this.target, this.pending, 'webhook', SENDERS, 'machines', SENDER_PRICE),
     },
     falsePaid: {
       on: 'shops',

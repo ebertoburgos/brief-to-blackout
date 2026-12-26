@@ -5,7 +5,7 @@ import { planRun } from '../../../../engine/plan';
 import { percent } from '../../../../engine/signal';
 import { dollars, failedTarget } from '../../company';
 import { nextHint } from './hints';
-import { cannotBeFooled, guards, hasBackups, hasVault, keepsLog, kit, limitsRefunds, smallRights, usesSignIn, type BreakInMetrics } from './kit';
+import { canRestore, cannotBeFooled, guards, hasVault, keepsLog, kit, limitsRefunds, smallRights, usesSignIn, type BreakInMetrics } from './kit';
 import { mainLesson } from './lessons';
 import { BreakInRun } from './simulation';
 
@@ -137,7 +137,7 @@ export default {
     { text: 'Decide what one person can see, and send back', done: (design) => smallRights(design) && limitsRefunds(design) },
     { text: 'Find a better place for your keys than the code', done: hasVault },
     { text: 'Write down who did what, where nobody can erase it', done: keepsLog },
-    { text: 'Make sure that your data can come back, then press Run', done: hasBackups },
+    { text: 'Make sure that your data can come back, then press Run', done: canRestore },
   ],
   needs: () => [
     { name: 'Writes', text: 'About 100 new payments a second. An order and its payment belong together' },

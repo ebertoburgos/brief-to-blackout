@@ -50,7 +50,7 @@ const signIn = signInService({ spot: { x: 430, y: 270 } });
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('8,000 requests per second', { spot: { x: 0, y: 60 } }),
+    shoppers: shoppers('8,000 per second', { spot: { x: 0, y: 60 } }),
     staff: users('Your staff', 'They help shops, and send money back when something went wrong. One of them got an email last night.', '60 people', { spot: { x: 0, y: 240 } }),
     firewall: firewall({
       price: () => 1,
@@ -68,7 +68,7 @@ export const kit: Kit = {
       ...signIn,
       summary: 'Checks who one of your staff is, and what they may do. It can also end everything that somebody has open.',
       price: ({ proof }) => (proof === 'password' ? 0.8 : 1.2),
-      describe: ({ proof, rights }) => `${proof === 'key' ? 'Device key' : proof === 'code' ? 'Password and code' : 'Password only'}, ${rights === 'own' ? 'small rights' : 'all rights'}`,
+      describe: ({ proof, rights }) => `${proof === 'key' ? 'Key' : proof === 'code' ? 'Code' : 'Password'}, ${rights === 'own' ? 'small rights' : 'all rights'}`,
       defaults: { proof: 'password', rights: 'all' },
       fields: [
         choice('proof', 'To sign in, your staff need', {
@@ -116,6 +116,7 @@ export const kit: Kit = {
     ]);
     if (check.blocking) return check;
     if (connected(design, 'shoppers', 'firewall') && !allPass(design, 'shoppers', 'firewall', 'app')) return { blocking: false, text: 'Some requests go around your web firewall' };
+    if (!usesSignIn(design)) return { blocking: false, text: 'For now, a password opens every door to your staff' };
     return check;
   },
 };
@@ -131,4 +132,7 @@ export const limitsRefunds = (design: Design) => get(design, 'app', 'refunds') =
 export const hasVault = (design: Design) => has(design, 'vault');
 export const hasLog = (design: Design) => has(design, 'log');
 export const keepsLog = (design: Design) => hasLog(design) && get(design, 'log', 'keep') === 'year';
-export const hasBackups = (design: Design) => connected(design, 'database', 'backups');
+/** Attackers wait before they strike, so the newest copy may be locked as well. */
+export const canRestore = (design: Design) => connected(design, 'database', 'backups') && get(design, 'backups', 'keep') === 'month';
+/** A key that is replaced every day is of little use to somebody who found an old one. */
+export const changesKeys = (design: Design) => hasVault(design) && get(design, 'vault', 'change') === 'day';

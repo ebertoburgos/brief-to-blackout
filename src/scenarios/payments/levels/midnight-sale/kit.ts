@@ -49,11 +49,11 @@ const signals: Record<string, Signal<SaleMetrics>> = {
   traffic: { name: 'Requests per second', short: 'Requests', on: 'shoppers', value: (m) => m.requests, text: (m) => Math.round(m.requests).toLocaleString('en') },
 };
 
-const second = { ...cardCompany(), name: 'Second card company', describe: () => `Accepts ${SECOND_LIMIT.toLocaleString('en')} per second` };
+const second = { ...cardCompany(), name: 'Second card company', describe: () => `Up to ${SECOND_LIMIT.toLocaleString('en')} a second` };
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('5,000 requests per second', { summary: 'They have filled their baskets, and are waiting for the clock.' }),
+    shoppers: shoppers('5,000 per second', { summary: 'They have filled their baskets, and are waiting for the clock.' }),
     shedder: loadShedder({ first: 'extras', extras: 'Reports, receipts and statistics, and never payments or refunds', spot: { x: 190, y: 0 } }),
     app: scalingGroup(SERVERS, PEAKS, 'midnight', {
       defaults: { count: 6, switch: 'resend', full: 'refuse' },
@@ -82,7 +82,7 @@ export const kit: Kit = {
     }),
     link: plainLink({ name: 'First card company link', spot: { x: 650, y: 60 } }),
     link2: plainLink({ name: 'Second card company link', summary: 'Calls another card company, which reaches the same cards.', spot: { x: 650, y: 260 } }),
-    cards: cardCompany({ name: 'First card company', describe: () => `Accepts ${FIRST_LIMIT.toLocaleString('en')} per second`, spot: { x: 870, y: 60 } }),
+    cards: cardCompany({ name: 'First card company', describe: () => `Up to ${FIRST_LIMIT.toLocaleString('en')} a second`, spot: { x: 870, y: 60 } }),
     cards2: { ...second, spot: { x: 870, y: 260 } },
     releases: releaseGate('During the sale', { spot: { x: 220, y: 390 } }),
     monitoring: monitoring(['speed', 'errors'], { spot: { x: 0, y: 390 } }),

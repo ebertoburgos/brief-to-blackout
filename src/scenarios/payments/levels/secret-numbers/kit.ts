@@ -42,7 +42,7 @@ const signals: Record<string, Signal<SecretMetrics>> = {
 
 export const kit: Kit = {
   components: {
-    shoppers: shoppers('100 payments per second', { spot: { x: 0, y: 130 } }),
+    shoppers: shoppers('100 payments a second', { spot: { x: 0, y: 130 } }),
     firewall: firewall({
       price: () => 1,
       describe: ({ mode }) => (mode === 'block' ? 'Blocks attacks' : 'Only watches'),
@@ -106,7 +106,7 @@ export const kit: Kit = {
       { link: ['link', 'cards'], text: 'Nobody calls the card company yet' },
     ]);
     if (check.blocking) return check;
-    if (has(design, 'cardVault') && !connected(design, 'cardVault', 'link')) return { blocking: false, text: 'The card company needs the real number, and your vault does not send it' };
+    if (!has(design, 'cardVault')) return { blocking: false, text: 'For now, card numbers are in your own database' };
     if (hasVault(design) && !numbersStayOut(design)) return { blocking: false, text: 'Card numbers still pass your servers on their way to the vault' };
     if (connected(design, 'shoppers', 'firewall') && !passes(design, 'firewall')) return { blocking: false, text: 'Some requests go around your web firewall' };
     if (connected(design, 'gateway', 'app') && !passes(design, 'gateway')) return { blocking: false, text: 'Some requests go around your API gateway' };

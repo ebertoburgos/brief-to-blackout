@@ -57,7 +57,7 @@ const signals: Record<string, Signal<MessageMetrics>> = {
 export const kit: Kit = {
   components: {
     payments: {
-      ...users('Payments', 'All that you have built so far. It takes payments, and writes them into the ledger.', '800 changes per second', { spot: { x: 0, y: 120 } }),
+      ...users('Payments', 'All that you have built so far. It takes payments, and writes them into the ledger.', '800 changes a second', { spot: { x: 0, y: 120 } }),
       icon: 'payments',
     },
     shops: {
