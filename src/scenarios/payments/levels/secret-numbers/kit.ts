@@ -48,12 +48,12 @@ export const kit: Kit = {
       describe: ({ mode }) => (mode === 'block' ? 'Blocks attacks' : 'Only watches'),
       defaults: { mode: 'watch' },
       fields: [choice('mode', 'When a visitor behaves like a robot', { watch: 'Write it down, and let them pay', block: 'Give them a puzzle first' })],
-      spot: { x: 200, y: 0 },
+      spot: { x: 200, y: 200 },
     }),
     gateway: apiGateway({
       limitName: '60 payments a minute',
       summary: 'Stands in front of your servers, checks the key of each shop, and can limit how much each shop sends. It runs on several machines itself.',
-      spot: { x: 200, y: 270 },
+      spot: { x: 200, y: 310 },
     }),
     app: serverGroup(SERVERS, {
       defaults: { price: 'page' },
@@ -62,7 +62,7 @@ export const kit: Kit = {
         { name: 'One server', value: `Holds ${HOLDS} open payments` },
         { name: 'Together', value: `${(count as number) * HOLDS} open payments` },
       ],
-      spot: { x: 430, y: 200 },
+      spot: { x: 430, y: 130 },
     }),
     cardVault: cardVault({ spot: { x: 430, y: 0 } }),
     link: plainLink({ spot: { x: 650, y: 60 } }),

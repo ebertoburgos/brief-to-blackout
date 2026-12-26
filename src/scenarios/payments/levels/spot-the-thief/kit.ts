@@ -90,7 +90,7 @@ export const kit: Kit = {
       summary: 'Holds shops, orders and payments.',
       chooserTitle: 'Choose a database for orders and payments',
       types: ['relational', 'document', 'keyValue', 'columnar'],
-      spot: { x: 420, y: 130 },
+      spot: { x: 420, y: 190 },
     }),
     stream: { ...stream, fields: stream.fields.filter(({ key }) => key !== 'keep') },
     processor: streamProcessor({
@@ -121,7 +121,7 @@ export const kit: Kit = {
         },
         choice('late', 'If the model has no answer in 50 ms', { wait: 'Wait for it', rules: 'Decide without it' }),
       ],
-      spot: { x: 650, y: 100 },
+      spot: { x: 650, y: 120 },
     }),
     monitoring: monitoring(['stolen', 'refused'], { spot: { x: 0, y: 390 } }),
   },
