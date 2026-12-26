@@ -17,7 +17,7 @@ export class PaymentRun extends IncidentRun<PaymentMetrics> {
   protected readonly complaintTexts = {
     speed: '“I have been looking at ‘Please wait’ for a minute. Did I pay?”',
     errors: '“It says that my payment failed. I just want a gnome!”',
-    once: '“You took €40 from my card. Twice!”',
+    once: '“You took $40 from my card. Twice!”',
     find: '“Your support cannot find my payment. My bank can!”',
   };
 
@@ -27,7 +27,7 @@ export class PaymentRun extends IncidentRun<PaymentMetrics> {
       title: 'Shoppers press Pay a second time',
       detail: 'The page is a little slow today, and nothing seems to happen. So people press again, and your server starts another payment for the same order.',
       seenBy: ['wrong'],
-      warning: 15,
+      warning: 8,
       exposed: () => get(this.live, 'app', 'press') === 'each',
       answers: [],
       changes: () => setting(this.target, 'app', { press: 'once' }, 'Show the payment that is under way for this order'),
@@ -37,7 +37,7 @@ export class PaymentRun extends IncidentRun<PaymentMetrics> {
       title: 'Your server calls the card company thousands of times',
       detail: 'A developer released code from an AI assistant. When a card is refused, it tries again at once, and never stops. The card company is about to block you.',
       seenBy: ['serverLoad', 'errors', 'speed'],
-      warning: 18,
+      warning: 11,
       answers: [{ action: 'oldRelease', name: 'Go back to the version before the release', seconds: 6 }],
     },
     noAnswer: {
@@ -45,7 +45,7 @@ export class PaymentRun extends IncidentRun<PaymentMetrics> {
       title: 'Some calls to the card company get no answer',
       detail: 'Did they take the money, and only the answer got lost? Or did they never hear you? Your link sends all of these payments again.',
       seenBy: ['wrong', 'errors'],
-      warning: 15,
+      warning: 8,
       exposed: () => get(this.live, 'link', 'id') === 'none' && get(this.live, 'link', 'retry') === 'again',
       answers: [],
       changes: () => [
@@ -76,7 +76,7 @@ export class PaymentRun extends IncidentRun<PaymentMetrics> {
     lostCent: {
       on: 'database',
       title: 'Some amounts are a cent too low',
-      detail: 'An AI assistant wrote the code for discounts. It keeps amounts as decimal fractions, which a computer cannot hold exactly. €19.99 becomes €19.989999.',
+      detail: 'An AI assistant wrote the code for discounts. It keeps amounts as decimal fractions, which a computer cannot hold exactly. $19.99 becomes $19.989999.',
       seenBy: ['wrong'],
       warning: 15,
       answers: [{ action: 'wholeCents', name: 'Count in whole cents, and correct the wrong amounts', seconds: 8 }],

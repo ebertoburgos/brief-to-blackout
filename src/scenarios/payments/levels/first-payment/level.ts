@@ -16,7 +16,8 @@ function wrongParts(design: Design): string[] {
 
 export default {
   kit,
-  budget: 5.4,
+  budget: 5,
+  pass: 0.7,
   problems: {
     pressTwice: 'Shoppers who press Pay twice',
     release: 'Careless release that never stops trying',
@@ -58,7 +59,7 @@ export default {
       reveals: 'find',
     },
     { id: 'answer', text: 'Does the card company always answer?', answer: 'Nearly always. Sometimes the line drops. Then we do not know if they took the money, I suppose?' },
-    { id: 'amount', text: 'How much are the payments?', answer: 'About €40 each. Our largest shop sells garden gnomes. You would be surprised.' },
+    { id: 'amount', text: 'How much are the payments?', answer: 'About $40 each. Our largest shop sells garden gnomes. You would be surprised.' },
     { id: 'more', text: 'Will there be more shops?', answer: 'I hope so! A sneaker shop called. But first, these twelve.' },
     { id: 'cash', text: 'Can people pay with cash?', answer: 'On the internet? How would that work?' },
   ],

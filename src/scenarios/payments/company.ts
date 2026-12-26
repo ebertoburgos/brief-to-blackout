@@ -1,3 +1,4 @@
+import { records, type DatabaseType } from '../../components/database';
 import { partnerConnector } from '../../components/delivery';
 import { users } from '../../components/users';
 import type { ComponentType } from '../../engine/component';
@@ -29,9 +30,20 @@ export const cardLink = (extra: Partial<ComponentType> = {}): ComponentType =>
     name: 'Card company link',
     summary: 'Calls the card company for each payment, and hears yes, no, or nothing.',
     describe: ({ id }) => (id === 'order' ? 'With payment numbers' : 'Without numbers'),
+    // Workers and other parts call it as well, so it comes after them.
+    rank: 50,
     spot: { x: 640, y: 40 },
     ...extra,
   });
+
+/** From level 2 on, each call carries a payment number, so there is nothing left to choose. */
+export const plainLink = (extra: Partial<ComponentType> = {}): ComponentType => cardLink({ describe: () => 'With payment numbers', defaults: {}, fields: [], ...extra });
+
+/** Payments that wait for the card company at the same time, on one large server. */
+export const HOLDS = 50;
+
+const LONGEST = 1200;
+export const waiting = (seconds: number) => (seconds >= LONGEST ? 'over 20 min' : seconds < 90 ? `${Math.round(seconds)} s` : `${(seconds / 60).toFixed(1)} min`);
 
 export const paySignal = <M extends Metrics>(limit: number): Signal<M> => ({
   name: 'Time to pay',
@@ -49,6 +61,17 @@ export const failedSignal = <M extends Metrics>(limit: number): Signal<M> => ({
   text: (m) => `${(m.errorRate * 100).toFixed(1)}%`,
   limit: () => limit,
 });
+
+export const dollars = (amount: number) => `$${Math.round(amount).toLocaleString('en')}`;
+
+/** Types that can change several records as one step. */
+export const EXACT: (DatabaseType | null)[] = ['relational', 'document', null];
+
+/** A database for lines of money. A level adds what its ledger has to decide. */
+export const ledgerBook = ({ defaults, fields = [], ...extra }: Omit<Parameters<typeof records>[0], 'chooserTitle'>): ComponentType => {
+  const book = records({ name: 'Ledger', chooserTitle: 'Choose a database for the ledger', icon: 'ledger', sends: true, ...extra });
+  return { ...book, defaults: { ...book.defaults, ...defaults }, fields: [...book.fields, ...fields] };
+};
 
 type Watch = NonNullable<Target['watch']>;
 export const payTarget = (limit: number, causes: string[], question?: Watch['question']): Target => ({
