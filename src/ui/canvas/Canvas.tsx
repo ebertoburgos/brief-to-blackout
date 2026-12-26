@@ -211,7 +211,7 @@ function Diagram(props: Props) {
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       defaultViewport={{ x: 40, y: 60, zoom: 1 }}
-      minZoom={0.5}
+      minZoom={0.4}
       maxZoom={1.5}
       snapToGrid
       snapGrid={[GRID, GRID]}
