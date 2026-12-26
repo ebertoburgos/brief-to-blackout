@@ -23,7 +23,7 @@ export interface NightMetrics extends Metrics {
 }
 
 export const MIDNIGHT = 40_000;
-export const limits = { speedMs: 3000, errorRate: 0.01, highest: 3 };
+export const limits = { speedMs: 2000, errorRate: 0.01, highest: 3 };
 export const SERVERS = [4, 6, 8, 10];
 export const PEAKS = [12, 16, 20, 24, 28];
 /** Servers that only run tonight cost less, because you pay for them by the minute. */
@@ -46,7 +46,7 @@ const trips = withoutSpace(
     summary: 'Holds riders, drivers, and every ride that is under way.',
     chooserTitle: 'Choose a database for rides',
     types: ['relational', 'document', 'keyValue', 'wideColumn', 'timeSeries', 'columnar'],
-    spot: { x: 640, y: 140 },
+    spot: { x: 640, y: 240 },
   }),
 );
 const copyPrice = (settings: { [key: string]: unknown }) => databaseTypes[(settings.type ?? 'relational') as DatabaseType].price[settings.size as Size];
@@ -55,7 +55,7 @@ export const kit: Kit = {
   components: {
     riders: users('Riders', 'Two million people who want to go home. Nearly all of them ask at midnight.', '2 million tonight', { spot: { x: 0, y: 60 } }),
     drivers: users('Drivers', 'They work on the best night of the year, and the busiest.', '100,000 on the road', { icon: 'vehicles', spot: { x: 0, y: 220 } }),
-    bank: { ...users('Payment company', 'Takes the money from the riders. It has many other customers tonight.', 'Another company', { rank: 60, spot: { x: 840, y: 300 } }), sends: false, icon: 'partner' },
+    bank: { ...users('Payment company', 'Takes the money from the riders. It has many other customers tonight.', 'Another company', { rank: 60, spot: { x: 840, y: 140 } }), sends: false, icon: 'partner' },
     shedder: loadShedder({ first: 'rides', extras: 'Maps before a ride, old receipts and ratings, and never a ride' }),
     app: {
       ...app,
@@ -108,7 +108,7 @@ export const kit: Kit = {
       describe: ({ limit }) => (limit === 'cap' ? 'At most 3× the normal price' : 'No highest price'),
       defaults: { limit: 'free' },
       fields: [choice('limit', 'The highest price', { free: 'Whatever the formula says', cap: '3 times the normal price' })],
-      spot: { x: 640, y: 0 },
+      spot: { x: 640, y: 20 },
     }),
     payments: queue({
       turns: 'One payment per rider in turn',
@@ -116,7 +116,7 @@ export const kit: Kit = {
       describe: ({ tries }) => (tries === 'forever' ? 'Payments that can wait' : 'Payments, 3 tries each'),
       defaults: { tries: 'three' },
       fields: [choice('tries', 'When a payment fails', { three: 'Give up after 3 tries', forever: 'Keep it, and try again later' })],
-      spot: { x: 640, y: 300 },
+      spot: { x: 640, y: 380 },
     }),
     releases: releasePipeline({
       summary: 'Brings new code to your servers, and keeps the version before it. It can also refuse to do so for a night.',

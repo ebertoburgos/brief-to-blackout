@@ -55,7 +55,7 @@ export default {
 
   mission: 'It is New Year’s Eve. Bring two million people home, at a fair price.',
   request:
-    'Tonight is our night! At midnight, two million people want a taxi at the same moment. Everybody needs a driver within 3 seconds, and failed rides must stay under 1%. Last year, one ride cost nine times the normal price, and we were on the news for a week. So never more than 3 times!',
+    'Tonight is our night! At midnight, two million people want a taxi at the same moment. Everybody needs a driver within 2 seconds, and failed rides must stay under 1%. Last year, one ride cost nine times the normal price, and we were on the news for a week. So never more than 3 times!',
   questionLimit: 3,
   questions: [
     {

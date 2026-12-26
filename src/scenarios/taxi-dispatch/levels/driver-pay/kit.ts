@@ -79,7 +79,7 @@ const ledger = withoutSpace(
 export const kit: Kit = {
   components: {
     rides: {
-      ...users('Rides database', 'All rides of all cities, with what each rider paid. It comes from the levels before.', '1.5 million rides a day', { spot: { x: 0, y: 60 }, rank: 10 }),
+      ...users('Rides database', 'All rides of all cities, with what each rider paid. It comes from the levels before.', '1.5 million a day', { spot: { x: 0, y: 60 }, rank: 10 }),
       icon: 'database',
     },
     bank: {
@@ -108,7 +108,7 @@ export const kit: Kit = {
         choice('test', 'Test', { empty: 'Are there empty fields?', compare: 'Empty fields, and if all pay together matches what riders paid' }),
         choice('then', 'If a test fails', { warn: 'Send a warning, and go on', hold: 'Hold the payments back until somebody has looked' }),
       ],
-      spot: { x: 420, y: 60 },
+      spot: { x: 420, y: 160 },
     },
     ledger: {
       ...ledger,

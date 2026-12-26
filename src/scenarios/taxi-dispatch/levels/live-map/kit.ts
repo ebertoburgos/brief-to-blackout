@@ -53,12 +53,12 @@ export const kit: Kit = {
       defaults: { ask: 'often' },
       fields: [choice('ask', 'A phone without an open line asks where the taxi is', { often: 'Every 2 seconds', seldom: 'Every 10 seconds' })],
     }),
-    index: locationIndex({ spot: { x: 430, y: 240 } }),
+    index: locationIndex({ spot: { x: 430, y: 280 } }),
     database: withoutSpace(
       database({
         summary: 'Holds records, such as rides, riders and payments.',
         chooserTitle: 'Choose a database for rides and payments',
-        spot: { x: 430, y: 360 },
+        spot: { x: 430, y: 400 },
       }),
     ),
     topic: topic({ describe: () => 'Taxis that moved', spot: { x: 430, y: 120 } }),

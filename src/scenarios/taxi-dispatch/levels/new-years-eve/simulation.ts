@@ -182,7 +182,7 @@ export class NightRun extends IncidentRun<NightMetrics> {
 
     return {
       requests,
-      speedMs: Math.min(TIMEOUT_MS, 500 * slowdown(serverLoad) + 150 * slowdown(databaseLoad)),
+      speedMs: Math.min(TIMEOUT_MS, 300 * slowdown(serverLoad) + 60 * slowdown(databaseLoad)),
       errorRate: 1 - works,
       highest: Math.min(hasLimit(live) ? limits.highest : Infinity, 1.4 + 7.6 * this.rush),
       servers,
