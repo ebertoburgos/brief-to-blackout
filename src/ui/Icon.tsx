@@ -170,6 +170,13 @@ const shapes = {
     </>
   ),
   feeds: <path d="M3 2h14v5H3zM3 9.5h14v5H3zM3 18h14M6 4.5h.1M6 12h.1M9 4.5h5M9 12h5" />,
+  filter: <path d="M2 3h16l-6 7.5V17l-4-2v-4.5z" />,
+  review: (
+    <>
+      <circle cx="6" cy="6" r="3.5" />
+      <path d="M1 17c0-6 10-6 10 0M12 9.5l2.5 2.5L19 7" />
+    </>
+  ),
   firewall: <path d="M2 3h16v14H2zM2 7.7h16M2 12.3h16M8 3v4.7M13 7.7v4.6M7 12.3V17M12 12.3V17" />,
   signIn: (
     <>

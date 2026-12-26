@@ -67,6 +67,17 @@ const levels: LevelInfo[] = [
     unlocks: ['Web firewall', 'API gateway', 'Sign-in service', 'Secret vault', 'Access log', 'Backups'],
     load: () => import('./levels/break-in/level'),
   },
+  {
+    id: 'keep-it-safe',
+    number: 7,
+    name: 'Keep it safe',
+    chapter: 'Trust and safety',
+    difficulty: 4,
+    situation: 'Two million posts a day, and a few of them are dangerous',
+    teaches: 'Letting machines and people decide together, and repairing mistakes',
+    unlocks: ['Content filter', 'Review desk'],
+    load: () => import('./levels/keep-it-safe/level'),
+  },
 ];
 
 export default {
