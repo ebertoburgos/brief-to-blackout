@@ -114,9 +114,9 @@ export default {
   ],
   users: { one: 'shopper', many: 'shoppers' },
   guide: [
-    { text: 'Drag the app server next to the shoppers', on: 'app', done: (design) => has(design, 'app') },
-    { text: 'Pull a line from the shoppers to the server', on: 'shoppers', done: (design) => connected(design, 'shoppers', 'app') },
-    { text: 'Click the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
+    { text: 'Drag the app server next to the shoppers', touch: 'Tap the app server below to add it', on: 'app', done: (design) => has(design, 'app') },
+    { text: 'Pull a line from the shoppers to the server', touch: 'Tap the shoppers, then Connect, then the server', on: 'shoppers', done: (design) => connected(design, 'shoppers', 'app') },
+    { text: 'Click the app server to see its settings', touch: 'Tap the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
   ],
   toDo: [
     { text: 'Connect the shoppers to an app server', on: 'app', done: (design) => connected(design, 'shoppers', 'app') },

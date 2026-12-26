@@ -4,10 +4,13 @@ import {
   canPlace,
   configure,
   connect,
+  connected,
   disconnect,
+  freeSpot,
   has,
   hourlyCost,
   move,
+  nameOf,
   nextId,
   place,
   remove,
@@ -20,6 +23,7 @@ import { checkDesign, gaps, refusal } from '../../engine/wiring';
 import { TICKS_PER_SECOND, type Run } from '../../engine/run';
 import { Canvas } from '../../ui/canvas/Canvas';
 import { Backdrop } from '../../ui/Backdrop';
+import { useNarrow, useTouch } from '../../ui/device';
 import { Icon, StatusMark } from '../../ui/Icon';
 import { BriefDialog } from '../BriefDialog';
 import { Targets } from '../Targets';
@@ -32,10 +36,13 @@ import { knownTargets, type Brief } from '../understand/Understand';
 import { CompareDialog } from './CompareDialog';
 import { Inspector } from './Inspector';
 import { readTarget, viewDesign, visibleEffects } from './readings';
+import { PhoneStrip } from './phone/PhoneStrip';
+import { PhoneTabs, type Panel } from './phone/PhoneTabs';
 import { ToDo } from './ToDo';
 import { useClock, Complaints, EffectCard, NoticeCard, PausedCard, ProblemCard } from './RunPanel';
 import { Tray } from './Tray';
 import './play.css';
+import './phone/phone.css';
 
 interface History {
   past: Design[];
@@ -78,12 +85,6 @@ export interface FinishedRun {
   opened: string[];
 }
 
-/** Moves down until the place is empty, for a second component of the same kind. */
-function freeSpot(design: Design, spot: Position): Position {
-  const taken = Object.values(design.parts).some(({ position }) => Math.abs(position.x - spot.x) < 160 && Math.abs(position.y - spot.y) < 80);
-  return taken ? freeSpot(design, { x: spot.x, y: spot.y + 100 }) : spot;
-}
-
 interface Props {
   startDesign: Design;
   brief: Brief;
@@ -119,6 +120,12 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
   const [frame, redraw] = useReducer((count: number) => count + 1, 0);
   const [selected, setSelected] = useState<string | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
+  const narrow = useNarrow();
+  const touch = useTouch();
+  /** What a phone shows below the board. A wide window shows everything at once and ignores it. */
+  const [panel, setPanel] = useState<Panel | null>('add');
+  /** The part that the next tap on the board connects. */
+  const [linking, setLinking] = useState<string | null>(null);
   /** The part whose types are compared in a dialog. */
   const [comparing, setComparing] = useState<string | null>(null);
   /** The kinds of component whose settings the player has looked at. */
@@ -140,10 +147,11 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
   const select = useCallback(
     (id: string | null) => {
       setSelected(id);
+      setPanel(id ? 'settings' : running ? null : 'add');
       const kind = id && parts[id]?.kind;
       if (kind) setOpened((kinds) => (kinds.has(kind) ? kinds : new Set([...kinds, kind])));
     },
-    [parts],
+    [parts, running],
   );
   const add = (kind: string, position: Position) => {
     setArmed(null);
@@ -151,7 +159,8 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
     const id = nextId(design, kind);
     const { fields, staysClosed } = kit.components[kind];
     change(place(kit, design, kind, position));
-    if (!staysClosed) setSelected(id);
+    // On a phone the settings would cover the tray, just when the player wants to add the next component.
+    if (!staysClosed && !narrow) setSelected(id);
     if (fields.some((field) => field.type === 'compare')) setComparing(id);
   };
   const canRemove = (id: string) => !typeOf(kit, design, id).fixed && !(running && kit.holdsData?.(design, id));
@@ -159,7 +168,24 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
     if (!canRemove(id)) return;
     setComparing(null);
     change(remove(kit, design, id));
-    setSelected(null);
+    select(null);
+  };
+  const startLine = (id: string) => {
+    setRefused(null);
+    setPanel(null);
+    setLinking(id);
+  };
+  const stopLine = () => {
+    setLinking(null);
+    select(null);
+  };
+  const drawLine = (from: string, to: string) => {
+    const reason = refusal(kit, design, from, to);
+    const already = connected(design, from, to) || connected(design, to, from);
+    change(connect(kit, design, from, to));
+    setRefused(reason ?? (linking && already ? 'These two are connected already.' : null));
+    // After a refusal the player can tap another component right away.
+    if (linking && !reason && !already) stopLine();
   };
   const setUp = (id: string, settings: Settings) => change(configure(design, id, settings));
 
@@ -200,7 +226,10 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.target instanceof Element && event.target.closest('input, select, button, dialog')) return;
-      if (event.key === 'Escape') setArmed(null);
+      if (event.key === 'Escape') {
+        setArmed(null);
+        setLinking(null);
+      }
       if (event.key === ' ' && running) {
         event.preventDefault();
         setPauseReason(null);
@@ -215,8 +244,9 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
     return () => window.removeEventListener('keydown', onKey);
   }, [running]);
 
-  const tip = showGuide && !running ? level.guide.find((step) => !step.done(design, opened)) : undefined;
-  const steps = level.toDo.map((step) => ({ ...step, finished: step.done(design, opened) }));
+  const guide = touch ? level.guide.map((step) => ({ ...step, text: step.touch ?? step.text })) : level.guide;
+  const tip = showGuide && !running ? guide.find((step) => !step.done(design, opened)) : undefined;
+  const steps = level.toDo.map((step) => ({ ...step, text: (touch && step.touch) || step.text, finished: step.done(design, opened) }));
   const current = tip ?? steps.find((step) => !step.finished);
   const pointAt = running ? undefined : current?.on;
   /** The last step is pressing Run, so it is never done before a run. */
@@ -247,9 +277,20 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
   const monitoring = Object.keys(kit.components).find((kind) => kit.components[kind].fields.some((field) => field.type === 'signals'));
   const side = useRef<HTMLElement>(null);
   useEffect(() => {
+    if (!pauseReason) return;
     // The reason for the pause is at the top.
-    if (pauseReason) side.current?.scrollTo({ top: 0 });
+    side.current?.scrollTo({ top: 0 });
+    setPanel('problems');
+    setLinking(null);
   }, [pauseReason]);
+  const goOn = () => {
+    setPauseReason(null);
+    setPaused(false);
+    setPanel(null);
+  };
+  const shownNotices = notices.filter((notice) => notice.excused || !blind);
+  const troubles = problems.length + shownNotices.length + (problems.length === 0 && notices.length === 0 && effects.length > 0 ? 1 : 0);
+  const complaining = run?.complaints.filter((complaint) => complaint.solvedAt === null).length ?? 0;
   const ready = check.fine && openSteps === 0;
 
   const start = () => {
@@ -257,6 +298,8 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
     setSelected(null);
     setArmed(null);
     setNoticeOpen(false);
+    setLinking(null);
+    setPanel(null);
     setRun(level.createRun(design, level.plan(code)));
   };
   const act = (action: string) => {
@@ -271,7 +314,8 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
 
   return (
     <div
-      className="screen"
+      className="screen play"
+      data-panel={panel ?? undefined}
       onClick={({ detail }) => {
         // After a click with a pointer, Space belongs to the run again, and not to the button that was clicked.
         if (running && detail > 0 && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
@@ -282,7 +326,7 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
         <button type="button" onClick={takeHint}>
           {hints.length === 0 ? 'Free hint' : 'Hint −25'}
         </button>
-        <span className={cost > level.budget ? 'over-budget' : ''}>
+        <span className={cost > level.budget ? 'cost over-budget' : 'cost'}>
           ${cost.toFixed(2)} of ${level.budget.toFixed(2)} per hour
           {cost > level.budget && ', over budget'}
         </span>
@@ -293,6 +337,15 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
         )}
       </TopBar>
 
+      {narrow && (
+        <PhoneStrip
+          step={running ? undefined : current?.text}
+          readings={run ? level.targets.filter(({ id }) => knownTargets(level, brief).includes(id)).map((target) => readTarget(run, target)) : []}
+          cost={cost}
+          budget={level.budget}
+          onOpen={() => setPanel(panel === 'mission' ? null : 'mission')}
+        />
+      )}
       <Targets
         known={knownTargets(level, brief)}
         estimate={brief.estimate}
@@ -314,14 +367,12 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
           paused={paused}
           selected={selected}
           armed={armed}
+          linkingFrom={linking}
           pointAt={pointAt}
           onSelect={select}
           onPlace={add}
           onMove={(id, position) => change(move(design, id, position))}
-          onConnect={(from, to) => {
-            change(connect(kit, design, from, to));
-            setRefused(refusal(kit, design, from, to));
-          }}
+          onConnect={drawLine}
           onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
           canRemove={canRemove}
           onRemove={removePart}
@@ -335,6 +386,16 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
           </p>
         )}
         <div className="canvas-foot">
+          {linking && has(design, linking) && (
+            <p className="toast linking" role="status">
+              <span>
+                Tap what <strong>{nameOf(kit, design, linking)}</strong> connects to.
+              </span>
+              <button type="button" onClick={stopLine}>
+                Cancel
+              </button>
+            </p>
+          )}
           {noticeOpen && (
             <p className="toast" role="status">
               {notice}{' '}
@@ -353,7 +414,11 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
           )}
           {running ? (
             <>
-              <Dashboard run={run} watched={watched} slots={slots} onChooseSignals={() => watcher && setSelected(watcher)} />
+              <Dashboard run={run} watched={watched} slots={slots} onChooseSignals={() => {
+                  if (!watcher) return;
+                  setSelected(watcher);
+                  setPanel('settings');
+                }} />
               <div className="timeline">
                 <button
                   type="button"
@@ -404,10 +469,7 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
         {paused && pauseReason && (
           <PausedCard
             reason={pauseReason}
-            onContinue={() => {
-              setPauseReason(null);
-              setPaused(false);
-            }}
+            onContinue={goOn}
           />
         )}
         {problems.map((problem) => (
@@ -420,11 +482,9 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
             onSelect={select}
           />
         ))}
-        {notices
-          .filter((notice) => notice.excused || !blind)
-          .map((notice) => (
-            <NoticeCard key={notice.title} notice={notice} />
-          ))}
+        {shownNotices.map((notice) => (
+          <NoticeCard key={notice.title} notice={notice} />
+        ))}
         {problems.length === 0 && notices.length === 0 && effects.length > 0 && (
             <EffectCard
               design={design}
@@ -446,6 +506,7 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
             onCompare={() => setComparing(selected)}
             onDisconnect={(from, to) => change(disconnect(kit, design, from, to))}
             onRemove={removePart}
+            onLink={touch ? () => startLine(selected) : undefined}
           />
         )}
         {run && (
@@ -459,10 +520,12 @@ export function Play({ startDesign, brief, code, usedHints, seen, notice, showGu
             }
           />
         )}
-        {!running && !selected && <p className="muted">Select a component to see its settings.</p>}
+        {(narrow || !running) && !selected && <p className="muted no-selection">Select a component to see its settings.</p>}
       </aside>
 
-      <Tray kit={kit} design={design} armed={armed} pointAt={pointAt} explain={!running && !tip && Object.values(parts).every(({ kind }) => kit.components[kind].fixed)} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
+      <Tray touch={touch} kit={kit} design={design} armed={armed} pointAt={pointAt} explain={!running && !tip && Object.values(parts).every(({ kind }) => kit.components[kind].fixed)} onArm={setArmed} onPlaceNow={(kind) => add(kind, freeSpot(design, kit.components[kind].spot))} />
+
+      {narrow && <PhoneTabs panel={panel} running={running} troubles={troubles} complaints={complaining} onShow={setPanel} />}
 
       {readingBrief && <BriefDialog brief={brief} onClose={() => setReadingBrief(false)} />}
       {comparing && compared?.type === 'compare' && (

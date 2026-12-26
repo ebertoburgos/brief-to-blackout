@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { Level } from '../../engine/level';
 import { Backdrop } from '../../ui/Backdrop';
+import { useNarrow } from '../../ui/device';
 import { Emphasis } from '../../ui/Emphasis';
 import { Targets } from '../Targets';
 import type { Place } from '../GameMenu';
@@ -34,11 +35,15 @@ interface Props {
 
 export function Understand({ brief, onChange, onDone, onGo, onRestart }: Props) {
   const level = useLevel();
+  const narrow = useNarrow();
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(brief.estimate);
   const questionsLeft = level.questionLimit - brief.asked.length;
   const { question: sum, intro, given, result, example, unit, answer, options } = level.estimate;
   const feedback = options.find((option) => option.value === picked)?.feedback;
+
+  const known = knownTargets(level, brief);
+  const targets = <Targets known={known} estimate={brief.estimate} />;
 
   const toggleRisk = (id: string) =>
     onChange({
@@ -47,12 +52,24 @@ export function Understand({ brief, onChange, onDone, onGo, onRestart }: Props) 
     });
 
   return (
-    <div className="screen">
+    <div className="screen understand-screen">
       <Backdrop mood="calm" />
       <TopBar stage="Understand" onGo={onGo} onRestart={onRestart}>
         <span>Budget ${level.budget.toFixed(2)} per hour</span>
       </TopBar>
-      <Targets known={knownTargets(level, brief)} estimate={brief.estimate} />
+      {narrow ? (
+        <details className="phone-mission">
+          <summary>
+            <strong>{level.mission}</strong>
+            <span className="muted">
+              {known.length} {known.length === 1 ? 'target' : 'targets'} known
+            </span>
+          </summary>
+          {targets}
+        </details>
+      ) : (
+        targets
+      )}
       <main className="understand">
         <div className="understand-panel">
           <ol className="steps">

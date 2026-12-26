@@ -32,7 +32,7 @@ npm run dev
 
 The game opens in your browser, usually at http://localhost:5173. Press `Ctrl+C` in the terminal to stop it. There is no account, server or database to set up, and your progress stays in your browser.
 
-It is made for a laptop or larger screen.
+It works on a laptop and on a phone. A laptop shows the board and every panel at once, so it is more comfortable for the larger levels.
 
 ## How to play
 
@@ -43,7 +43,18 @@ It is made for a laptop or larger screen.
 3. **Run.** Traffic lasts four minutes, and things go wrong. You can change the design while it runs, but each change takes time. You only see what your monitoring watches, on the dashboard above the timeline. The run pauses once for each new problem, and **Continue** starts it again.
 4. **Debrief.** You get a score, see what earned and cost points, and learn one thing. You need half of the points to pass, and more in the hardest levels. Your first hint in a run is free, and the next ones cost 25 points each. From here you can stay on the level, or go to another level, scenario or the main menu.
 
-**Menu** in the top left corner pauses a run and lets you leave at any time. Your design is saved when you leave, reload the page or lose, so you can go on with it later. **Start this level again** begins with an empty page. The game needs a window at least 992 pixels wide.
+**Menu** in the top left corner pauses a run and lets you leave at any time. Your design is saved when you leave, reload the page or lose, so you can go on with it later. **Start this level again** begins with an empty page.
+
+### On a phone
+
+![A design on a phone, and a problem during a run](docs/screenshots/phone.png)
+
+The board runs from top to bottom, and the panels are tabs below it: **Mission**, **Add**, **Settings** and, during a run, **Problems**.
+
+- **Add a component:** open **Add** and tap it. Drag it if you want it somewhere else.
+- **Connect two components:** tap the first one, press **Connect to another component**, and tap the second one. Pulling a line from a dot works too.
+- **Remove something:** tap a component and use the end of its settings, or tap a line and press the ×.
+- **Look closer:** pinch to zoom, and drag the background to move around.
 
 Every scenario and level has its own address, such as `#/video-streaming/launch`, and the browser's Back button works. A surprise run adds its code, as in `#/video-streaming/launch/run-K3M7P`, so two people can face the same problems in the same order.
 

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Backdrop } from '../../ui/Backdrop';
 import { StatusMark } from '../../ui/Icon';
+import { useTouch } from '../../ui/device';
 import { Moves, type Move } from '../../ui/Moves';
 import { maxScore, starLevels, type Score } from '../../engine/score';
 import { bestAttempt, type Attempt } from '../../storage/progress';
@@ -67,6 +68,7 @@ function useShow(): [elapsed: number, skip: () => void] {
 
 export function Finale(props: Props) {
   const [elapsed, skip] = useShow();
+  const touch = useTouch();
   const part = Math.min(1, Math.max(0, (elapsed - COUNT_FROM_MS) / COUNT_FOR_MS));
   const shownScore = Math.round(props.score.total * (1 - (1 - part) ** 2));
   const done = elapsed >= END_MS;
@@ -75,7 +77,7 @@ export function Finale(props: Props) {
     <div className="finale-screen" onClick={done ? undefined : skip}>
       <Backdrop mood={props.score.stars > 0 ? 'lit' : 'dark'} />
       <Ending {...props} shownScore={shownScore} done={done} />
-      {!done && <p className="skip muted">Click or press Space to skip</p>}
+      {!done && <p className="skip muted">{touch ? 'Tap to skip' : 'Click or press Space to skip'}</p>}
     </div>
   );
 }

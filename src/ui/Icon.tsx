@@ -215,6 +215,9 @@ const shapes = {
       <path d="M15.5 15.5l3 3" />
     </>
   ),
+  target: <path d="M10 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16M10 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7" />,
+  add: <path d="M10 3v14M3 10h14" />,
+  alert: <path d="M10 2l8.5 15.5h-17zM10 8v4M10 14.8v.1" />,
   menu: <path d="M2 4.5h16M2 10h16M2 15.5h16" />,
   next: <path d="M3 10h13M11 5l5 5-5 5" />,
   debrief: <path d="M4 2h12v16H4zM7 6h6M7 10h6M7 14h3" />,

@@ -111,9 +111,9 @@ export default {
   ],
   users: { one: 'person', many: MANY },
   guide: [
-    { text: 'Drag the app server next to the people', on: 'app', done: (design) => has(design, 'app') },
-    { text: 'Pull a line from the people to the server', on: 'people', done: (design) => connected(design, 'people', 'app') },
-    { text: 'Click the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
+    { text: 'Drag the app server next to the people', touch: 'Tap the app server below to add it', on: 'app', done: (design) => has(design, 'app') },
+    { text: 'Pull a line from the people to the server', touch: 'Tap the people, then Connect, then the server', on: 'people', done: (design) => connected(design, 'people', 'app') },
+    { text: 'Click the app server to see its settings', touch: 'Tap the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
   ],
   toDo: [
     { text: 'Connect the people to an app server', on: 'app', done: (design) => connected(design, 'people', 'app') },

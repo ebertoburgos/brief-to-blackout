@@ -244,3 +244,115 @@
     0 0 4px var(--background),
     0 0 10px var(--background);
 }
+
+/* A phone shows the path from top to bottom, and the details open under the level that was tapped. */
+@media (max-width: 61.99rem) {
+  .level-map {
+    display: block;
+    min-width: 0;
+    max-width: 40rem;
+    padding: 0.75rem 1rem 2rem;
+  }
+
+  .level-map header {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .level-map h1 {
+    margin-top: 0.2rem;
+  }
+
+  .level-map .total {
+    flex: 1;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .level-map progress {
+    flex: 1;
+    width: auto;
+    min-width: 4rem;
+  }
+
+  .level-map nav[aria-label='Levels'] {
+    min-height: 0;
+  }
+
+  .level-map nav > svg {
+    display: none;
+  }
+
+  .level-map nav > svg + ol {
+    display: block;
+    height: auto;
+  }
+
+  .level-map svg + ol li {
+    padding-bottom: 0.9rem;
+    scroll-margin-top: 0.75rem;
+  }
+
+  .level-map svg + ol li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2rem;
+    bottom: -1rem;
+    left: 2.2rem;
+    border-left: 4px dotted #56728b;
+  }
+
+  .level-map svg + ol button:not(section *) {
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    column-gap: 1rem;
+    width: 100%;
+    text-align: left;
+    transform: none;
+  }
+
+  .level-map .node {
+    grid-row: 1 / span 4;
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .level-map button > :not(.node) {
+    grid-column: 2;
+  }
+
+  .level-map svg + ol section {
+    position: relative;
+    margin-top: 0.6rem;
+    padding: 1rem;
+  }
+
+  /* The row above says the name and the difficulty. */
+  .level-map li section :is(h2, .difficulty) {
+    display: none;
+  }
+
+  /* These rules are for the levels on the path, and the buttons in the details are ordinary ones. */
+  .level-map svg + ol section button {
+    position: static;
+    display: block;
+    width: 100%;
+    border-color: var(--line);
+    background: var(--panel);
+    transform: none;
+  }
+
+  .level-map svg + ol section .primary {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .level-map svg + ol section button > :not(.node) {
+    text-shadow: none;
+  }
+}

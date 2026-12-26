@@ -269,6 +269,10 @@ button[aria-pressed='true'] {
   white-space: nowrap;
 }
 
+.all-placed.all-placed {
+  display: none;
+}
+
 .tray p {
   max-width: 15rem;
   margin: 0 0 0 0.5rem;

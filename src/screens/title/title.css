@@ -124,19 +124,6 @@
   }
 }
 
-.needs-room {
-  display: none;
-  margin: 1rem 0 0;
-  color: var(--warning);
-}
-
-/* The narrowest window that a level fits in. */
-@media (max-width: 61.99rem) {
-  .needs-room {
-    display: block;
-  }
-}
-
 .how {
   display: grid;
   gap: 1rem;
@@ -196,4 +183,20 @@
 .option-row .danger {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+@media (max-width: 61.99rem) {
+  .title-screen {
+    gap: 1rem;
+    min-height: 100dvh;
+    padding: 1.25rem;
+  }
+
+  .pitch {
+    margin: 1rem 0 1.5rem;
+  }
+
+  .option-row {
+    gap: 1rem;
+  }
 }

@@ -80,6 +80,8 @@ export interface Estimate {
 
 export interface Step {
   text: string;
+  /** The same step in words for a touch screen, when `text` names a mouse action such as dragging. */
+  touch?: string;
   /** The kind of component this step names. The board and the tray point at it, so leave it out when that would give the answer away. */
   on?: string;
   /** `opened` has the kinds of component whose settings the player has looked at. */

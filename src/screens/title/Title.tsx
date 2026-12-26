@@ -60,7 +60,6 @@ export function Title({ progress, next, canSurprise, onContinue, onStart, onSurp
             Options
           </button>
         </nav>
-        <p className="needs-room">You design on a wide board, so please play on a laptop or a larger screen.</p>
       </div>
       <Skyline />
       {open === 'how' && <HowToPlay onClose={() => setOpen(null)} />}

@@ -64,6 +64,12 @@ export function place(kit: Kit, design: Design, kind: string, position: Position
   return { ...design, parts: { ...design.parts, [nextId(design, kind)]: part } };
 }
 
+/** Moves down until the place is empty, for a component that is added without pointing at a spot. */
+export function freeSpot(design: Design, spot: Position): Position {
+  const taken = Object.values(design.parts).some(({ position }) => Math.abs(position.x - spot.x) < 160 && Math.abs(position.y - spot.y) < 80);
+  return taken ? freeSpot(design, { x: spot.x, y: spot.y + 100 }) : spot;
+}
+
 const change = (design: Design, id: string, part: Partial<Part>): Design =>
   has(design, id) ? { ...design, parts: { ...design.parts, [id]: { ...design.parts[id], ...part } } } : design;
 

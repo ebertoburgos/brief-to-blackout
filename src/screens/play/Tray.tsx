@@ -3,6 +3,8 @@ import { canPlace, partsOf, type Design } from '../../engine/design';
 import { Icon } from '../../ui/Icon';
 
 interface Props {
+  /** On a touch screen, one tap adds a component at its usual spot. */
+  touch: boolean;
   kit: Kit;
   design: Design;
   /** The kind that the next click on the canvas places. */
@@ -18,7 +20,7 @@ interface Props {
 /** With more components than this, the cards get narrower and the explanation gets its own line. */
 const MANY = 5;
 
-export function Tray({ kit, design, armed, pointAt, explain, onArm, onPlaceNow }: Props) {
+export function Tray({ touch, kit, design, armed, pointAt, explain, onArm, onPlaceNow }: Props) {
   const types = Object.entries(kit.components).filter(([, type]) => !type.fixed);
   return (
     <section className={types.length > MANY ? 'tray many' : 'tray'} aria-label="Components">
@@ -30,7 +32,7 @@ export function Tray({ kit, design, armed, pointAt, explain, onArm, onPlaceNow }
           <button
             key={kind}
             type="button"
-            draggable={!placed}
+            draggable={!placed && !touch}
             disabled={placed}
             className={kind === pointAt && used === 0 ? 'point-at' : undefined}
             aria-pressed={armed === kind}
@@ -41,7 +43,7 @@ export function Tray({ kit, design, armed, pointAt, explain, onArm, onPlaceNow }
               onArm(null);
             }}
             // A click made with the keyboard has no pointer to place with, so it adds the component directly.
-            onClick={(event) => (event.detail === 0 ? onPlaceNow(kind) : onArm(armed === kind ? null : kind))}
+            onClick={(event) => (touch || event.detail === 0 ? onPlaceNow(kind) : onArm(armed === kind ? null : kind))}
           >
             <Icon name={type.icon} />
             <span className="muted">{placed ? 'Placed' : limit > 1 && used > 0 ? `${used} of ${limit}` : type.priceNote}</span>
@@ -49,8 +51,9 @@ export function Tray({ kit, design, armed, pointAt, explain, onArm, onPlaceNow }
           </button>
         );
       })}
+      {types.every(([kind]) => !canPlace(kit, design, kind)) && <p className="muted all-placed">Every component is on the board. Tap one to change or connect it.</p>}
       {(armed || explain) && (
-        <p className="muted">{armed ? 'Now click a spot on the canvas.' : 'Drag onto the canvas, or click one and then click a spot.'}</p>
+        <p className="muted">{touch ? 'Tap a component to add it to the board.' : armed ? 'Now click a spot on the canvas.' : 'Drag onto the canvas, or click one and then click a spot.'}</p>
       )}
     </section>
   );

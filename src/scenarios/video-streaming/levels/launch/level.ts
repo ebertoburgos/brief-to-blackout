@@ -142,9 +142,9 @@ export default {
   ],
   users: { one: 'viewer', many: 'viewers' },
   guide: [
-    { text: 'Drag the app server next to your viewers', on: 'app', done: (design) => has(design, 'app') },
-    { text: 'Pull a line from viewers to the server', on: 'viewers', done: (design) => connected(design, 'viewers', 'app') },
-    { text: 'Click the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
+    { text: 'Drag the app server next to your viewers', touch: 'Tap the app server below to add it', on: 'app', done: (design) => has(design, 'app') },
+    { text: 'Pull a line from viewers to the server', touch: 'Tap the viewers, then Connect, then the server', on: 'viewers', done: (design) => connected(design, 'viewers', 'app') },
+    { text: 'Click the app server to see its settings', touch: 'Tap the app server to see its settings', on: 'app', done: (_, opened) => opened.has('app') },
   ],
   toDo: [
     { text: 'Connect the viewers to an app server', on: 'app', done: (design) => connected(design, 'viewers', 'app') },

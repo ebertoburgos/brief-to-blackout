@@ -36,7 +36,7 @@ export function TopBar({ stage, onGo, onRestart, onMenu, leaveRequests = 0, chil
   return (
     <header className="top-bar">
       <button type="button" className="menu-button" onClick={() => showMenu(true)}>
-        <Icon name="menu" size={16} /> Menu
+        <Icon name="menu" size={16} /> <span>Menu</span>
       </button>
       <strong>
         Level {info.number}: {info.name}

@@ -15,6 +15,8 @@ interface Props {
   onCompare: () => void;
   onDisconnect: (from: string, to: string) => void;
   onRemove: (id: string) => void;
+  /** Starts a line from this component, for players who cannot easily pull one from its dot. */
+  onLink?: () => void;
 }
 
 const comesFirst = ({ type }: Field) => type === 'compare' || type === 'buttons';
@@ -22,7 +24,7 @@ const comesFirst = ({ type }: Field) => type === 'compare' || type === 'buttons'
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
 /** The settings of one component. Everything here is drawn from the description of its type. */
-export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onDisconnect, onRemove }: Props) {
+export function Inspector({ kit, design, selected, running, estimate, onConfigure, onCompare, onDisconnect, onRemove, onLink }: Props) {
   const type = typeOf(kit, design, selected);
   const { kind, settings } = design.parts[selected];
   const locked = running && Boolean(kit.holdsData?.(design, selected));
@@ -86,7 +88,7 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
   };
 
   return (
-    <section className="panel" aria-label="Settings">
+    <section className="panel inspector" aria-label="Settings">
       <h2>
         <Icon name={type.icon} /> {nameOf(kit, design, selected)}
       </h2>
@@ -96,6 +98,11 @@ export function Inspector({ kit, design, selected, running, estimate, onConfigur
           <StatusMark status="warning" /> <span>{text}</span>
         </p>
       ))}
+      {onLink && !takesNoLines(kit, design, selected) && (
+        <button type="button" className={missing.length > 0 ? 'primary link-button' : 'link-button'} onClick={onLink}>
+          Connect to another component
+        </button>
+      )}
       {fields.filter(comesFirst).map(control)}
       {type.locked && (
         <p className="locked">

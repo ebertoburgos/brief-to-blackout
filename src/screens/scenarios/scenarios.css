@@ -105,3 +105,48 @@
 .scenarios button.card:hover {
   background: #162431;
 }
+
+/* A phone shows one client below the other, short enough to compare a few of them. */
+@media (max-width: 40rem) {
+  .scenarios {
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  .scenarios h1 {
+    margin-top: 1rem;
+    font-size: var(--text-title);
+  }
+
+  .scenarios > p {
+    margin-bottom: 1.25rem;
+  }
+
+  .scenarios ul {
+    gap: 0.9rem;
+  }
+
+  .scenarios .card {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    align-items: center;
+    min-height: 0;
+    padding: 1rem;
+  }
+
+  .scenarios .card > :not(.picture, .name) {
+    grid-column: 1 / -1;
+  }
+
+  .scenarios .picture {
+    height: 4rem;
+  }
+
+  .scenarios .picture svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .scenarios .card-end {
+    margin-top: 0;
+  }
+}

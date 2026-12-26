@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Backdrop } from '../../ui/Backdrop';
+import { useNarrow } from '../../ui/device';
 import { StatusMark } from '../../ui/Icon';
 import { Path } from '../../ui/Path';
 import { difficultyNames, type LevelInfo, type Scenario } from '../../scenarios/format';
@@ -59,6 +61,46 @@ export function LevelMap({ scenario, selected, next, started, progress, onShow, 
   const best = bestAttempt(attemptsOn(progress, scenario.id, selected.id));
   const allEarned = starsOn(progress, scenario.id, levels.map((level) => level.id));
   const allStars = levels.length * 3;
+  const narrow = useNarrow();
+  const shown = useRef<HTMLLIElement>(null);
+  // On a phone the details open inside the list, and closing the ones above moves everything up.
+  useLayoutEffect(() => {
+    if (narrow) shown.current?.scrollIntoView({ block: 'nearest' });
+  }, [narrow, selected]);
+
+  const details = (
+    <section aria-live="polite">
+      <p className="chapter">{selected.chapter}</p>
+      <h2>
+        Level {selected.number}: {selected.name}
+      </h2>
+      <Difficulty level={selected.difficulty} />
+      <p>{selected.situation}</p>
+      <h3>What you will practise</h3>
+      <p>{selected.teaches}</p>
+      <h3>New components</h3>
+      <p>{selected.unlocks.join(', ') || 'None. You get new settings for the components you have.'}</p>
+      {selected.load ? (
+        <>
+          {best && (
+            <p className="best">
+              Your best score is {best.score < 0 ? `−${-best.score}` : best.score}.
+            </p>
+          )}
+          <button type="button" className="primary" onClick={onPlay}>
+            {started ? `Continue level ${selected.number}` : best ? 'Play again' : `Play level ${selected.number}`}
+          </button>
+          {started && (
+            <button type="button" className="start-over" onClick={onStartOver}>
+              Start it again
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="notice">This level is still being built. When it is ready, you can play it without finishing the ones before it.</p>
+      )}
+    </section>
+  );
 
   return (
     <main className="level-map">
@@ -95,7 +137,7 @@ export function LevelMap({ scenario, selected, next, started, progress, onShow, 
             const look = !live ? '' : passed ? 'live passed' : level === next ? 'live next' : 'live';
             const tried = attemptsOn(progress, scenario.id, level.id).length > 0;
             return (
-              <li key={level.number} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
+              <li key={level.number} ref={level === selected ? shown : undefined} style={{ gridColumn: column + 1, gridRow: row + 1 }}>
                 <button
                   type="button"
                   className={look}
@@ -110,43 +152,14 @@ export function LevelMap({ scenario, selected, next, started, progress, onShow, 
                   <Difficulty level={level.difficulty} />
                   {tried ? <Stars count={stars} /> : level === next ? <small className="up-next">Play this next</small> : !live && <small>Being built</small>}
                 </button>
+                {narrow && level === selected && details}
               </li>
             );
           })}
         </ol>
       </nav>
 
-      <section aria-live="polite">
-        <p className="chapter">{selected.chapter}</p>
-        <h2>
-          Level {selected.number}: {selected.name}
-        </h2>
-        <Difficulty level={selected.difficulty} />
-        <p>{selected.situation}</p>
-        <h3>What you will practise</h3>
-        <p>{selected.teaches}</p>
-        <h3>New components</h3>
-        <p>{selected.unlocks.join(', ') || 'None. You get new settings for the components you have.'}</p>
-        {selected.load ? (
-          <>
-            {best && (
-              <p className="best">
-                Your best score is {best.score < 0 ? `−${-best.score}` : best.score}.
-              </p>
-            )}
-            <button type="button" className="primary" onClick={onPlay}>
-              {started ? `Continue level ${selected.number}` : best ? 'Play again' : `Play level ${selected.number}`}
-            </button>
-            {started && (
-              <button type="button" className="start-over" onClick={onStartOver}>
-                Start it again
-              </button>
-            )}
-          </>
-        ) : (
-          <p className="notice">This level is still being built. When it is ready, you can play it without finishing the ones before it.</p>
-        )}
-      </section>
+      {!narrow && details}
     </main>
   );
 }

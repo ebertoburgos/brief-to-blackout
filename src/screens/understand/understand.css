@@ -128,3 +128,98 @@
 .ticked button[aria-pressed='true']::before {
   content: '✓ ';
 }
+
+@media (max-width: 61.99rem) {
+  .understand-screen.screen {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-mission {
+    flex: none;
+    max-height: 50%;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    overflow: auto;
+  }
+
+  .phone-mission summary {
+    padding: 0.6rem 1rem;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .phone-mission summary span {
+    display: block;
+    padding-left: 1.1rem;
+  }
+
+  .phone-mission .targets {
+    padding-top: 0;
+    border: 0;
+  }
+
+  /* The summary says it already. */
+  .phone-mission .mission {
+    display: none;
+  }
+
+  .understand {
+    flex: 1;
+    padding: 0.6rem;
+  }
+
+  .understand-panel {
+    height: 100%;
+  }
+
+  .steps {
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 0.9rem;
+  }
+
+  .step-body {
+    padding: 1rem 0.9rem;
+  }
+
+  .understand footer {
+    padding: 0.6rem 0.9rem;
+  }
+
+  .understand footer .primary {
+    flex: none;
+  }
+
+  /* Whole sentences are easier to tell apart, and to hit, one below the other. */
+  .choices button {
+    flex: 1 1 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 1.2rem;
+    text-align: left;
+  }
+
+  .choices[role='group'] button {
+    flex: 1 1 40%;
+    text-align: center;
+  }
+
+  .sum {
+    width: auto;
+    max-width: none;
+    gap: 0.4rem;
+  }
+
+  .sum > * {
+    flex: 1 1 100%;
+  }
+
+  .sum div {
+    padding: 0.4rem 0.8rem;
+  }
+
+  .sum strong {
+    display: inline;
+    margin-right: 0.3rem;
+  }
+}

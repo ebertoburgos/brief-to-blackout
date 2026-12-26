@@ -212,3 +212,14 @@
   border-radius: 0.9rem;
   background: rgb(12 20 32 / 88%);
 }
+
+@media (max-width: 61.99rem) {
+  .finale-screen {
+    min-height: 100dvh;
+    padding: 1.25rem 0.75rem;
+  }
+
+  .finale .moves {
+    width: 100%;
+  }
+}

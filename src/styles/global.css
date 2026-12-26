@@ -423,3 +423,120 @@ button:disabled {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgb(53 208 186 / 30%);
 }
+
+/* A phone or a small window. The number is also in ui/device.ts and in the style sheet of each screen. */
+@media (max-width: 61.99rem) {
+  /* Safari on an iPhone zooms in on a list with smaller text, and stays there. */
+  :root {
+    font-size: 16px;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Pulling the page down would reload it, and end a run. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  /* The smallest size that a thumb hits without trying. */
+  button,
+  select {
+    min-height: 2.75rem;
+    touch-action: manipulation;
+  }
+
+  .link {
+    min-height: 2.5rem;
+  }
+
+  .screen {
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .top-bar {
+    flex: none;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  .top-bar > strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+  }
+
+  /* The name of the level needs the room. The word is still there for screen readers. */
+  .menu-button {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+
+  .menu-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .top-bar .stages {
+    display: none;
+  }
+
+  .top-bar-end {
+    flex: none;
+    gap: 0.5rem;
+  }
+
+  .top-bar .run {
+    min-width: 4rem;
+  }
+
+  .dialog {
+    width: calc(100% - 1rem);
+    max-width: none;
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    padding: 1rem;
+    overscroll-behavior: contain;
+  }
+
+  /* The way on stays in view under a long text. */
+  .dialog footer {
+    position: sticky;
+    bottom: -1rem;
+    margin: 1rem -1rem -1rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .path ol {
+    flex-wrap: wrap;
+  }
+
+  .moves,
+  .moves > div {
+    width: 100%;
+  }
+
+  .moves > div {
+    justify-content: space-evenly;
+    gap: 0.25rem;
+  }
+
+  .round-move {
+    flex: 1;
+    align-content: start;
+    width: auto;
+    min-width: 0;
+    line-height: 1.2;
+  }
+}

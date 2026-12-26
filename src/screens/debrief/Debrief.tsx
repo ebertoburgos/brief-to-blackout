@@ -4,6 +4,7 @@ import type { Moment } from '../../engine/run';
 import { POINTS, maxScore, starLevels, type Score } from '../../engine/score';
 import type { Status } from '../../engine/signal';
 import { Backdrop } from '../../ui/Backdrop';
+import { useTouch } from '../../ui/device';
 import { StatusMark } from '../../ui/Icon';
 import { Moves, type Move } from '../../ui/Moves';
 import type { Attempt } from '../../storage/progress';
@@ -55,6 +56,7 @@ function summary({ total, stars }: Score, starLevels: number[]) {
 export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, onNext, onGo }: Props) {
   const level = useLevel();
   const timeOf = useClock();
+  const touch = useTouch();
   const { run, firstDesign } = finished;
   const { duration, code } = run.plan;
   const [open, setOpen] = useState<Moment | null>(null);
@@ -181,7 +183,7 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
           </div>
           <p className="run-scale muted">
             <span>{timeOf(0)}</span>
-            <span>{broken.length > 0 ? 'Red stretches had a broken target. ' : ''}Click a mark to see what happened.</span>
+            <span>{broken.length > 0 ? 'Red stretches had a broken target. ' : ''}{touch ? 'Tap' : 'Click'} a mark to see what happened.</span>
             <span>{timeOf(duration)}</span>
           </p>
           {open && at && (
@@ -205,7 +207,7 @@ export function Debrief({ finished, score, brief, attempts, onAgain, onReplay, o
 
         <section className="panel">
           <h2>Your attempts</h2>
-          <table>
+          <table className="attempts">
             <thead>
               <tr>
                 <th>Run</th>
