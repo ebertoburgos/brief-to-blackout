@@ -97,6 +97,35 @@ const shapes = {
   registry: <path d="M3 4h14v5H3zM3 11h14v5H3zM6 6.5h2M6 13.5h2" />,
   model: <path d="M10 2v3M10 15v3M2 10h3M15 10h3M6 6h8v8H6z" />,
   vectors: <path d="M3 17L15 5M3 17V8M3 17h9M15 5h-4M15 5v4" />,
+  connections: (
+    <>
+      <rect x="1.5" y="6" width="5" height="8" rx="1" />
+      <rect x="13.5" y="6" width="5" height="8" rx="1" />
+      <path d="M6.5 8.5h7M6.5 11.5h7" />
+    </>
+  ),
+  coordinator: (
+    <>
+      <rect x="2" y="2" width="6" height="5" rx="1" />
+      <rect x="12" y="7.5" width="6" height="5" rx="1" />
+      <rect x="2" y="13" width="6" height="5" rx="1" />
+      <path d="M8 4.5h7v3M15 12.5v3H8" />
+    </>
+  ),
+  route: (
+    <>
+      <circle cx="4" cy="16" r="2" />
+      <circle cx="16" cy="4" r="2" />
+      <path d="M4 14V9h8V4h2" />
+    </>
+  ),
+  ledger: <path d="M4 2h12v16H4zM7 2v16M9.5 6.5h4M9.5 10h4M9.5 13.5h4" />,
+  price: (
+    <>
+      <path d="M10 2h7.5v7.5L9 18l-7-7z" />
+      <circle cx="14" cy="6" r="1" />
+    </>
+  ),
   topic: (
     <>
       <circle cx="4" cy="10" r="2.5" />

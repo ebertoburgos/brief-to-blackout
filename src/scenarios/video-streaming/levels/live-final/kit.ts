@@ -1,6 +1,7 @@
 import { cache } from '../../../../components/cache';
 import { choice } from '../../../../components/choice';
 import { database } from '../../../../components/database';
+import { loadShedder } from '../../../../components/load-shedder';
 import { monitoring } from '../../../../components/monitoring';
 import { cdn } from '../../../../components/regions';
 import { releasePipeline } from '../../../../components/safety';
@@ -59,20 +60,6 @@ const encoder: ComponentType = {
   defaults: { lines: 'one' },
   fields: [choice('lines', 'Pictures arrive over', { one: 'One line', two: 'Two lines, by different routes, $1.00 more per hour' }, 8)],
 };
-const shedder: ComponentType = {
-  name: 'Load shedder',
-  summary: 'Stands in front of your servers. When they are nearly full, it refuses part of the requests, so the rest gets through.',
-  icon: 'gateway',
-  rank: 10,
-  sends: true,
-  spot: { x: 200, y: 0 },
-  startSeconds: 5,
-  price: () => 0.8,
-  priceNote: '$0.80',
-  describe: ({ order }) => (order === 'match' ? 'Extras go first' : 'Refuses at random'),
-  defaults: { order: 'alike' },
-  fields: [choice('order', 'What it refuses first', { alike: 'Any request, by chance', match: 'Comments, previews and suggestions, and never the match' })],
-};
 const mainDatabase = database({
   summary: 'Holds accounts, and checks who may watch.',
   chooserTitle: 'Choose a database for accounts',
@@ -95,7 +82,7 @@ export const kit: Kit = {
       defaults: { regions: 'one' },
       fields: [choice('regions', 'Video goes out through', { one: 'One company', two: 'Two companies, who can replace each other, $2.00 more per hour' }, 10)],
     }),
-    shedder,
+    shedder: loadShedder({ first: 'match', extras: 'Comments, previews and suggestions, and never the match' }),
     app: {
       ...app,
       startSeconds: 20,
