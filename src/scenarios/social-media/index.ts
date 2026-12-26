@@ -78,6 +78,17 @@ const levels: LevelInfo[] = [
     unlocks: ['Content filter', 'Review desk'],
     load: () => import('./levels/keep-it-safe/level'),
   },
+  {
+    id: 'trending',
+    number: 8,
+    name: 'Trending',
+    chapter: 'The whole world',
+    difficulty: 4,
+    situation: '40,000 words per second, about 50 million subjects a day',
+    teaches: 'Finding out what is new, counting roughly, and results that nobody can buy',
+    unlocks: ['Event stream', 'Stream processor', 'Lists database'],
+    load: () => import('./levels/trending/level'),
+  },
 ];
 
 export default {
