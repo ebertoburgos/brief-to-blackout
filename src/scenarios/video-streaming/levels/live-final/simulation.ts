@@ -1,14 +1,13 @@
 import { databaseSizes, databaseTypes, type DatabaseType } from '../../../../components/database';
 import type { Size } from '../../../../components/server';
-import { START_SECONDS, startServers } from '../../../../components/server-group';
-import { has, type Design } from '../../../../engine/design';
+import { Scaling, startServers } from '../../../../components/server-group';
+import { has, settingsOf, type Design } from '../../../../engine/design';
 import { served, slowdown } from '../../../../engine/flow';
 import { IncidentRun, type Incident } from '../../../../engine/incidents';
 import type { RunPlan } from '../../../../engine/plan';
-import { TICKS_PER_SECOND } from '../../../../engine/run';
 import { TIMEOUT_MS } from '../../../../engine/signal';
 import { SERVER_REQUESTS, setting } from '../../site';
-import { get, isFrozen, JOINS, kit, limits, matchServers, PEAKS, sheds, shedsExtras, standsApart, usesCache, type FinalMetrics } from './kit';
+import { get, isFrozen, JOINS, kit, limits, PEAKS, sheds, shedsExtras, standsApart, usesCache, type FinalMetrics } from './kit';
 
 const BEFORE = 5000;
 const DURING = 12000;
@@ -20,9 +19,7 @@ const ONLY_THE_MATCH = 0.6;
 
 /** Everything from the levels before, in four minutes. */
 export class FinalRun extends IncidentRun<FinalMetrics> {
-  /** Servers that automatic scaling has added so far. */
-  private added = 0;
-  private busySince: number | null = null;
+  private readonly scaling = new Scaling();
 
   protected readonly complaintTexts = {
     match: '“THE PICTURE IS GONE! WHAT IS HAPPENING?”',
@@ -146,24 +143,14 @@ export class FinalRun extends IncidentRun<FinalMetrics> {
     return requests;
   }
 
-  private get servers() {
-    const normal = get<number>(this.live, 'app', 'count');
-    return get(this.live, 'app', 'scale') === 'auto' ? normal + this.added : matchServers(this.live);
-  }
-
   protected advance() {
-    if (get(this.live, 'app', 'scale') !== 'auto') return;
-    const most = Math.max(0, get<number>(this.live, 'app', 'peak') - get<number>(this.live, 'app', 'count'));
-    if (this.active('halfTime') && this.time < this.event('halfTime')!.at + 1) {
-      this.added = 0;
-      this.busySince = null;
-    }
-    if (this.metrics.serverLoad > 0.7) this.busySince ??= this.time;
-    if (this.busySince !== null && this.time > this.busySince + START_SECONDS) this.added = Math.min(most, this.added + 1 / TICKS_PER_SECOND);
+    if (this.active('halfTime') && this.time < this.event('halfTime')!.at + 1) this.scaling.shrink();
+    this.scaling.step(settingsOf(kit, this.live, 'app'), this.metrics.serverLoad, this.time);
   }
 
   protected measure(): FinalMetrics {
-    const { live, servers } = this;
+    const { live } = this;
+    const servers = this.scaling.servers(settingsOf(kit, live, 'app'));
     const requests = this.arriving;
     const capacity = servers * SERVER_REQUESTS;
     const plain = this.solved('crowd') || this.solved('halfTime') || (shedsExtras(live) && requests > 0.8 * capacity);

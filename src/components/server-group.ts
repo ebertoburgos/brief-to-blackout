@@ -1,6 +1,6 @@
-import type { ComponentType, Field, Kit } from '../engine/component';
+import type { ComponentType, Field, Kit, Settings } from '../engine/component';
 import { configure, has, settingsOf, type Design } from '../engine/design';
-import type { Fix } from '../engine/run';
+import { TICKS_PER_SECOND, type Fix } from '../engine/run';
 import { databaseTypes, type DatabaseSettings } from './database';
 import { choice } from './choice';
 import { largerSize, serverSizes } from './server';
@@ -125,3 +125,26 @@ export function startServers(target: Design, pending: { key: string }[], peaks: 
     },
   ];
 }
+
+/** The servers of a scaling group during a run. Automatic scaling notices a crowd late, and then adds one server a second. */
+export class Scaling {
+  private added = 0;
+  private busySince: number | null = null;
+
+  step({ scale, peak, count }: Settings, load: number, time: number) {
+    if (scale !== 'auto') return;
+    if (load > 0.7) this.busySince ??= time;
+    if (this.busySince === null || time <= this.busySince + START_SECONDS) return;
+    this.added = Math.min(Math.max(0, (peak as number) - (count as number)), this.added + 1 / TICKS_PER_SECOND);
+  }
+  /** It has become quiet, so the extra servers are gone. */
+  shrink() {
+    this.added = 0;
+    this.busySince = null;
+  }
+  servers(settings: Settings): number {
+    return settings.scale === 'auto' ? (settings.count as number) + this.added : readyServers(settings);
+  }
+}
+/** The servers that are there without waiting for automatic scaling. */
+export const readyServers = ({ scale, count, peak }: Settings): number => (scale === 'ahead' ? Math.max(count as number, peak as number) : (count as number));

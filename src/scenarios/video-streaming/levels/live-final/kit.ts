@@ -5,7 +5,7 @@ import { loadShedder } from '../../../../components/load-shedder';
 import { monitoring } from '../../../../components/monitoring';
 import { cdn } from '../../../../components/regions';
 import { releaseGate } from '../../../../components/safety';
-import { scalingGroup } from '../../../../components/server-group';
+import { readyServers, scalingGroup } from '../../../../components/server-group';
 import { users } from '../../../../components/users';
 import type { ComponentType, Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
@@ -122,5 +122,4 @@ export const shedsExtras = (design: Design) => sheds(design) && get(design, 'she
 export const isFrozen = (design: Design) => has(design, 'releases') && get(design, 'releases', 'tonight') === 'closed';
 /** The match does not need anything that a crowd can break. */
 export const standsApart = (design: Design) => get(design, 'app', 'signIn') === 'remember';
-export const matchServers = (design: Design) =>
-  get(design, 'app', 'scale') === 'ahead' ? Math.max(get<number>(design, 'app', 'count'), get<number>(design, 'app', 'peak')) : get<number>(design, 'app', 'count');
+export const matchServers = (design: Design) => readyServers(settingsOf(kit, design, 'app'));

@@ -89,6 +89,17 @@ const levels: LevelInfo[] = [
     unlocks: ['Event stream', 'Stream processor', 'Lists database'],
     load: () => import('./levels/trending/level'),
   },
+  {
+    id: 'midnight',
+    number: 9,
+    name: 'Midnight',
+    chapter: 'The whole world',
+    difficulty: 5,
+    situation: 'New Year’s Eve, 50,000 requests per second within a few seconds',
+    teaches: 'Preparing for the one minute that everybody knows will come',
+    unlocks: ['Load shedder', 'Release pipeline'],
+    load: () => import('./levels/midnight/level'),
+  },
 ];
 
 export default {
