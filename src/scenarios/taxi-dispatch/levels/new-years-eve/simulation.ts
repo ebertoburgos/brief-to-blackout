@@ -1,15 +1,14 @@
 import { flood, preparedAnswer } from '../../../../components/attacks';
 import { databaseSizes, databaseTypes, type DatabaseType } from '../../../../components/database';
 import type { Size } from '../../../../components/server';
-import { SERVER_REQUESTS } from '../../../../components/server-group';
+import { Scaling, SERVER_REQUESTS, startServers } from '../../../../components/server-group';
 import { setting } from '../../../../engine/building';
-import { configure, has, type Design } from '../../../../engine/design';
+import { has, settingsOf, type Design } from '../../../../engine/design';
 import { served, slowdown } from '../../../../engine/flow';
 import { IncidentRun, type Incident } from '../../../../engine/incidents';
 import type { RunPlan } from '../../../../engine/plan';
-import { TICKS_PER_SECOND, type Fix } from '../../../../engine/run';
 import { TIMEOUT_MS } from '../../../../engine/signal';
-import { get, hasLimit, isFrozen, keepsPayments, kit, limits, MIDNIGHT, nightServers, paysLater, PEAKS, shedsExtras, survives, type NightMetrics } from './kit';
+import { get, hasLimit, isFrozen, keepsPayments, kit, limits, MIDNIGHT, paysLater, PEAKS, shedsExtras, survives, type NightMetrics } from './kit';
 
 const BEFORE = 6000;
 const AFTER = 15_000;
@@ -17,17 +16,13 @@ const MIDNIGHT_WARNING = 20;
 const MIDNIGHT_SECONDS = 50;
 /** What is left without maps before a ride, old receipts and ratings. */
 const ONLY_RIDES = 0.58;
-/** A server that is asked for now starts to help after this long. */
-const START_SECONDS = 45;
 /** Of all requests, the share that starts or ends a ride, and how much work one is. */
 const RIDES = 0.0055;
 const WORK = { reads: 3, writes: 3 };
 
 /** Everything from the levels before, in four minutes. */
 export class NightRun extends IncidentRun<NightMetrics> {
-  /** Servers that automatic scaling has added so far. */
-  private added = 0;
-  private busySince: number | null = null;
+  private readonly scaling = new Scaling();
 
   protected readonly complaintTexts = {
     speed: '“It has been looking for a driver since last year.”',
@@ -117,20 +112,8 @@ export class NightRun extends IncidentRun<NightMetrics> {
     super(kit, design, plan);
   }
 
-  private moreServers(): Fix[] {
-    if (!has(this.target, 'app')) return [];
-    const { scale, peak } = this.target.parts.app.settings;
-    const next = scale === 'ahead' ? PEAKS.find((value) => value > (peak as number)) : (peak as number);
-    if (this.pending.some(({ key }) => key === 'app.peak' || key === 'app.scale')) return [{ name: 'More servers for tonight', cost: '', used: true }];
-    if (!next) return [];
-    return [
-      {
-        name: `Start servers now, up to ${next}`,
-        cost: '15 s, $1.20 per hour for each',
-        used: false,
-        change: (design) => configure(design, 'app', { scale: 'ahead', peak: next }),
-      },
-    ];
+  private moreServers() {
+    return startServers(this.target, this.pending, PEAKS, 'midnight');
   }
 
   /** How far into the minutes after midnight it is, from 0 to 1. */
@@ -150,20 +133,13 @@ export class NightRun extends IncidentRun<NightMetrics> {
     return requests;
   }
 
-  private get servers() {
-    const count = get<number>(this.live, 'app', 'count');
-    return get(this.live, 'app', 'scale') === 'auto' ? count + this.added : nightServers(this.live);
-  }
-
   protected advance() {
-    if (get(this.live, 'app', 'scale') !== 'auto') return;
-    const most = Math.max(0, get<number>(this.live, 'app', 'peak') - get<number>(this.live, 'app', 'count'));
-    if (this.metrics.serverLoad > 0.7) this.busySince ??= this.time;
-    if (this.busySince !== null && this.time > this.busySince + START_SECONDS) this.added = Math.min(most, this.added + 1 / TICKS_PER_SECOND);
+    this.scaling.step(settingsOf(kit, this.live, 'app'), this.metrics.serverLoad, this.time);
   }
 
   protected measure(): NightMetrics {
-    const { live, servers } = this;
+    const { live } = this;
+    const servers = this.scaling.servers(settingsOf(kit, live, 'app'));
     const requests = this.arriving;
     const memory = this.striking('fireworks') ? Math.max(0.1, 1 - this.strikingFor('fireworks') / 20) : 1;
     const capacity = servers * SERVER_REQUESTS * memory;

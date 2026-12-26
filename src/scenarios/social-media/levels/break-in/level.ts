@@ -47,7 +47,7 @@ export default {
       ],
       ['copies', 'oldAccount', 'locked'],
     ),
-  trial: { code: 'JUDGE', duration: 60, events: [] },
+  trial: { code: 'JUDGE', duration: 60, events: [{ kind: 'passwords', at: 32 }] },
   createRun: (design, plan) => new BreakInRun(design, plan),
   wrongParts,
 

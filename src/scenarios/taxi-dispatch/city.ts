@@ -13,13 +13,11 @@ export const reader =
   <T>(design: Design, id: string, key: string) =>
     settingsOf<Settings>(kit, design, id)[key] as T;
 
-export const dispatchServers = (counts: number[], extra: Partial<ComponentType> = {}) =>
-  serverGroup(counts, {
-    name: 'Dispatch servers',
-    summary: 'Large servers that receive positions and find a driver for each rider. A load balancer in front of them shares the work.',
-    spot: { x: 210, y: 200 },
-    ...extra,
-  });
+export const DISPATCH = {
+  name: 'Dispatch servers',
+  summary: 'Large servers that receive positions and find a driver for each rider. A load balancer in front of them shares the work.',
+};
+export const dispatchServers = (counts: number[], extra: Partial<ComponentType> = {}) => serverGroup(counts, { ...DISPATCH, spot: { x: 210, y: 200 }, ...extra });
 
 /** These levels are not about running out of space. */
 export const withoutSpace = (type: ComponentType): ComponentType => ({ ...type, fields: type.fields.filter((field) => field.key !== 'space') });

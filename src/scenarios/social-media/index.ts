@@ -90,15 +90,15 @@ const levels: LevelInfo[] = [
     load: () => import('./levels/trending/level'),
   },
   {
-    id: 'midnight',
+    id: 'eclipse',
     number: 9,
-    name: 'Midnight',
+    name: 'The eclipse',
     chapter: 'The whole world',
     difficulty: 5,
-    situation: 'New Year’s Eve, 50,000 requests per second within a few seconds',
+    situation: 'Five million people look up, and 50,000 requests per second follow',
     teaches: 'Preparing for the one minute that everybody knows will come',
     unlocks: ['Load shedder', 'Release pipeline'],
-    load: () => import('./levels/midnight/level'),
+    load: () => import('./levels/eclipse/level'),
   },
 ];
 

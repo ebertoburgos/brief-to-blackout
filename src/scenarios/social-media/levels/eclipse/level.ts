@@ -6,9 +6,9 @@ import { errorTarget, speedTarget } from '../../../../engine/service';
 import { percent } from '../../../../engine/signal';
 import { MANY } from '../../network';
 import { nextHint } from './hints';
-import { capacity, get, kit, limits, midnightServers, sheds, usesCdn, waiting, type MidnightMetrics } from './kit';
+import { capacity, get, kit, limits, readyFor, sheds, usesCdn, waiting, type EclipseMetrics } from './kit';
 import { mainLesson } from './lessons';
-import { MidnightRun } from './simulation';
+import { EclipseRun } from './simulation';
 
 const CAUSES = ['serverLoad', 'databaseLoad'];
 
@@ -39,34 +39,34 @@ export default {
   budget: 60,
   pass: 0.85,
   problems: {
-    midnight: 'Five million people at midnight',
-    wishes: 'More wishes than your builders can handle',
-    wrongYear: 'Careless code that is a year behind',
-    newFeature: 'Fireworks that somebody released',
+    shadow: 'Five million people when it gets dark',
+    photos: 'More posts than your builders can handle',
+    wrongHour: 'Careless code that forgets time zones',
+    newFeature: 'Moving shadow that somebody released',
     region: 'Region without power',
-    nextZone: 'Midnight in the next country',
+    nextCountry: 'Shadow over the next country',
     robots: 'Flood of robots',
-    builderStops: 'Wishes that get lost on the way',
+    builderStops: 'Posts that get lost on the way',
   },
   plan: (code) =>
     planRun(
       code,
       [
-        { kind: 'midnight', at: 20 },
-        { kind: 'wishes', at: 90 },
-        { kind: 'wrongYear', at: 130 },
+        { kind: 'shadow', at: 20 },
+        { kind: 'photos', at: 90 },
+        { kind: 'wrongHour', at: 130 },
         { kind: 'newFeature', at: 160 },
         { kind: 'region', at: 190 },
       ],
-      ['nextZone', 'robots', 'builderStops'],
+      ['nextCountry', 'robots', 'builderStops'],
     ),
-  trial: { code: 'JUDGE', duration: 110, events: [{ kind: 'midnight', at: 20 }] },
-  createRun: (design, plan) => new MidnightRun(design, plan),
+  trial: { code: 'JUDGE', duration: 110, events: [{ kind: 'shadow', at: 20 }] },
+  createRun: (design, plan) => new EclipseRun(design, plan),
   wrongParts,
 
-  mission: 'It is New Year’s Eve. Let five million people wish each other a happy new year at the same moment.',
+  mission: 'Today, the moon covers the sun. Let five million people share that moment, all in the same minute.',
   request:
-    'This is our biggest night! At midnight, everybody opens the app and sends a wish to all their friends. Pages must open within half a second, errors must stay under 1%, and a wish must arrive within a minute. Who wants to read it tomorrow? I will be at a party, so please do not call me.',
+    'This is our biggest day! At 12:31 it gets dark, and everybody posts a photo of it. Pages must open within half a second, errors must stay under 1%, and a post must be in all feeds within a minute. Who wants to see it tomorrow? I will be on a mountain without a phone, so please do not call me.',
   questionLimit: 3,
   questions: [
     {
@@ -75,14 +75,14 @@ export default {
       answer: 'In one place, next to a power station. Very practical! But if anything happens there, the network must go on. My mother is on it.',
       reveals: 'region',
     },
-    { id: 'extras', text: 'Can the app do without something at midnight?', answer: 'Suggestions, counters and profiles, if we must. They are about 40% of all requests. But never the feed or the wishes.' },
-    { id: 'when', text: 'Does everybody celebrate at the same time?', answer: 'In our largest country, yes. The next country follows an hour later.' },
-    { id: 'code', text: 'Will anybody change the app tonight?', answer: 'I hope not. Although somebody did mention fireworks.' },
-    { id: 'last', text: 'What went wrong last year?', answer: 'There were six servers, and two million people. We do not talk about last year.' },
-    { id: 'music', text: 'Will there be music?', answer: 'At my party, yes. In the app, no.' },
+    { id: 'extras', text: 'Can the app do without something when it gets dark?', answer: 'Suggestions, counters and profiles, if we must. They are about 40% of all requests. But never the feed or new posts.' },
+    { id: 'when', text: 'Is it dark everywhere at the same time?', answer: 'In our largest country, yes. Then the shadow moves on to the next one.' },
+    { id: 'code', text: 'Will anybody change the app today?', answer: 'I hope not. Although somebody did mention a little moon.' },
+    { id: 'last', text: 'What went wrong last time?', answer: 'There were six servers, and two million people. We do not talk about last time.' },
+    { id: 'clouds', text: 'What if it is cloudy?', answer: 'Then they post photos of clouds. They always do.' },
   ],
   estimate: {
-    question: 'How many requests arrive every second after midnight?',
+    question: 'How many requests arrive every second when it is dark?',
     intro: 'Everybody comes for the same moment, but not all of them in the same second. What counts is *how many requests they send in total*, and *how much time they share*.',
     given: [
       { value: '5,000,000', name: 'people' },
@@ -100,16 +100,16 @@ export default {
     ],
     unit: 'per second',
     summary: '5,000,000 people × 3 requests ÷ 300 seconds = 50,000 requests per second.',
-    target: 'Rush at midnight',
+    target: 'Rush when it gets dark',
   },
   riskLimit: 3,
   risks: [
-    { id: 'rush', text: 'People arrive faster than servers can start', problem: 'midnight' },
-    { id: 'queue', text: 'There is more to write than your machines can write', problem: 'wishes' },
-    { id: 'date', text: 'Code that works with dates has never seen this day', problem: 'wrongYear' },
-    { id: 'release', text: 'Somebody releases something tonight', problem: 'newFeature' },
+    { id: 'rush', text: 'People arrive faster than servers can start', problem: 'shadow' },
+    { id: 'queue', text: 'There is more to write than your machines can write', problem: 'photos' },
+    { id: 'date', text: 'Not everybody lives in the same time zone', problem: 'wrongHour' },
+    { id: 'release', text: 'Somebody releases something today', problem: 'newFeature' },
     { id: 'place', text: 'The place where everything runs goes dark', problem: 'region' },
-    { id: 'zone', text: 'The system shrinks between two rushes', problem: 'nextZone' },
+    { id: 'zone', text: 'The system shrinks between two rushes', problem: 'nextCountry' },
     { id: 'flood', text: 'Attackers choose the worst moment', problem: 'robots' },
     { id: 'lost', text: 'A machine stops in the middle of its work', problem: 'builderStops' },
     { id: 'search', text: 'Nobody finds old posts' },
@@ -118,19 +118,19 @@ export default {
     speedTarget(MANY, limits.speedMs, CAUSES, (design) =>
       get(design, 'app', 'scale') === 'auto' ? { text: 'How long does a new server take, and how long does the rush?', on: 'app' } : undefined,
     ),
-    errorTarget(MANY, CAUSES, (design) => (midnightServers(design) < 20 && !sheds(design) ? { text: 'How many servers does your estimate ask for?', on: 'app' } : undefined)),
+    errorTarget(MANY, CAUSES, (design) => (readyFor(design) < 20 && !sheds(design) ? { text: 'How many servers does your estimate ask for?', on: 'app' } : undefined)),
     {
-      id: 'wishes',
-      name: 'Wishes',
+      id: 'posts',
+      name: 'New posts',
       value: 'In all feeds within 1 minute',
-      requirement: 'Wishes arrive within a minute',
+      requirement: 'Posts in all feeds within a minute',
       known: true,
       watch: {
-        signal: 'wishDelay',
-        title: 'Wishes do not arrive',
-        detail: (metrics) => `It takes ${waiting((metrics as MidnightMetrics).wishDelay)} until friends see them. The target is one minute.`,
+        signal: 'postDelay',
+        title: 'New posts do not arrive',
+        detail: (metrics) => `It takes ${waiting((metrics as EclipseMetrics).postDelay)} until followers see them. The target is one minute.`,
         causes: ['builderLoad'],
-        question: (design) => (capacity(design) < 160_000 ? { text: 'How many feeds does one wish go into?', on: 'builders' } : { text: 'Follow one wish. Is it in the queue, or already in a feed?', on: 'queue' }),
+        question: (design) => (capacity(design) < 160_000 ? { text: 'How many feeds does one post go into?', on: 'builders' } : { text: 'Follow one post. Is it in the queue, or already in a feed?', on: 'queue' }),
       },
     },
     { id: 'region', name: 'If a region fails', value: 'The network goes on', requirement: 'The network goes on if a region fails', known: false },
@@ -140,19 +140,19 @@ export default {
   toDo: [
     { text: 'Decide how you get enough servers in time', done: (design) => get(design, 'app', 'scale') !== 'none' },
     { text: 'Decide what goes first when it gets full', done: (design) => has(design, 'shedder') },
-    { text: 'Decide who may change the app tonight', done: (design) => has(design, 'releases') },
-    { text: 'Follow one wish, and look for the place where it could wait', done: (_, opened) => opened.has('queue') && opened.has('builders') },
+    { text: 'Decide who may change the app today', done: (design) => has(design, 'releases') },
+    { text: 'Follow one post, and look for the place where it could wait', done: (_, opened) => opened.has('queue') && opened.has('builders') },
     { text: 'Choose what to watch, then press Run', done: () => false },
   ],
   needs: () => [
-    { name: 'Writes', text: 'Each new wish once, 200 per second' },
+    { name: 'Writes', text: 'Each new post once, 200 per second' },
     { name: 'Reads', text: 'One post or one account at a time, up to 1,000 per second' },
     { name: 'Searches', text: 'A few each second' },
   ],
   hint: nextHint,
   lesson: mainLesson,
   describe: (metrics) => {
-    const { requests, speedMs, errorRate, wishDelay, servers, serverLoad } = metrics as MidnightMetrics;
-    return `${Math.round(requests).toLocaleString('en')} requests per second reached ${Math.floor(servers)} servers, at ${percent(serverLoad)} load. Pages took ${Math.round(speedMs)} ms, ${(errorRate * 100).toFixed(1)}% of requests failed, and a wish needed ${waiting(wishDelay)} to arrive.`;
+    const { requests, speedMs, errorRate, postDelay, servers, serverLoad } = metrics as EclipseMetrics;
+    return `${Math.round(requests).toLocaleString('en')} requests per second reached ${Math.floor(servers)} servers, at ${percent(serverLoad)} load. Pages took ${Math.round(speedMs)} ms, ${(errorRate * 100).toFixed(1)}% of requests failed, and a post needed ${waiting(postDelay)} to arrive.`;
   },
 } satisfies Level;

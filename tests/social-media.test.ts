@@ -10,12 +10,12 @@ import breakIn from '../src/scenarios/social-media/levels/break-in/level';
 import guarded from '../src/scenarios/social-media/levels/break-in/examples';
 import friends from '../src/scenarios/social-media/levels/only-for-friends/level';
 import copies from '../src/scenarios/social-media/levels/only-for-friends/examples';
-import midnight from '../src/scenarios/social-media/levels/midnight/level';
-import evenings from '../src/scenarios/social-media/levels/midnight/examples';
+import eclipse from '../src/scenarios/social-media/levels/eclipse/level';
+import days from '../src/scenarios/social-media/levels/eclipse/examples';
 
 describe('a line that goes around a guard', () => {
   const cases: [string, Level, Design, [string, string], string][] = [
-    ['a load shedder at midnight', midnight, evenings.wins[1].design, ['people', 'app'], 'load shedder'],
+    ['a load shedder during the eclipse', eclipse, days.wins[1].design, ['people', 'app'], 'load shedder'],
     ['a load shedder during the match', liveFinal, finals.wins[1].design, ['viewers', 'app'], 'load shedder'],
     ['a web firewall', breakIn, guarded.wins[0].design, ['people', 'gateway'], 'web firewall'],
   ];
@@ -26,9 +26,9 @@ describe('a line that goes around a guard', () => {
     expect(level.wrongParts(around)).toHaveLength(level.wrongParts(design).length + 1);
   });
   test('cannot stay when the load shedder is placed in front', () => {
-    const without = place(midnight.kit, evenings.wins[0].design, 'shedder', { x: 0, y: 0 });
-    const design = connect(midnight.kit, without, 'people', 'shedder');
-    expect(checkDesign(midnight.kit, design).fine).toBe(true);
+    const without = place(eclipse.kit, days.wins[0].design, 'shedder', { x: 0, y: 0 });
+    const design = connect(eclipse.kit, without, 'people', 'shedder');
+    expect(checkDesign(eclipse.kit, design).fine).toBe(true);
   });
 });
 

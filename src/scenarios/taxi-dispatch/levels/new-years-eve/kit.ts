@@ -4,15 +4,16 @@ import { databaseTypes, database, type DatabaseType } from '../../../../componen
 import { loadShedder } from '../../../../components/load-shedder';
 import { monitoring } from '../../../../components/monitoring';
 import { queue } from '../../../../components/queue';
-import { releasePipeline } from '../../../../components/safety';
-import { serverSizes, type Size } from '../../../../components/server';
+import { releaseGate } from '../../../../components/safety';
+import type { Size } from '../../../../components/server';
+import { readyServers, scalingGroup } from '../../../../components/server-group';
 import { users } from '../../../../components/users';
 import { checkWiring, putInFront } from '../../../../engine/building';
-import type { ComponentType, Kit } from '../../../../engine/component';
-import { connected, has, type Design } from '../../../../engine/design';
+import type { Kit } from '../../../../engine/component';
+import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
 import { way } from '../../../../engine/wiring';
-import { dispatchServers, failedSignal, matchSignal, reader, withoutSpace } from '../../city';
+import { DISPATCH, failedSignal, matchSignal, reader, withoutSpace } from '../../city';
 
 export interface NightMetrics extends Metrics {
   /** The highest price in any area, compared to normal. */
@@ -26,9 +27,6 @@ export const MIDNIGHT = 40_000;
 export const limits = { speedMs: 2000, errorRate: 0.01, highest: 3 };
 export const SERVERS = [4, 6, 8, 10];
 export const PEAKS = [12, 16, 20, 24, 28];
-/** Servers that only run tonight cost less, because you pay for them by the minute. */
-const EXTRA_PRICE = { none: 0, auto: 0.8, ahead: 1.2 };
-type Scale = keyof typeof EXTRA_PRICE;
 const SECOND_CENTRE = 3;
 
 const signals: Record<string, Signal<NightMetrics>> = {
@@ -40,7 +38,12 @@ const signals: Record<string, Signal<NightMetrics>> = {
   traffic: { name: 'Requests per second', short: 'Requests', on: 'riders', value: (m) => m.requests, text: (m) => Math.round(m.requests).toLocaleString('en') },
 };
 
-const app: ComponentType = dispatchServers(SERVERS, { spot: { x: 420, y: 140 } });
+const app = scalingGroup(SERVERS, PEAKS, 'midnight', {
+  ...DISPATCH,
+  defaults: { count: 6, centres: 'one' },
+  fields: [choice('centres', 'They stand in', { one: 'One data centre', two: `Two data centres, in different cities, $${SECOND_CENTRE.toFixed(2)} more per hour` }, 20)],
+  spot: { x: 420, y: 140 },
+});
 const trips = withoutSpace(
   database({
     summary: 'Holds riders, drivers, and every ride that is under way.',
@@ -57,38 +60,7 @@ export const kit: Kit = {
     drivers: users('Drivers', 'They work on the best night of the year, and the busiest.', '100,000 on the road', { icon: 'vehicles', spot: { x: 0, y: 220 } }),
     bank: { ...users('Payment company', 'Takes the money from the riders. It has many other customers tonight.', 'Another company', { rank: 60, spot: { x: 840, y: 140 } }), sends: false, icon: 'partner' },
     shedder: loadShedder({ first: 'rides', extras: 'Maps before a ride, old receipts and ratings, and never a ride' }),
-    app: {
-      ...app,
-      startSeconds: 20,
-      price: (settings) =>
-        app.price(settings) +
-        Math.max(0, (settings.peak as number) - (settings.count as number)) * EXTRA_PRICE[settings.scale as Scale] +
-        (settings.centres === 'two' ? SECOND_CENTRE : 0),
-      describe: ({ count, peak, scale }) => (scale === 'none' ? `${count} servers` : `${count} to ${peak} servers`),
-      defaults: { count: 6, scale: 'none', peak: PEAKS[0], centres: 'one' },
-      fields: [
-        { ...app.fields[0], seconds: 45 } as (typeof app.fields)[number],
-        choice('scale', 'When it gets busy', { none: 'Nothing changes', auto: 'Add servers when the load is above 70%', ahead: 'Add servers an hour before midnight' }, 10),
-        {
-          type: 'select',
-          key: 'peak',
-          label: 'Up to',
-          changing: 'Starting servers',
-          seconds: 15,
-          shown: ({ scale }) => scale !== 'none',
-          choices: ({ count, scale }) =>
-            PEAKS.map((value) => ({
-              value,
-              name: `${value} servers, $${((value - (count as number)) * EXTRA_PRICE[scale as Scale]).toFixed(2)} more per hour`,
-            })),
-        },
-        choice('centres', 'They stand in', { one: 'One data centre', two: `Two data centres, in different cities, $${SECOND_CENTRE.toFixed(2)} more per hour` }, 20),
-      ],
-      facts: () => [
-        { name: 'One server', value: `${serverSizes.requestsPerSecond.L.toLocaleString('en')} requests per second` },
-        { name: 'A new server', value: 'Needs about 45 seconds to start' },
-      ],
-    },
+    app: { ...app, price: (settings) => app.price(settings) + (settings.centres === 'two' ? SECOND_CENTRE : 0) },
     database: {
       ...trips,
       price: (settings) => trips.price(settings) + (settings.copy === 'other' ? copyPrice(settings) : 0),
@@ -118,15 +90,7 @@ export const kit: Kit = {
       fields: [choice('tries', 'When a payment fails', { three: 'Give up after 3 tries', forever: 'Keep it, and try again later' })],
       spot: { x: 640, y: 380 },
     }),
-    releases: releasePipeline({
-      summary: 'Brings new code to your servers, and keeps the version before it. It can also refuse to do so for a night.',
-      price: () => 1,
-      priceNote: '$1.00',
-      describe: ({ tonight }) => (tonight === 'closed' ? 'Closed tonight' : 'Open tonight'),
-      defaults: { tonight: 'open' },
-      fields: [choice('tonight', 'On New Year’s Eve', { open: 'Developers can release', closed: 'Nobody can release anything' })],
-      spot: { x: 200, y: 400 },
-    }),
+    releases: releaseGate('On New Year’s Eve', { spot: { x: 200, y: 400 } }),
     monitoring: monitoring(['speed', 'errors', 'highest'], { spot: { x: 0, y: 400 } }),
   },
   signals,
@@ -184,7 +148,4 @@ export const isFrozen = (design: Design) => has(design, 'releases') && get(desig
 export const hasLimit = (design: Design) => get(design, 'prices', 'limit') === 'cap';
 /** Servers alone are not enough: the rides that are under way have to be in the other city as well. */
 export const survives = (design: Design) => get(design, 'app', 'centres') === 'two' && get(design, 'database', 'copy') === 'other';
-export const nightServers = (design: Design) => {
-  const count = get<number>(design, 'app', 'count');
-  return get(design, 'app', 'scale') === 'ahead' ? Math.max(count, get<number>(design, 'app', 'peak')) : count;
-};
+export const nightServers = (design: Design) => readyServers(settingsOf(kit, design, 'app'));
