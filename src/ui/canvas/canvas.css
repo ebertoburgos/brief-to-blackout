@@ -35,13 +35,11 @@
 .card-detail {
   color: var(--muted);
   font-size: var(--text-small);
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .card-detail.needs {
   color: var(--warning);
-  line-height: 1.25;
-  white-space: normal;
 }
 
 .card progress {
