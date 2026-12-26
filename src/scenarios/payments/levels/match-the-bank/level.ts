@@ -138,7 +138,7 @@ export default {
     },
     { id: 'both', name: 'Money that never came', value: 'Is found as well', requirement: 'Money that never came is found', known: false },
   ],
-  users: { one: 'finance team', many: 'finance team' },
+  users: { one: 'colleague', many: 'colleagues' },
   guide: [],
   toDo: [
     { text: 'Give the file of the bank a place, and somebody to read it', done: (design) => connected(design, 'bank', 'storage') && connected(design, 'storage', 'job') },

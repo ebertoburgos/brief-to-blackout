@@ -70,9 +70,9 @@ export default {
     example: 'A smaller example: 10 guests an hour who each stay 3 hours are 30 guests at the same time. With 6 at a table, that is 5 tables.',
     answer: 4,
     options: [
-      { value: 1, feedback: 'You divided 100 by 2. Each payment stays for 2 seconds, so there are more of them open, not fewer.' },
       { value: 2, feedback: 'That is enough if a payment took one second. It takes two.' },
       { value: 4, feedback: 'Right. 200 open payments ÷ 50 = 4 servers, and then they are full. Leave room for one that fails.' },
+      { value: 50, feedback: 'You divided 100 by 2. Each payment stays for 2 seconds, so there are more of them open, not fewer.' },
       { value: 200, feedback: 'That is how many payments are open. One server holds 50 of them.' },
     ],
     unit: 'servers',

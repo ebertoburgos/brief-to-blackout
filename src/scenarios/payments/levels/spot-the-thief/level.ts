@@ -71,14 +71,14 @@ export default {
     example: 'A smaller example: an alarm rings 20 times, and 2 times it was a burglar. That is 1 in 10.',
     answer: 11,
     options: [
-      { value: 1, feedback: 'That would be a check that is never wrong. This one is wrong about 10,000 honest people.' },
+      { value: 2, feedback: 'Then every second flag would be a thief. This check flags 10,000 honest people for 1,000 thieves.' },
       { value: 11, feedback: 'Right. 11,000 ÷ 1,000 = 1 in 11. For each thief, ten honest people get flagged. So do not refuse them all: ask.' },
       { value: 100, feedback: 'You used the 1%. But 1% of nearly a million people is a lot more than there are thieves.' },
       { value: 1000, feedback: 'That is how rare thieves are among all payments. Among the flagged ones, there are far more.' },
     ],
     unit: 'flagged payments',
     summary: '11,000 flagged payments ÷ 1,000 thieves = only 1 in 11 is a thief.',
-    target: 'Thieves among the flagged',
+    target: 'One thief in',
   },
   riskLimit: 3,
   risks: [
