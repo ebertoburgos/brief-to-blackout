@@ -4,7 +4,7 @@ import type { Level } from '../../../../engine/level';
 import { planRun } from '../../../../engine/plan';
 import { percent } from '../../../../engine/signal';
 import { nextHint } from './hints';
-import { coordinates, get, kit, limits, paysBy, remembers, STEPS, TRIPS, type TripMetrics } from './kit';
+import { coordinates, kit, paysBy, remembers, STEPS, TRIPS, type TripMetrics } from './kit';
 import { mainLesson } from './lessons';
 import { TripRun } from './simulation';
 
@@ -12,6 +12,7 @@ const CAUSES = ['serverLoad', 'databaseLoad'];
 
 function wrongParts(design: Design): string[] {
   const wrong: string[] = [];
+  if (!paysBy(design)) wrong.push('Payments: nobody makes them');
   if (has(design, 'coordinator') && !coordinates(design)) wrong.push('Trip coordinator: leads no trips');
   if ((has(design, 'queue') || has(design, 'partner')) && paysBy(design) !== 'queue') wrong.push('Queue and partner connector: no payment goes through them');
   if (design.parts.database?.settings.type === 'columnar') wrong.push('Column-storage database: used for single steps of a trip');
@@ -161,5 +162,3 @@ export default {
     return `A tap was answered in ${(speedMs / 1000).toFixed(1)} seconds, and ${(errorRate * 100).toFixed(1)}% of trips were stuck. ${wrongPayments > 0 ? `${Math.round(wrongPayments).toLocaleString('en')} payments a minute went wrong` : 'All payments were right'}, and the database was at ${percent(databaseLoad)} load.`;
   },
 } satisfies Level;
-void get;
-void limits;

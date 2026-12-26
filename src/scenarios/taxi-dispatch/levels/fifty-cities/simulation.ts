@@ -43,12 +43,13 @@ export class CitiesRun extends IncidentRun<CitiesMetrics> {
     },
     indexStop: {
       on: 'index',
-      title: 'A machine of the location index stopped',
-      detail: 'It kept its positions in memory, so they are gone. In a part of your cities, there seem to be no taxis at all.',
+      title: 'A machine of the location index is failing',
+      detail: 'It keeps its positions in memory, so they go with it. In a part of your cities, it will look as if there are no taxis at all.',
       seenBy: ['errors', 'indexLoad'],
+      warning: 10,
       exposed: () => get(this.live, 'index', 'copy') === 'none',
       detour: { name: 'Bring positions back from a backup', seconds: 15, result: 'They are an hour old. None of these taxis is still there.' },
-      answers: [{ action: 'askAgain', name: 'Start an empty machine, and let the phones fill it', seconds: 9 }],
+      answers: [{ action: 'askAgain', name: 'Start an empty machine, and let the phones fill it', seconds: 8 }],
     },
     release: {
       on: 'app',

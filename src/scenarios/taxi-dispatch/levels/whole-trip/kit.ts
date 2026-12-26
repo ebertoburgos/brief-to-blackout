@@ -99,7 +99,7 @@ export const kit: Kit = {
     way('drivers', 'app', 'the answers of the drivers'),
     way('app', 'coordinator', 'each new trip'),
     way('app', 'database', 'riders and trips'),
-    way('coordinator', 'database', 'each step of a trip', 'needed'),
+    way('coordinator', 'database', 'each step of a trip'),
     way('app', 'queue', 'a payment for each trip'),
     way('app', 'bank', 'the payments'),
     way('queue', 'partner', 'the next payment'),

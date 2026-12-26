@@ -23,6 +23,28 @@ const levels: LevelInfo[] = [
     unlocks: ['Connection servers', 'Publish-subscribe topic'],
     load: () => import('./levels/live-map/level'),
   },
+  {
+    id: 'fifty-cities',
+    number: 3,
+    name: 'Fifty cities',
+    chapter: 'Find a driver',
+    difficulty: 3,
+    situation: '200,000 drivers in 50 cities, 50,000 positions per second',
+    teaches: 'Dividing data by place, the edges between two parts, and keeping trouble in one city',
+    unlocks: ['Global router', 'Release pipeline'],
+    load: () => import('./levels/fifty-cities/level'),
+  },
+  {
+    id: 'whole-trip',
+    number: 4,
+    name: 'The whole trip',
+    chapter: 'Keep every promise',
+    difficulty: 3,
+    situation: '100 trips per second, each with 8 steps and a payment',
+    teaches: 'Jobs with many steps, time limits, safe repeats, and undoing what cannot finish',
+    unlocks: ['Trip coordinator', 'Queue', 'Partner connector'],
+    load: () => import('./levels/whole-trip/level'),
+  },
 ];
 
 export default {
