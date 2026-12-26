@@ -19,6 +19,10 @@ export function addLinks(design: Design, pairs: [string, string][]): Design {
   return { ...design, connections: [...design.connections, ...missing] };
 }
 
+/** Whether everything from the `users` to a part goes through the `guard`. One line that goes around it is enough to make it useless. */
+export const allPass = (design: Design, users: string, guard: string, to: string) =>
+  connected(design, users, guard) && connected(design, guard, to) && !connected(design, users, to);
+
 export interface Need {
   /** Two parts that need a line between them. With one, the part only has to exist. */
   link: [string, string?];

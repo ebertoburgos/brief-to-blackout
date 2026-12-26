@@ -117,15 +117,20 @@ export const kit: Kit = {
     return design;
   },
   holdsData: (design, id) => ['database', 'storage'].includes(id) && connected(design, 'app', id),
-  check: (design) =>
-    checkWiring(kit, design, [
+  check(design) {
+    const check = checkWiring(kit, design, [
       { link: ['people', 'app'], text: 'People cannot reach your servers yet' },
       { link: ['app', 'database'], text: 'Your servers need a database for posts and friends' },
       { link: ['app', 'storage'], text: 'Your servers need file storage for the photos' },
       { link: ['app', 'feeds'], text: 'Your servers need a feed store, so feeds are ready when people come' },
       { link: ['people', 'cdn'], text: 'People need a CDN for the photos' },
       { link: ['cdn', 'storage'], text: 'Your CDN cannot fetch photos from the file storage' },
-    ]),
+    ]);
+    if (check.blocking || !connected(design, 'database', 'changes')) return check;
+    if (usesSearch(design) && !follows(design, 'search')) return { blocking: false, text: 'Your search index does not hear what was deleted' };
+    if (!checksEachTime(design) && !follows(design, 'feeds')) return { blocking: false, text: 'Your feed store does not hear what was deleted or blocked' };
+    return check;
+  },
 };
 
 export const get = reader(kit);

@@ -7,7 +7,7 @@ import { cdn } from '../../../../components/regions';
 import { releaseGate } from '../../../../components/safety';
 import { readyServers, scalingGroup } from '../../../../components/server-group';
 import { users } from '../../../../components/users';
-import { addLinks, checkWiring, putInFront } from '../../../../engine/building';
+import { addLinks, allPass, checkWiring, putInFront } from '../../../../engine/building';
 import type { ComponentType, Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { errorSignal, speedSignal } from '../../../../engine/service';
@@ -108,8 +108,8 @@ export const kit: Kit = {
     return design;
   },
   holdsData: (design, id) => ['database', 'storage'].includes(id) && connected(design, 'app', id),
-  check: (design) =>
-    checkWiring(kit, design, [
+  check(design) {
+    const check = checkWiring(kit, design, [
       { link: connected(design, 'shedder', 'app') ? ['people', 'shedder'] : ['people', 'app'], text: 'People cannot reach your servers yet' },
       { link: ['app', 'database'], text: 'Your servers need a database for posts and who follows whom' },
       { link: ['app', 'storage'], text: 'Your servers need file storage for the photos' },
@@ -117,12 +117,15 @@ export const kit: Kit = {
       { link: ['app', 'queue'], text: 'New wishes have no way to the feeds' },
       { link: ['queue', 'builders'], text: 'Nobody takes new wishes from the queue' },
       { link: ['builders', 'feeds'], text: 'Your feed builders cannot reach the feeds' },
-    ]),
+    ]);
+    if (!check.blocking && connected(design, 'people', 'shedder') && !sheds(design)) return { blocking: false, text: 'Some requests go around your load shedder' };
+    return check;
+  },
 };
 
 export const get = reader(kit);
 export const usesCdn = (design: Design) => connected(design, 'people', 'cdn') && connected(design, 'cdn', 'storage');
-export const sheds = (design: Design) => connected(design, 'people', 'shedder') && connected(design, 'shedder', 'app');
+export const sheds = (design: Design) => allPass(design, 'people', 'shedder', 'app');
 export const shedsExtras = (design: Design) => sheds(design) && get(design, 'shedder', 'order') === 'feeds';
 /** Nothing changes tonight, unless somebody decides that it must. */
 export const isFrozen = (design: Design) => has(design, 'releases') && get(design, 'releases', 'tonight') === 'closed';

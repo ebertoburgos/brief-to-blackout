@@ -22,6 +22,7 @@ function wrongParts(design: Design): string[] {
 export default {
   kit,
   budget: 5.6,
+  pass: 0.45,
   problems: {
     askEach: 'Careless release that asks for every author',
     doubleTap: 'Likes that arrive twice',

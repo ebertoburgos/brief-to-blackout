@@ -23,7 +23,7 @@ export default {
   kit,
   start: build(kit, { app: { count: 4 }, database: { type: 'relational', size: 'M' }, monitoring: {} }, [['people', 'app'], ['app', 'database']]),
   budget: 40,
-  pass: 0.65,
+  pass: 0.6,
   problems: {
     spam: '50,000 accounts that post tricks',
     newTrick: 'Harmful picture that the filter does not know',

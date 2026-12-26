@@ -95,8 +95,8 @@ export const kit: Kit = {
     if (!has(design, 'app') || !entrances(design).length) return { blocking: true, text: 'People cannot reach your servers yet' };
     const check = checkWiring(kit, design, [{ link: ['app', 'database'], text: 'Your servers need a database for accounts and posts' }]);
     if (check.blocking) return check;
-    if (has(design, 'firewall') && connected(design, 'firewall', 'app') && !guards(design)) return { blocking: false, text: 'Some requests go around your web firewall' };
-    if (has(design, 'gateway') && connected(design, 'gateway', 'app') && !passesGateway(design)) return { blocking: false, text: 'Some requests go around your API gateway' };
+    if (connected(design, 'people', 'firewall') && !guards(design)) return { blocking: false, text: 'Some requests go around your web firewall' };
+    if (connected(design, 'gateway', 'app') && !passesGateway(design)) return { blocking: false, text: 'Some requests go around your API gateway' };
     return check;
   },
 };

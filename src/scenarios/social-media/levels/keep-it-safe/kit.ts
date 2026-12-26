@@ -3,7 +3,7 @@ import { contentFilter, reviewDesk } from '../../../../components/moderation';
 import { monitoring } from '../../../../components/monitoring';
 import { serverGroup } from '../../../../components/server-group';
 import { users } from '../../../../components/users';
-import { checkWiring, putInFront } from '../../../../engine/building';
+import { allPass, checkWiring, putInFront } from '../../../../engine/building';
 import type { Kit } from '../../../../engine/component';
 import { connected, has, type Design } from '../../../../engine/design';
 import { speedSignal } from '../../../../engine/service';
@@ -84,7 +84,7 @@ export const kit: Kit = {
       { link: ['app', 'database'], text: 'Your servers need a database for accounts and posts' },
     ]);
     if (check.blocking) return check;
-    if (connected(design, 'gateway', 'app') && connected(design, 'people', 'app')) return { blocking: false, text: 'Some requests go around your API gateway' };
+    if (connected(design, 'people', 'gateway') && !allPass(design, 'people', 'gateway', 'app')) return { blocking: false, text: 'Some requests go around your API gateway' };
     if (!has(design, 'filter') && !has(design, 'review')) return { blocking: false, text: 'For now, nobody looks at what people post' };
     if (has(design, 'filter') && has(design, 'review') && get(design, 'filter', 'doubt') === 'ask' && !asksPeople(design))
       return { blocking: false, text: 'Your filter leaves decisions to people, and cannot reach them' };
@@ -98,5 +98,5 @@ export const hasDesk = (design: Design) => connected(design, 'app', 'review') ||
 /** What the filter is not sure about goes to a person. */
 export const asksPeople = (design: Design) => filters(design) && connected(design, 'filter', 'review') && get(design, 'filter', 'doubt') === 'ask';
 export const limitsEach = (design: Design) =>
-  connected(design, 'people', 'gateway') && connected(design, 'gateway', 'app') && !connected(design, 'people', 'app') && get(design, 'gateway', 'perUser') === 'limited';
+  allPass(design, 'people', 'gateway', 'app') && get(design, 'gateway', 'perUser') === 'limited';
 export const hearsObjections = (design: Design) => hasDesk(design) && get(design, 'review', 'objections') === 'person';

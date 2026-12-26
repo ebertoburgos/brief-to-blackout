@@ -10,6 +10,7 @@ import { users } from '../../../../components/users';
 import type { ComponentType, Kit } from '../../../../engine/component';
 import { connected, has, settingsOf, type Design } from '../../../../engine/design';
 import { load, type Metrics, type Signal } from '../../../../engine/signal';
+import { allPass } from '../../../../engine/building';
 import { way } from '../../../../engine/wiring';
 import { checkWiring, errorSignal, putInFront, speedSignal } from '../../site';
 
@@ -104,19 +105,22 @@ export const kit: Kit = {
   ],
   connected: (design, { from, to }) => (from === 'viewers' && to === 'shedder' ? putInFront(design, 'shedder', ['cdn']) : design),
   holdsData: (design, id) => id === 'database' && connected(design, 'app', 'database'),
-  check: (design) =>
-    checkWiring(kit, design, [
+  check(design) {
+    const check = checkWiring(kit, design, [
       { link: connected(design, 'shedder', 'app') ? ['viewers', 'shedder'] : ['viewers', 'app'], text: 'Viewers cannot reach your servers yet' },
       { link: ['app', 'database'], text: 'Your servers cannot check who may watch' },
       { link: ['stadium', 'encoder'], text: 'Nobody takes the pictures from the stadium' },
       { link: ['encoder', 'cdn'], text: 'The match has no way to millions of screens' },
       { link: ['viewers', 'cdn'], text: 'Viewers cannot get the match' },
-    ]),
+    ]);
+    if (!check.blocking && connected(design, 'viewers', 'shedder') && !sheds(design)) return { blocking: false, text: 'Some requests go around your load shedder' };
+    return check;
+  },
 };
 
 export const get = <T>(design: Design, id: string, key: string) => settingsOf(kit, design, id)[key] as T;
 export const usesCache = (design: Design) => connected(design, 'app', 'cache');
-export const sheds = (design: Design) => connected(design, 'viewers', 'shedder') && connected(design, 'shedder', 'app');
+export const sheds = (design: Design) => allPass(design, 'viewers', 'shedder', 'app');
 export const shedsExtras = (design: Design) => sheds(design) && get(design, 'shedder', 'order') === 'match';
 /** Nothing changes during the match, unless somebody decides that it must. */
 export const isFrozen = (design: Design) => has(design, 'releases') && get(design, 'releases', 'tonight') === 'closed';

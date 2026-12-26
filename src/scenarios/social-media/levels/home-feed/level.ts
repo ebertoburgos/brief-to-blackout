@@ -30,6 +30,7 @@ export default {
     [['people', 'app'], ['app', 'database'], ['app', 'storage']],
   ),
   budget: 21,
+  pass: 0.45,
   problems: {
     builderStops: 'Posts that get lost on the way',
     match: 'Everybody posts about the match',
