@@ -19,6 +19,7 @@ function wrongParts(design: Design): string[] {
 export default {
   kit,
   budget: 19,
+  pass: 0.55,
   problems: {
     halfWritten: 'Payments that are only half in the book',
     script: 'Careless script that rewrites old lines',

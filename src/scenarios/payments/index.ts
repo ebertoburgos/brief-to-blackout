@@ -45,6 +45,28 @@ const levels: LevelInfo[] = [
     unlocks: ['Ledger', 'Read replica', 'Cache'],
     load: () => import('./levels/whose-money/level'),
   },
+  {
+    id: 'tell-the-shops',
+    number: 5,
+    name: 'Tell the shops',
+    chapter: 'Keep the books',
+    difficulty: 3,
+    situation: '800 messages per second to 5,000 shop systems',
+    teaches: 'Messages to systems that you do not control, and messages that somebody forges',
+    unlocks: ['Change feed', 'Webhook sender'],
+    load: () => import('./levels/tell-the-shops/level'),
+  },
+  {
+    id: 'match-the-bank',
+    number: 6,
+    name: 'Match the bank',
+    chapter: 'Keep the books',
+    difficulty: 4,
+    situation: '8 million payments a day against the file of the bank',
+    teaches: 'Proving that your books and the bank agree',
+    unlocks: ['Scheduler', 'File storage', 'Matching job', 'Data quality checks', 'Report database'],
+    load: () => import('./levels/match-the-bank/level'),
+  },
 ];
 
 export default {
