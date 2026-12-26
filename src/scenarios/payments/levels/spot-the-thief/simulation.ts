@@ -117,7 +117,7 @@ export class ThiefRun extends IncidentRun<ThiefMetrics> {
   private get busy() {
     return Math.min(0.94, 0.6 + this.time / 75);
   }
-  private get events() {
+  private get toFollow() {
     return PAYMENTS * this.busy * (this.striking('stale') ? 2 : 1);
   }
 
@@ -126,7 +126,7 @@ export class ThiefRun extends IncidentRun<ThiefMetrics> {
       this.behind = 0;
       return;
     }
-    this.behind = Math.max(0, this.behind + (this.events - streamRoom(this.live)) / TICKS_PER_SECOND);
+    this.behind = Math.max(0, this.behind + (this.toFollow - streamRoom(this.live)) / TICKS_PER_SECOND);
     // Small payments are skipped, so it catches up at once.
     if (this.solved('stale')) this.behind = Math.min(this.behind, 100);
   }
@@ -158,7 +158,7 @@ export class ThiefRun extends IncidentRun<ThiefMetrics> {
       decideMs: Math.min(1500, 12 + 6 * slowdown(servers) + 6 * slowdown(full) + (rules ? 5 : 0) + (waits ? modelMs : Math.min(PATIENCE_MS, modelMs))),
       factAge,
       modelLoad,
-      streamLoad: hasFacts(live) ? Math.max(this.events / streamRoom(live), this.behind > 0 ? 1 : 0) : 0,
+      streamLoad: hasFacts(live) ? Math.max(this.toFollow / streamRoom(live), this.behind > 0 ? 1 : 0) : 0,
     };
   }
 
